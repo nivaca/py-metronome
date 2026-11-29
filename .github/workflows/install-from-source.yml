@@ -12,7 +12,8 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-    paths: ["src/**", "tests/**", "pyproject.toml", "tools/test.py", ".github/workflows/install-from-source.yml"]
+    paths: ["src/**", "tests/**", "pyproject.toml", "tools/test.py", "packaging/installer/check.py",
+            ".github/workflows/install-from-source.yml"]
   schedule:
     - cron: "17 6 * * 1"
   workflow_dispatch:
