@@ -59,7 +59,7 @@ def parser() -> argparse.ArgumentParser:
     g.add_argument("--no-accent", dest="accent", action="store_const", const=False,
                    help=tr("every beat the same"))
     g = p.add_argument_group(tr("the sound"))
-    g.add_argument("--sound", choices=sounds.SOUNDS, help=tr("wood (the default), beep or click"))
+    g.add_argument("--sound", choices=sounds.SOUNDS, help=tr("wood (the default), woodblock, beep or click"))
     g.add_argument("-v", "--volume", type=int, metavar="PERCENT", help=tr("0 to 100 (default 80)"))
     g.add_argument("-d", "--device", metavar="DEV", help=tr("output device: its number or part of its name"))
     g.add_argument("--keep-awake", dest="keep_awake", action="store_const", const=True,

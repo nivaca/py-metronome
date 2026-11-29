@@ -24,7 +24,7 @@ Qué hace
   fuerte) o sin acento.
 - Subdivisiones del pulso: corcheas, tresillos o semicorcheas, con un
   golpe propio, más suave.
-- Tres sonidos: madera, pitido y clic.
+- Cuatro sonidos: madera, caja china, pitido y clic.
 - Cada cambio se oye desde el golpe siguiente, sin parar; un tempo nuevo
   cuenta desde el último golpe.
 - El pulso se muestra cuando se oye: se tiene en cuenta el retardo de la
@@ -87,7 +87,7 @@ teclas:
 | b / B | Un pulso más / menos en el compás |
 | s | La siguiente subdivisión: ninguna, corcheas, tresillos, semicorcheas |
 | a | Acentuar el primer pulso, o no |
-| k | El siguiente sonido: madera, pitido, clic |
+| k | El siguiente sonido: madera, caja china, pitido, clic |
 | + / - | Más fuerte / más suave |
 | l | El siguiente idioma de la interfaz |
 | q | Salir |

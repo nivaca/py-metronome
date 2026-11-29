@@ -33,7 +33,7 @@ KEY_ROWS = (
     ("b / B", "One beat more / fewer in the bar"),
     ("s", "The next subdivision: none, eighths, triplets, sixteenths"),
     ("a", "Accent the first beat, or not"),
-    ("k", "The next sound: wood, beep, click"),
+    ("k", "The next sound: wood, woodblock, beep, click"),
     ("+ / -", "Louder / softer"),
     ("l", "The next language of the interface"),
     ("q", "Quit"),

@@ -23,7 +23,7 @@ What it does
   or not.
 - Subdivisions of the beat: eighths, triplets or sixteenths, with a softer
   click of their own.
-- Three sounds: wood, beep and click.
+- Four sounds: wood, woodblock, beep and click.
 - Every change is heard from the next click, without stopping; a new tempo
   counts from the last click.
 - The beat heard is shown when it is heard: the delay of the sound card is
@@ -84,7 +84,7 @@ It starts playing at once (`--paused` waits for the space bar). The keys:
 | b / B | One beat more / fewer in the bar |
 | s | The next subdivision: none, eighths, triplets, sixteenths |
 | a | Accent the first beat, or not |
-| k | The next sound: wood, beep, click |
+| k | The next sound: wood, woodblock, beep, click |
 | + / - | Louder / softer |
 | l | The next language of the interface |
 | q | Quit |

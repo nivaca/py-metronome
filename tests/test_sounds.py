@@ -39,3 +39,19 @@ def test_wood_pitch():
     spectrum = np.abs(np.fft.rfft(x, 1 << 16))
     peak = np.argmax(spectrum) * 48000 / (1 << 16)
     assert peak == pytest.approx(sounds.PITCH["beat"], abs=5)
+
+
+def test_woodblock_modes():
+    """La caja china suena en su modo más grave, y sus modos no son armónicos: nada en la octava."""
+    x = sounds.make("woodblock", "beat", 48000).astype(np.float64)
+    spectrum = np.abs(np.fft.rfft(x, 1 << 16))
+    hz = np.fft.rfftfreq(1 << 16, 1 / 48000)
+    base = sounds.WOODBLOCK_PITCH["beat"]
+    assert hz[np.argmax(spectrum)] == pytest.approx(base, abs=10)
+
+    def near(f):
+        return spectrum[np.abs(hz - f) < 30].max()
+
+    # el segundo modo se oye, la octava (que haría una nota) mucho menos
+    assert near(base * sounds.WOODBLOCK_MODES[1][0]) > 0.2 * near(base)
+    assert near(2 * base) < 0.1 * near(base)

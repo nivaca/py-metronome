@@ -26,7 +26,7 @@ class Settings:
 
     bpm: beats per minute. beats: beats in a bar (1 to 16). subdivision:
     clicks in each beat (1 to 4). accent: the first beat of the bar louder
-    and higher. sound: wood, beep or click. volume: 0 to 1. device: the
+    and higher. sound: wood, woodblock, beep or click. volume: 0 to 1. device: the
     output device (its number or part of its name; None: the default).
     keep_awake: a very faint noise between the clicks, so that Bluetooth
     headphones do not fall asleep and swallow them. language: of the

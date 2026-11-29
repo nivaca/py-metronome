@@ -8,7 +8,7 @@ from .settings import Settings
 
 # Los textos de las listas, en inglés (las claves de su traducción)
 SUBDIVISION_LABELS = {1: "No subdivision", 2: "Eighths", 3: "Triplets", 4: "Sixteenths"}
-SOUND_LABELS = {"wood": "Wood", "beep": "Beep", "click": "Click"}
+SOUND_LABELS = {"wood": "Wood", "woodblock": "Woodblock", "beep": "Beep", "click": "Click"}
 
 # Beat marks: the one heard, and the others
 ON, OFF = "●", "○"

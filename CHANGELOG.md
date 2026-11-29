@@ -9,7 +9,7 @@ The first version.
 - A metronome from 20 to 300 BPM, with 1 to 16 beats in a bar, the first
   one accented or not, and subdivisions of the beat (eighths, triplets,
   sixteenths).
-- Three sounds (wood, beep, click), a volume, and the tempo tapped with
+- Four sounds (wood, woodblock, beep, click), a volume, and the tempo tapped with
   the beat.
 - Each click on its exact sample, without drift; every change heard from
   the next click.

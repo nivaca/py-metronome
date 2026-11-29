@@ -320,8 +320,8 @@
     <tr>El siguiente idioma de la interfaz</tr>
   </text>
   <text>
-    <en>The next sound: wood, beep, click</en>
-    <tr>El siguiente sonido: madera, pitido, clic</tr>
+    <en>The next sound: wood, woodblock, beep, click</en>
+    <tr>El siguiente sonido: madera, caja china, pitido, clic</tr>
   </text>
   <text>
     <en>The next subdivision: none, eighths, triplets, sixteenths</en>
@@ -388,8 +388,12 @@
     <tr>Madera</tr>
   </text>
   <text>
-    <en>wood (the default), beep or click</en>
-    <tr>wood (madera, por omisión), beep (pitido) o click (clic)</tr>
+    <en>wood (the default), woodblock, beep or click</en>
+    <tr>wood (madera, por omisión), woodblock (caja china), beep (pitido) o click (clic)</tr>
+  </text>
+  <text>
+    <en>Woodblock</en>
+    <tr>Caja china</tr>
   </text>
   <text>
     <en>{count} beats</en>

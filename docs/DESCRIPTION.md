@@ -9,7 +9,7 @@ around the clicks themselves.  py-slowdown, a player that slows down
 recordings, has a count-in before the music, with a wood click, a tapped
 tempo and a trick for Bluetooth headphones; py-tuner, a tuner, has the same
 three interfaces that I wanted here, with their options, their settings and
-their translation.  Here I explain how it was made, in five stages.
+their translation.  Here I explain how it was made, in six stages.
 
 py-metronome is free software, under the GNU General Public License,
 version 3 or later.  It uses NumPy (BSD licence) to make the sounds and the
@@ -146,6 +146,21 @@ with a comma.  The Italian names of the tempo are the same in both
 languages.  A test reads every call to `tr()` in the code and checks that
 the Spanish file has each text, with the same parts in braces, and
 nothing else.
+
+6. A woodblock
+-------------
+
+The wood click of py-slowdown is a note and its octave, and so it is
+heard as a note, a little like a bell.  A real woodblock, the hollow block
+that is struck with a stick, sounds otherwise: its modes of vibration are
+not harmonics of one another, and that is why it sounds like wood and not
+like a pitch.  So I added a fourth sound, made of three modes, at 1, 2.43
+and 3.87 times the lowest, each one dying faster than the one below it
+(in 18, 9 and 5 milliseconds), over two milliseconds of bright noise for
+the blow of the stick.  The lowest mode is at 800 Hz for the beat, 1050 Hz
+for the accent and 620 Hz for the subdivisions, lower than the wood click,
+as a real block is.  A test checks that the strongest frequency is the
+lowest mode and that there is almost nothing at its octave.
 
 Testing
 -------

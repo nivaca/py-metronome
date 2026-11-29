@@ -9,7 +9,7 @@ La primera versión.
 - Un metrónomo de 20 a 300 BPM, con 1 a 16 pulsos por compás, el primero
   acentuado o no, y subdivisiones del pulso (corcheas, tresillos,
   semicorcheas).
-- Tres sonidos (madera, pitido, clic), un volumen, y el tempo marcado a
+- Cuatro sonidos (madera, caja china, pitido, clic), un volumen, y el tempo marcado a
   golpes con el pulso.
 - Cada golpe en su muestra exacta, sin deriva; cada cambio se oye desde el
   golpe siguiente.
