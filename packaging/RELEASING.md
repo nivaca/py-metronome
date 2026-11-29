@@ -120,7 +120,7 @@ one of the account's verified addresses.
 ## Copr
 
 The project is https://copr.fedorainfracloud.org/coprs/nivaca/py-metronome/
-(to be made: `copr-cli create py-metronome --chroot fedora-45-x86_64
+(made with `copr-cli create py-metronome --chroot fedora-45-x86_64
 --chroot fedora-rawhide-x86_64`). Each Copr build needs a higher
 version-release than the last, so bump the spec first. `copr-cli` needs an
 API token in `~/.config/copr` (it expires after 180 days).
