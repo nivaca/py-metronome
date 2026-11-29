@@ -94,8 +94,9 @@ En Android
 este metrónomo para el teléfono: los mismos golpes, sonidos, tempo marcado y
 animaciones, escritos de nuevo en Kotlin, con la misma configuración, que
 puede copiarse de uno a otro (en el teléfono, Ajustes > Copiar la
-configuración e Importar la configuración). Pide Android 10 o posterior y
-ningún permiso. Su APK firmado está en sus publicaciones, y también en mi
+configuración e Importar la configuración); sigue sonando con la pantalla
+apagada, con una notificación para pararlo. Pide Android 10 o posterior, y
+solo el permiso de mostrar esa notificación. Su APK firmado está en sus publicaciones, y también en mi
 repositorio de F-Droid, `https://nivaca.codeberg.page/fdroid/repo`, y se
 puede seguir con Obtainium. La terminal, la línea de órdenes y la elección
 de la tarjeta de sonido solo están aquí.

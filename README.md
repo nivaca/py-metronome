@@ -88,8 +88,9 @@ On Android
 this metronome for the phone: the same clicks, sounds, tap tempo and
 animations, written again in Kotlin, with the same settings, which can be
 copied between the two (on the phone, Settings > Copy the settings and
-Import settings). It needs Android 10 or later and no permission at all. Its
-signed APK is in its releases, and it is also in my F-Droid repository,
+Import settings); it plays on with the screen off, with a notification to
+stop it. It needs Android 10 or later, and asks only to show that
+notification. Its signed APK is in its releases, and it is also in my F-Droid repository,
 `https://nivaca.codeberg.page/fdroid/repo`, and can be followed with
 Obtainium. The terminal, the command line and the choice of a sound card
 are only here.
