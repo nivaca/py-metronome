@@ -23,7 +23,7 @@ What it does
   or not.
 - Subdivisions of the beat: eighths, triplets or sixteenths, with a softer
   click of their own.
-- Four sounds: wood, woodblock, beep and click.
+- Seven sounds: wood, woodblock, cowbell, claves, hi-hat, beep and click.
 - A volume boost, for playing over a loud instrument: the clicks louder by
   a factor from ×1.2 to ×3 (×1.8 unless changed), the volume keeping its
   number. Where the loudest clicks are cut off, the volume turns red.
@@ -33,8 +33,9 @@ What it does
   taken into account.
 - An animation that arrives with each beat, in the window and the
   terminal: a pendulum (its weight high on the rod for a slow tempo, low
-  for a fast one), a ball that bounces from beat to beat, or a sweeping
-  marker; or none. The window and the terminal keep one each.
+  for a fast one), a ball that bounces from beat to beat, a sweeping
+  marker, a ring that fills through the bar, a flash on each beat, or a
+  conductor's beat pattern; or none. The window and the terminal keep one each.
 - A very faint noise between the clicks keeps Bluetooth headphones awake,
   which otherwise fall silent and swallow the first clicks (it can be
   turned off).
@@ -98,10 +99,10 @@ It starts playing at once (`--paused` waits for the space bar). The keys:
 | b / B | One beat more / fewer in the bar |
 | s | The next subdivision: none, eighths, triplets, sixteenths |
 | a | Accent the first beat, or not |
-| k | The next sound: wood, woodblock, beep, click |
+| k | The next sound: wood, woodblock, cowbell, claves, hi-hat, beep, click |
 | + / - | Louder / softer, as ↑ / ↓ |
 | v | The volume boost, on or off |
-| p | The next animation: pendulum, ball, sweep, none |
+| p | The next animation: pendulum, ball, sweep, progress, flash, conductor, none |
 | d | Show or hide the marks of the beats |
 | l | The next language of the interface |
 | q | Quit |

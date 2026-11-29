@@ -3,7 +3,8 @@
 
     uv run python tools/terminal_images.py
 
-(tools/manual_images.py la llama también.) Escribe docs/img/tui_IDIOMA.png, docs/img/tui_ball_IDIOMA.png y docs/img/cli_IDIOMA.png, que usan los
+(tools/manual_images.py la llama también.) Escribe docs/img/tui_IDIOMA.png, docs/img/tui_ball_IDIOMA.png, docs/img/tui_conductor_IDIOMA.png y
+docs/img/cli_IDIOMA.png, que usan los
 manuales. La interfaz de terminal corre de verdad, en una pseudoterminal de 80 × 24 cuya pantalla lee pyte (un
 emulador de terminal, de las dependencias de desarrollo), con un metrónomo que no suena y se queda en un pulso fijo.
 De la línea de órdenes, la línea de la terminal y la de la tubería salen de las funciones del programa mismo, y el
@@ -234,7 +235,8 @@ def main() -> int:
         env.update(XDG_CONFIG_HOME=str(Path(tmp) / "config"), PYTHONPATH=str(ROOT / "src"))
         for lang in ("en", "es"):
             # La terminal con su animación de siempre, el barrido, y con la pelota
-            for animation, name in (("sweep", f"tui_{lang}.png"), ("ball", f"tui_ball_{lang}.png")):
+            for animation, name in (("sweep", f"tui_{lang}.png"), ("ball", f"tui_ball_{lang}.png"),
+                                    ("conductor", f"tui_conductor_{lang}.png")):
                 screen = tui_screen(lang, {**env, "LANGUAGE": lang}, animation)
                 # (la ayuda de las teclas son las últimas filas: tantas como líneas le dé la interfaz misma)
                 paint(cells_of_screen(screen, help_rows(lang)), OUT / name, COLS)

@@ -88,3 +88,33 @@ def test_ball_hops_from_beat_to_beat():
     assert display.hop(Tick(0, 0, 3, 0), 4, 1.0) == (0.0, 0.0)  # de vuelta en el primero
     assert display.hop(Tick(0, 0, 0, 0), 1, 0.5)[0] == 0.0  # un solo pulso: salta en su sitio
     assert display.bounce(0.25) == 0.75
+
+
+def test_progress_through_the_bar():
+    assert display.progress(None, 4, 0.5) == 0.0
+    assert display.progress(Tick(0, 0, 0, 0), 4, 0.0) == 0.0
+    assert display.progress(Tick(0, 0, 2, 0), 4, 0.5) == 0.625
+    assert display.progress(Tick(0, 0, 3, 0), 4, 1.0) == 1.0
+
+
+@pytest.mark.parametrize("beats", [1, 2, 3, 4, 5, 6, 7, 12])
+def test_conductor_pattern(beats):
+    """One point per beat, the first down in the middle, the last up; the hand reaches each point on its beat,
+    rises between them, and stays in the square."""
+    points = display.conductor_points(beats)
+    assert len(points) == beats and points[0] == (0.0, 0.9)
+    if beats > 1:
+        assert points[-1][1] < points[0][1]
+    for b in range(beats):
+        assert display.conductor_at(Tick(0, 0, b, 0), beats, 0.0) == pytest.approx(points[b])
+        x, y = display.conductor_at(Tick(0, 0, b, 0), beats, 0.5)
+        assert y < max(points[b][1], points[(b + 1) % beats][1]) and -1 <= x <= 1 and -1 <= y <= 1
+    assert len(display.conductor_path(beats, steps=10)) == 10 * beats
+
+
+def test_conductor_patterns_go_the_usual_ways():
+    # en cuatro: abajo, izquierda, derecha, arriba; en tres: abajo, derecha, arriba
+    four = display.conductor_points(4)
+    assert four[1][0] < 0 < four[2][0]
+    three = display.conductor_points(3)
+    assert three[1][0] > 0

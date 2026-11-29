@@ -9,10 +9,12 @@ The first version.
 - A metronome from 20 to 300 BPM, with 1 to 16 beats in a bar, the first
   one accented or not, and subdivisions of the beat (eighths, triplets,
   sixteenths).
-- Four sounds (wood, woodblock, beep, click), a volume with a boost
+- Seven sounds (wood, woodblock, cowbell, claves, hi-hat, beep, click), a
+  volume with a boost
   (×1.2 to ×3), and the tempo tapped with the beat.
 - An animation that arrives with each beat heard, in the window and the
-  terminal (each its own): a pendulum, a bouncing ball or a sweep, or none.
+  terminal (each its own): a pendulum, a bouncing ball, a sweep, the bar's
+  progress, a flash or a conductor's pattern, or none.
   The marks of the beats can be hidden too.
 - Each click on its exact sample, without drift; every change heard from
   the next click.

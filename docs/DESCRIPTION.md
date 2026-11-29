@@ -9,7 +9,7 @@ around the clicks themselves.  py-slowdown, a player that slows down
 recordings, has a count-in before the music, with a wood click, a tapped
 tempo and a trick for Bluetooth headphones; py-tuner, a tuner, has the same
 three interfaces that I wanted here, with their options, their settings and
-their translation.  Here I explain how it was made, in twelve stages.
+their translation.  Here I explain how it was made, in thirteen stages.
 
 py-metronome is free software, under the GNU General Public License,
 version 3 or later.  It uses NumPy (BSD licence) to make the sounds and the
@@ -284,10 +284,37 @@ The circles of the beats, and their boxes and dots, can now be hidden
 sound and the number of the bar.  The bouncing ball then lands on a faint
 line where each circle was.
 
+13. More sounds and more animations
+-----------------------------------
+
+Three sounds were added.  The cowbell is that of drum machines: two
+square waves at 540 and 800 Hz, with only their odd harmonics up to the
+fifth, so that they do not alias, and an envelope of a dry blow over a
+short ring.  The claves are a tone at 2500 Hz with a little of a higher
+mode, gone in a few milliseconds; the hi-hat is noise differenced twice,
+which leaves only its highest part, over four square waves at unrelated
+frequencies, as drum machines make their metal.  Every sound still lasts
+60 milliseconds, so that none blurs at 300 BPM in sixteenths.  Tests look
+for the two tones of the cowbell, the pitch of the claves, and most of
+the hi-hat's energy above 3 kHz.
+
+Three animations were added too.  The bar progress is a ring that fills
+through the bar, or in the terminal a bar that fills by eighths of a
+cell.  The flash lights a panel on each beat, brightest on the accent,
+for the corner of the eye.  The conductor traces the usual beat patterns
+(down, left, right, up in four, and so on), the hand reaching the point
+of each beat as it sounds.  Its first version looked coarse.  In the
+window its faint path was drawn as many short translucent lines, whose
+ends overlapped into darker beads; it is now one stroke, and the pattern
+is scaled to fill its panel.  In the terminal an outline in Braille dots
+cannot be fine enough in a canvas of twelve cells by six, so it shows
+only the numbers of the beats where the hand marks them, and the hand as
+a small square of dots that moves by quarters of a cell.
+
 Testing
 -------
 
-There are 132 tests, in nine files, which `tools/test.py` runs in
+There are 160 tests, in nine files, which `tools/test.py` runs in
 parallel, each file in a process of its own, in about three seconds. They
 check the position of every click over two thousand beats at four tempos
 and two sample rates, the same track whatever the size of the blocks, the
@@ -311,5 +338,5 @@ Besides the tests, the program was run through the sound card from the
 command line, and the window and the terminal were looked at, in English
 and in Spanish.  The keys of the command line were also tried in a
 pseudo-terminal with the real sound card.  py-metronome has 26 files of
-Python, with about 4200 lines, of which about 1350 are tests, and two
+Python, with about 4600 lines, of which about 1450 are tests, and two
 user manuals in LaTeX.

@@ -5,15 +5,18 @@ mezclado después donde cae cada golpe. El de madera es el de la cuenta
 previa de py-slowdown (engine.count_in): una nota y su octava que se apagan
 en pocos milisegundos. El de caja china imita el bloque de madera hueco
 que se golpea con una baqueta: tres modos de vibración inarmónicos, que se
-apagan antes cuanto más agudos, sobre el ruido breve del golpe. Los otros dos
-son un pitido (un seno puro) y un clic (ruido filtrado, muy breve).
+apagan antes cuanto más agudos, sobre el ruido breve del golpe. El cencerro
+es el de las cajas de ritmos: dos ondas cuadradas desafinadas entre sí. Las
+claves, un tono agudo casi puro que se apaga enseguida; el hi-hat, ruido muy
+brillante con un brillo metálico. Los otros dos son un pitido (un seno puro)
+y un clic (ruido filtrado, muy breve).
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-SOUNDS = ("wood", "woodblock", "beep", "click")
+SOUNDS = ("wood", "woodblock", "cowbell", "claves", "hihat", "beep", "click")
 KINDS = ("accent", "beat", "sub")
 
 # Length of every sound, in seconds
@@ -30,6 +33,14 @@ LEVEL = {"accent": 1.0, "beat": 0.7, "sub": 0.4}
 WOODBLOCK_PITCH = {"accent": 1050.0, "beat": 800.0, "sub": 620.0}
 # Sus modos: la razón con el más grave, la amplitud y el tiempo de caída (segundos)
 WOODBLOCK_MODES = ((1.0, 1.0, 0.018), (2.43, 0.5, 0.009), (3.87, 0.25, 0.005))
+
+# The cowbell of drum machines: two square waves a little less than a fifth apart (those of the beat; the accent
+# a fourth higher, the subdivision a fourth lower)
+COWBELL = (540.0, 800.0)
+# Claves: a nearly pure tone, high and short
+CLAVES = 2500.0
+# Hi-hat: the metallic tones under its noise (square waves at unrelated frequencies, as drum machines do)
+HIHAT_TONES = (3205.0, 4304.0, 5369.6, 6522.7)
 
 
 def _envelope(n: int, rate: int, decay: float) -> np.ndarray:
@@ -49,6 +60,31 @@ def make(sound: str, kind: str, rate: int) -> np.ndarray:
     if sound == "beep":
         # a sine with a slow decay and a soft end
         x = np.sin(2 * np.pi * pitch * 0.6 * t) * _envelope(n, rate, 0.04)
+        fade = max(1, int(0.01 * rate))
+        x[-fade:] *= np.linspace(1.0, 0.0, fade)
+    elif sound == "cowbell":
+        # Dos cuadradas de banda limitada (los armónicos impares hasta el quinto), un golpe seco y una cola corta
+        ratio = pitch / PITCH["beat"]
+        x = np.zeros(n)
+        for f in COWBELL:
+            for h in (1, 3, 5):
+                x += np.sin(2 * np.pi * f * ratio * h * t) / h
+        x *= 0.6 * _envelope(n, rate, 0.008) + 0.4 * _envelope(n, rate, 0.04)
+        fade = max(1, int(0.01 * rate))
+        x[-fade:] *= np.linspace(1.0, 0.0, fade)
+    elif sound == "claves":
+        # (un tono y un poco de su modo de arriba, que se apaga antes)
+        f = CLAVES * pitch / PITCH["beat"]
+        x = np.sin(2 * np.pi * f * t) * _envelope(n, rate, 0.012)
+        x += 0.15 * np.sin(2 * np.pi * f * 2.76 * t) * _envelope(n, rate, 0.004)
+    elif sound == "hihat":
+        # Ruido muy brillante (dos diferencias: le quitan los graves) y los tonos metálicos debajo
+        rng = np.random.default_rng(20 + KINDS.index(kind))
+        noise = np.diff(rng.uniform(-1.0, 1.0, n + 2), n=2) / 4
+        metal = sum(np.sign(np.sin(2 * np.pi * f * t)) for f in HIHAT_TONES) / len(HIHAT_TONES)
+        # el acento suena más largo, la subdivisión más corta
+        decay = {"accent": 0.03, "beat": 0.018, "sub": 0.01}[kind]
+        x = (noise + 0.3 * metal) * _envelope(n, rate, decay)
         fade = max(1, int(0.01 * rate))
         x[-fade:] *= np.linspace(1.0, 0.0, fade)
     elif sound == "click":

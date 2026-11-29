@@ -23,6 +23,7 @@ from PySide6.QtGui import (
     QIcon,
     QKeySequence,
     QPainter,
+    QPainterPath,
     QPen,
 )
 from PySide6.QtWidgets import (
@@ -52,7 +53,7 @@ from ..settings import Settings
 
 ICON = Path(__file__).resolve().parent.parent / "icons" / "py-metronome.svg"
 # La altura con que se abre la ventana, según la animación (sin ninguna, 560)
-WINDOW_HEIGHTS = {"pendulum": 720, "ball": 650, "sweep": 610}
+WINDOW_HEIGHTS = {"pendulum": 720, "ball": 650, "sweep": 610, "progress": 740, "flash": 720, "conductor": 760}
 
 # Los colores de los pulsos: el acento, los demás, y uno apagado
 ACCENT = QColor("#e8912d")
@@ -224,6 +225,123 @@ class SweepView(QWidget):
         p.setPen(QPen(color.darker(130), 1.5))
         p.setBrush(color if tick is not None else Qt.BrushStyle.NoBrush)
         p.drawRoundedRect(QRectF(x - 7, y - 10, 14, 20), 4, 4)
+        p.end()
+
+
+class PanelView(QWidget):
+    """The animations drawn in a panel of their own, above the beats (KIND):
+
+    progress: a ring that fills through the bar, its marks at the beats, the number of the beat in the middle;
+    flash: the panel lights up on each beat (the accent brightest) and fades through it, with the number of the
+    beat; conductor: a dot that traces a conductor's pattern for the bar, reaching each point as its beat sounds.
+    """
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.kind = "progress"
+        self.beats = 4
+        self.accent = True
+        self.tick: Tick | None = None
+        self.phase = 0.0
+        self.setMinimumHeight(160)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+
+    def set_bar(self, kind: str, beats: int, accent: bool) -> None:
+        self.kind, self.beats, self.accent = kind, beats, accent
+        self.update()
+
+    def show_position(self, tick: Tick | None, phase: float) -> None:
+        if tick != self.tick or abs(phase - self.phase) > 0.005:
+            self.tick, self.phase = tick, phase
+            self.update()
+
+    def colour(self) -> QColor:
+        """The colour of the beat heard: the accent's or the others'."""
+        return ACCENT if self.tick is not None and self.tick.beat == 0 and self.accent else BEAT
+
+    def number(self, p: QPainter, rect: QRectF, size: float, colour: QColor) -> None:
+        """The number of the beat heard, large, in the middle of RECT."""
+        if self.tick is None:
+            return
+        font = QFont()
+        font.setPixelSize(max(10, int(size)))
+        font.setBold(True)
+        p.setFont(font)
+        p.setPen(colour)
+        p.drawText(rect, Qt.AlignmentFlag.AlignCenter, str(self.tick.beat % max(1, self.beats) + 1))
+
+    def paintEvent(self, event) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, h = self.width(), self.height()
+        ink = self.palette().color(self.foregroundRole())
+        faint = QColor(ink)
+        faint.setAlphaF(0.2)
+        colour = self.colour()
+        glow = 1.0 - self.phase if self.tick is not None else 0.0
+        if self.kind == "progress":
+            # El anillo: la pista tenue, una marca por pulso, y lo que va del compás, desde arriba
+            r = min(w, h) / 2 - 12
+            ring = QRectF(w / 2 - r, h / 2 - r, 2 * r, 2 * r)
+            p.setPen(QPen(faint, 10))
+            p.drawEllipse(ring)
+            done = display.progress(self.tick, self.beats, self.phase)
+            if done > 0:
+                p.setPen(QPen(colour, 10, Qt.PenStyle.SolidLine, Qt.PenCapStyle.FlatCap))
+                p.drawArc(ring, 90 * 16, -int(done * 360 * 16))
+            p.save()
+            p.translate(w / 2, h / 2)
+            p.setPen(QPen(ink, 2))
+            for k in range(max(1, self.beats)):
+                p.save()
+                p.rotate(360 * k / max(1, self.beats))
+                p.drawLine(QPointF(0, -r - 8), QPointF(0, -r + 8))
+                p.restore()
+            p.restore()
+            self.number(p, ring, r * 0.8, colour)
+        elif self.kind == "flash":
+            # Todo el panel se enciende con el pulso; el acento, más (los otros, a dos tercios)
+            panel = QRectF(8, 6, w - 16, h - 12)
+            fill = QColor(colour)
+            strength = 1.0 if self.tick is not None and self.tick.beat == 0 and self.accent else 0.65
+            fill.setAlphaF(0.08 + 0.85 * strength * glow ** 2)
+            p.setPen(QPen(faint, 1))
+            p.setBrush(fill)
+            p.drawRoundedRect(panel, 14, 14)
+            self.number(p, panel, h * 0.55, ink)
+        elif self.kind == "conductor":
+            # The pattern, faint, in a square; the points of the beats, numbered; the hand, a dot of the beat's colour
+            # (el dibujo entero, tan grande como quepa en el panel, sin deformarlo)
+            left, top, right, bottom = display.conductor_fit(self.beats)
+            scale = min((w - 50) / max(0.1, right - left), (h - 36) / max(0.1, bottom - top))
+            x0 = w / 2 - (left + right) / 2 * scale
+            y0 = h / 2 - (top + bottom) / 2 * scale
+
+            def at(x: float, y: float) -> QPointF:
+                return QPointF(x0 + x * scale, y0 + y * scale)
+
+            # (una sola línea, suave y cerrada: con trazos sueltos, sus puntas tenues se superponían en cuentas)
+            points = display.conductor_path(self.beats, steps=64)
+            path = QPainterPath(at(*points[0]))
+            for point in points[1:]:
+                path.lineTo(at(*point))
+            path.closeSubpath()
+            p.setPen(QPen(faint, 2.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawPath(path)
+            font = QFont()
+            font.setPixelSize(11)
+            p.setFont(font)
+            for k, (x, y) in enumerate(display.conductor_points(self.beats)):
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(faint)
+                p.drawEllipse(at(x, y), 4, 4)
+                p.setPen(ink)
+                p.drawText(at(x, y) + QPointF(7, 14), str(k + 1))
+            hand = at(*display.conductor_at(self.tick, self.beats, self.phase))
+            p.setPen(QPen(colour.darker(130), 1.5))
+            p.setBrush(colour if self.tick is not None else Qt.BrushStyle.NoBrush)
+            p.drawEllipse(hand, 9, 9)
         p.end()
 
 
@@ -412,6 +530,8 @@ class Window(QMainWindow):
         layout.addWidget(self.pendulum, 2)
         self.sweep = SweepView()
         layout.addWidget(self.sweep)
+        self.panel = PanelView()
+        layout.addWidget(self.panel, 2)
         self.beat_view = BeatView()
         layout.addWidget(self.beat_view, 1)
         self.bar_label = QLabel()
@@ -561,6 +681,8 @@ class Window(QMainWindow):
             # solo la animación elegida (la pelota va en los pulsos mismos)
             self.pendulum.setVisible(s.animation == "pendulum")
             self.sweep.setVisible(s.animation == "sweep")
+            self.panel.setVisible(s.animation in ("progress", "flash", "conductor"))
+            self.panel.set_bar(s.animation, s.beats, s.accent)
             self.sweep.set_accent(s.accent)
             self.beat_view.set_ball(s.animation == "ball")
             # (sin las marcas de los pulsos, su sitio se queda solo si la pelota salta por él)
@@ -665,6 +787,7 @@ class Window(QMainWindow):
         self.beat_view.show_tick(None, 0.0)
         self.pendulum.show_position(None, 0.0)
         self.sweep.show_position(None, 0.0)
+        self.panel.show_position(None, 0.0)
         self.bar_label.setText("")
 
     def closeEvent(self, event) -> None:
@@ -685,6 +808,7 @@ class Window(QMainWindow):
         self.beat_view.show_tick(t, 1.0 - phase)
         self.pendulum.show_position(t, phase)
         self.sweep.show_position(t, phase)
+        self.panel.show_position(t, phase)
         self.bar_label.setText(tr("bar {number}", number=t.bar + 1))
 
 

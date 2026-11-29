@@ -36,10 +36,10 @@ KEY_ROWS = (
     ("b / B", "One beat more / fewer in the bar"),
     ("s", "The next subdivision: none, eighths, triplets, sixteenths"),
     ("a", "Accent the first beat, or not"),
-    ("k", "The next sound: wood, woodblock, beep, click"),
+    ("k", "The next sound: wood, woodblock, cowbell, claves, hi-hat, beep, click"),
     ("+ / -", "Louder / softer, as ↑ / ↓"),
     ("v", "The volume boost, on or off"),
-    ("p", "The next animation: pendulum, ball, sweep, none"),
+    ("p", "The next animation: pendulum, ball, sweep, progress, flash, conductor, none"),
     ("d", "Show or hide the marks of the beats"),
     ("l", "The next language of the interface"),
     ("q", "Quit"),
@@ -160,6 +160,63 @@ def ball_cells(column: float, height: float, rows: int = FLIGHT) -> list[tuple[i
     ch = "▄" if level % 2 == 0 else "▀"
     x = round(column)
     return [(row, x, ch), (row, x + 1, ch)]
+
+
+# Eighths of a cell, filled from the left (for the bar of progress)
+EIGHTHS = " ▏▎▍▌▋▊▉█"
+
+
+def progress_cells(width: int, fraction: float) -> str:
+    """A bar WIDTH cells wide, filled to FRACTION (0 to 1) by eighths of a cell, the rest blank."""
+    eighths = round(min(1.0, max(0.0, fraction)) * width * 8)
+    full, part = divmod(eighths, 8)
+    text = "█" * full + (EIGHTHS[part] if part and full < width else "")
+    return text.ljust(width)
+
+
+# The shades of the flash, from out to full
+SHADES = " ░▒▓█"
+
+
+def flash_shade(glow: float) -> str:
+    """The character of the flash for GLOW (1 as the beat sounds, 0 when the next is due)."""
+    return SHADES[min(len(SHADES) - 1, int(min(1.0, max(0.0, glow)) ** 2 * len(SHADES)))]
+
+
+# The conductor's pattern in the terminal: a canvas of Braille dots this many cells across and down
+CANVAS = (12, 6)
+
+
+def conductor_cells(beats: int, tick, phase: float, cols: int = CANVAS[0],
+                    rows: int = CANVAS[1]) -> list[tuple[int, int, str, str]]:
+    """The conductor's pattern for BEATS in a canvas of COLS × ROWS cells: [(row, column, character, part)]. The
+    beats are their numbers, where the hand marks them ("beat"); the hand is a small cluster of Braille dots
+    ("hand"), so that it moves by quarters of a cell and not by whole cells. (An outline of the pattern in dots
+    was tried and looked coarse: a terminal has too few of them.)"""
+    left, top, right, bottom = display.conductor_fit(beats)
+    # en puntos: dos por columna, cuatro por fila, que son cuadrados
+    scale = min((2 * cols - 3) / max(0.1, right - left), (4 * rows - 3) / max(0.1, bottom - top))
+    ox = (2 * cols - 1) / 2 - (left + right) / 2 * scale
+    oy = (4 * rows - 1) / 2 - (top + bottom) / 2 * scale
+
+    def dot(x: float, y: float) -> tuple[int, int]:
+        return (min(2 * cols - 1, max(0, round(ox + x * scale))), min(4 * rows - 1, max(0, round(oy + y * scale))))
+
+    cells: dict[tuple[int, int], tuple[str, str]] = {}
+    for k, (x, y) in enumerate(display.conductor_points(beats)):
+        gx, gy = dot(x, y)
+        cells[(gy // 4, gx // 2)] = (str((k + 1) % 10), "beat")
+    # The hand: a square of three by three dots around its place, in as many cells as it touches
+    hx, hy = dot(*display.conductor_at(tick, beats, phase))
+    masks: dict[tuple[int, int], int] = {}
+    for dx, dy in ((i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)):
+        gx, gy = hx + dx, hy + dy
+        if 0 <= gx < 2 * cols and 0 <= gy < 4 * rows:
+            cell = (gy // 4, gx // 2)
+            masks[cell] = masks.get(cell, 0) | DOT_BITS[(gx % 2, gy % 4)]
+    for cell, mask in masks.items():
+        cells[cell] = (chr(0x2800 + mask), "hand")
+    return [(r, c, ch, part) for (r, c), (ch, part) in sorted(cells.items())]
 
 
 def sub_row(subdivision: int, current: int | None) -> str:
@@ -294,6 +351,14 @@ class App:
         # (a cada lado llega a media fila por fila de alto: ROD / 2 columnas)
         pivot_x = x + width + 6 + ROD // 2
         anim = s.terminal_animation
+        # El gesto del director, a la derecha de las cifras, si cabe
+        canvas_x = x + width + 5
+        if anim == "conductor" and canvas_x + CANVAS[0] < w - 1:
+            lit = tick is not None
+            colour = self.pair(1) if lit and tick.beat % max(1, s.beats) == 0 and s.accent else self.pair(3)
+            for row, col, ch, part in conductor_cells(s.beats, tick, phase):
+                attr = colour | curses.A_BOLD if part == "hand" else curses.A_DIM
+                self.put(2 + row, canvas_x + col, ch, attr)
         if anim == "pendulum" and pivot_x + ROD // 2 + 1 < w - 1 and y + 1 - ROD >= 1:
             lit = tick is not None
             colour = self.pair(1) if lit and tick.beat == 0 and s.accent else self.pair(3)
@@ -301,7 +366,7 @@ class App:
                 attr = colour | (curses.A_BOLD if lit else 0) if part == "weight" else 0
                 self.put(y + 1 - dy, pivot_x + dx, ch, attr)
         # Con la pelota, el nombre del tempo sube una fila y las casillas bajan dos: arriba de ellas va su vuelo
-        if anim == "ball":
+        if anim in ("ball", "flash"):
             self.centre(y, f"BPM  ·  {tempo.marking(s.bpm)}")
             y += 1 + FLIGHT
         else:
@@ -318,6 +383,18 @@ class App:
             where, height = display.hop(tick, s.beats, phase)
             for row, col, ch in ball_cells(x0 + where * cell + box / 2 - 1, height):
                 self.put(y - FLIGHT + row, col, ch, colour | curses.A_BOLD)
+        elif anim == "flash":
+            # Una franja sobre las casillas que se enciende con el pulso y se apaga con él (el acento, más)
+            span = s.beats * cell - (cell - box)
+            glow = (1.0 - phase) if lit else 0.0
+            if lit and not (tick.beat == 0 and s.accent):
+                glow *= 0.75
+            for row in range(FLIGHT - 1):
+                self.put(y - FLIGHT + row, x0, flash_shade(glow) * span, colour | curses.A_BOLD)
+        elif anim == "progress":
+            # La barra del compás, en la fila de encima de las casillas y tan ancha como ellas
+            span = s.beats * cell - (cell - box)
+            self.put(y - 1, x0, progress_cells(span, display.progress(tick, s.beats, phase)), colour)
         elif anim == "sweep":
             # La pista, en la fila de encima de las casillas y tan ancha como ellas; sus extremos se encienden
             span = s.beats * cell - (cell - box)

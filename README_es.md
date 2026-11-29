@@ -24,7 +24,8 @@ Qué hace
   fuerte) o sin acento.
 - Subdivisiones del pulso: corcheas, tresillos o semicorcheas, con un
   golpe propio, más suave.
-- Cuatro sonidos: madera, caja china, pitido y clic.
+- Siete sonidos: madera, caja china, cencerro, claves, hi-hat, pitido y
+  clic.
 - Un refuerzo del volumen, para tocar junto a un instrumento fuerte: los
   golpes más fuertes por un factor de ×1,2 a ×3 (×1,8 si no se cambia), y
   el volumen conserva su número. Donde los golpes más fuertes se recortan,
@@ -35,8 +36,9 @@ Qué hace
   tarjeta de sonido.
 - Una animación que llega con cada pulso, en la ventana y en la terminal:
   un péndulo (con la pesa arriba para un tempo lento y abajo para uno
-  rápido), una pelota que salta de pulso en pulso o un marcador que barre;
-  o ninguna. La ventana y la terminal guardan una cada una.
+  rápido), una pelota que salta de pulso en pulso, un marcador que barre,
+  un anillo que se llena a lo largo del compás, un destello en cada pulso o
+  el gesto de un director; o ninguna. La ventana y la terminal guardan una cada una.
 - Un ruido muy débil entre los golpes mantiene despiertos los auriculares
   Bluetooth, que si no se apagan y se tragan los primeros golpes (se puede
   quitar).
@@ -103,10 +105,10 @@ teclas:
 | b / B | Un pulso más / menos en el compás |
 | s | La siguiente subdivisión: ninguna, corcheas, tresillos, semicorcheas |
 | a | Acentuar el primer pulso, o no |
-| k | El siguiente sonido: madera, caja china, pitido, clic |
+| k | El siguiente sonido: madera, caja china, cencerro, claves, hi-hat, pitido, clic |
 | + / - | Más fuerte / más suave, como ↑ / ↓ |
 | v | El refuerzo del volumen, encendido o apagado |
-| p | La siguiente animación: péndulo, pelota, barrido, ninguna |
+| p | La siguiente animación: péndulo, pelota, barrido, progreso, destello, director, ninguna |
 | d | Mostrar u ocultar las marcas de los pulsos |
 | l | El siguiente idioma de la interfaz |
 | q | Salir |

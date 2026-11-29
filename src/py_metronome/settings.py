@@ -22,7 +22,7 @@ SUBDIVISIONS = (1, 2, 3, 4)
 BOOSTS = (1.2, 1.5, 1.8, 2.0, 2.5, 3.0)
 BOOST = 1.8
 # Las animaciones que pueden acompañar a los pulsos en la ventana y en la terminal ("none": ninguna)
-ANIMATIONS = ("pendulum", "ball", "sweep", "none")
+ANIMATIONS = ("pendulum", "ball", "sweep", "progress", "flash", "conductor", "none")
 
 
 @dataclass

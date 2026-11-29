@@ -55,3 +55,27 @@ def test_woodblock_modes():
     # el segundo modo se oye, la octava (que haría una nota) mucho menos
     assert near(base * sounds.WOODBLOCK_MODES[1][0]) > 0.2 * near(base)
     assert near(2 * base) < 0.1 * near(base)
+
+
+def _spectrum(sound, kind="beat"):
+    x = sounds.make(sound, kind, 48000).astype(np.float64)
+    return np.fft.rfftfreq(1 << 16, 1 / 48000), np.abs(np.fft.rfft(x, 1 << 16))
+
+
+def test_cowbell_has_its_two_tones():
+    hz, spectrum = _spectrum("cowbell")
+    peaks = sorted(hz[np.argsort(spectrum)[-200:]])
+    for f in sounds.COWBELL:
+        assert any(abs(p - f) < 15 for p in peaks), f
+
+
+def test_claves_pitch():
+    hz, spectrum = _spectrum("claves")
+    assert hz[np.argmax(spectrum)] == pytest.approx(sounds.CLAVES, abs=15)
+
+
+def test_hihat_is_bright():
+    """Most of the hi-hat's energy is above 3 kHz."""
+    hz, spectrum = _spectrum("hihat")
+    energy = spectrum ** 2
+    assert energy[hz > 3000].sum() > 0.8 * energy.sum()

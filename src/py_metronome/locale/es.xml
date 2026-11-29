@@ -328,8 +328,8 @@
     <tr>El siguiente idioma de la interfaz</tr>
   </text>
   <text>
-    <en>The next sound: wood, woodblock, beep, click</en>
-    <tr>El siguiente sonido: madera, caja china, pitido, clic</tr>
+    <en>The next sound: wood, woodblock, cowbell, claves, hi-hat, beep, click</en>
+    <tr>El siguiente sonido: madera, caja china, cencerro, claves, hi-hat, pitido, clic</tr>
   </text>
   <text>
     <en>The next subdivision: none, eighths, triplets, sixteenths</en>
@@ -396,8 +396,8 @@
     <tr>Madera</tr>
   </text>
   <text>
-    <en>wood (the default), woodblock, beep or click</en>
-    <tr>wood (madera, por omisión), woodblock (caja china), beep (pitido) o click (clic)</tr>
+    <en>wood (the default), woodblock, cowbell, claves, hihat, beep or click</en>
+    <tr>wood (madera, por omisión), woodblock (caja china), cowbell (cencerro), claves, hihat (hi-hat), beep (pitido) o click (clic)</tr>
   </text>
   <text>
     <en>Woodblock</en>
@@ -488,12 +488,12 @@
     <tr>La siguiente</tr>
   </text>
   <text>
-    <en>The next animation: pendulum, ball, sweep, none</en>
-    <tr>La siguiente animación: péndulo, pelota, barrido, ninguna</tr>
+    <en>The next animation: pendulum, ball, sweep, progress, flash, conductor, none</en>
+    <tr>La siguiente animación: péndulo, pelota, barrido, progreso, destello, director, ninguna</tr>
   </text>
   <text>
-    <en>gui, tui: the animation with the beats: pendulum (the window's default), ball, sweep (the terminal's default) or none</en>
-    <tr>gui, tui: la animación con los pulsos: pendulum (péndulo, la de la ventana por omisión), ball (pelota), sweep (barrido, la de la terminal por omisión) o none (ninguna)</tr>
+    <en>gui, tui: the animation with the beats: pendulum (the window's default), ball, sweep (the terminal's default), progress, flash, conductor or none</en>
+    <tr>gui, tui: la animación con los pulsos: pendulum (péndulo, la de la ventana por omisión), ball (pelota), sweep (barrido, la de la terminal por omisión), progress (progreso del compás), flash (destello), conductor (gesto del director) o none (ninguna)</tr>
   </text>
   <text>
     <en>Bouncing ball</en>
@@ -518,5 +518,29 @@
   <text>
     <en>hide the marks of the beats</en>
     <tr>ocultar las marcas de los pulsos</tr>
+  </text>
+  <text>
+    <en>Cowbell</en>
+    <tr>Cencerro</tr>
+  </text>
+  <text>
+    <en>Claves</en>
+    <tr>Claves</tr>
+  </text>
+  <text>
+    <en>Hi-hat</en>
+    <tr>Hi-hat</tr>
+  </text>
+  <text>
+    <en>Bar progress</en>
+    <tr>Progreso del compás</tr>
+  </text>
+  <text>
+    <en>Flash</en>
+    <tr>Destello</tr>
+  </text>
+  <text>
+    <en>Conductor</en>
+    <tr>Gesto del director</tr>
   </text>
 </interface>

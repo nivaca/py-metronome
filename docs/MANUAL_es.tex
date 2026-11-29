@@ -235,7 +235,7 @@ Tecla & Qué hace\\
 \key{Av Pág / Re Pág} & 10 BPM más lento / más rápido \\
 \key{↓ / ↑} & Más suave / más fuerte, en una décima del volumen \\
 \key{V} & El refuerzo del volumen, encendido o apagado \\
-\key{P} & La siguiente animación: péndulo, pelota, barrido, ninguna \\
+\key{P} & La siguiente animación: péndulo, pelota, barrido, progreso, destello, director, ninguna \\
 \key{D} & Mostrar u ocultar los círculos de los pulsos \\
 \key{T} & Marcar el tempo \\
 \key{Ctrl+Q} & Salir \\
@@ -252,7 +252,7 @@ la versión.
 \index{animación}%
 Los círculos muestran qué pulso suena, pero no cuándo llegará el
 siguiente. Eso lo muestra una animación: se mueve a lo largo de cada pulso
-y llega justo cuando se oye el siguiente. Hay tres, y ninguna; la ventana
+y llega justo cuando se oye el siguiente. Hay seis, y ninguna; la ventana
 y la terminal guardan cada una la suya, porque lo que mejor se ve no es lo
 mismo en las dos.
 
@@ -277,6 +277,25 @@ mismo en las dos.
   desliza por una pista y llega a un extremo en cada pulso, frenando en los
   extremos: el péndulo visto desde arriba. El extremo al que llegó se
   enciende.
+\index{progreso del compás}%
+\item[El progreso del compás] un anillo que se llena a lo largo del
+  compás, desde arriba y en el sentido del reloj, con una marca en cada
+  pulso y el número del pulso que suena en el centro; vuelve a empezar con
+  cada compás. En la terminal es una barra sobre las casillas que se llena
+  por octavos de celda.
+\index{destello}%
+\item[El destello] el panel se enciende en cada pulso y se apaga a lo
+  largo de él, más en el acento, con el número del pulso: se ve con el
+  rabillo del ojo, mientras se lee la partitura. En la terminal es una
+  franja sobre las casillas.
+\index{gesto del director}%
+\item[El gesto del director] un punto que traza el gesto de un director
+  para el compás (abajo, izquierda, derecha, arriba en cuatro; abajo,
+  derecha, arriba en tres; abajo y arriba en dos; en seis, tres a la
+  izquierda y dos a la derecha), llega al punto de cada pulso cuando suena
+  y sube un poco entre ellos, más antes del primer pulso. En la terminal,
+  al lado de las cifras grandes, los pulsos son sus números y la mano, un
+  grupito de puntos.
 \end{description}
 
 \noindent Cada una se enciende con el color del pulso (naranja en el
@@ -285,6 +304,10 @@ los pulsos. Parado, el péndulo queda de pie, la pelota descansa sobre el
 primer círculo y el marcador espera en el centro.
 
 \shot{sweep_es}{0.6}{El barrido, entre el segundo pulso y el tercero}
+
+\shot{progress_es}{0.6}{El progreso del compás, a mitad del tercer pulso}
+
+\shot{conductor_es}{0.6}{El gesto del director, en cuatro, entre el segundo pulso y el tercero}
 
 \index{pulsos, marcas}%
 También las marcas de los pulsos (los círculos y los puntos de las
@@ -369,7 +392,7 @@ de nuevo.
 \label{sec:sounds}
 
 \index{sonidos}%
-Hay cuatro sonidos, y cada uno tiene tres formas: el acento (la más
+Hay siete sonidos, y cada uno tiene tres formas: el acento (la más
 aguda), el pulso y la subdivisión (la más grave y suave).
 
 \begin{description}
@@ -379,6 +402,17 @@ aguda), el pulso y la subdivisión (la más grave y suave).
 \item[Caja china] el sonido de un bloque de madera hueco golpeado con una
   baqueta: tres modos de vibración que no son armónicos entre sí, sobre el
   ruido breve del golpe. Es más grave y suena más a madera que Madera.
+\index{cencerro}%
+\item[Cencerro] el cencerro de las cajas de ritmos: dos ondas cuadradas
+  separadas por algo menos de una quinta, un golpe seco y una resonancia
+  corta.
+\index{claves}%
+\item[Claves] un tono agudo, casi puro, que se apaga enseguida, como dos
+  palos de madera dura que chocan.
+\index{hi-hat}%
+\item[Hi-hat] un hi-hat cerrado: ruido muy brillante con un filo
+  metálico; el acento suena un poco más largo y las subdivisiones, más
+  cortas.
 \item[Pitido] un tono puro, más suave y más largo.
 \item[Clic] un golpe de ruido muy breve, como el de un metrónomo mecánico;
   el acento lleva un poco de tono, para distinguirlo.
@@ -451,6 +485,8 @@ braille, cuando la terminal es bastante ancha.
 
 \shot{tui_ball_es}{0.9}{La terminal con la pelota, a medio camino del segundo pulso al tercero}
 
+\shot{tui_conductor_es}{0.9}{La terminal con el gesto del director, al lado del tempo}
+
 \index{teclas!terminal}%
 \noindent Se maneja con estas teclas, y cada cambio se guarda en la
 configuración:
@@ -468,10 +504,10 @@ Tecla & Qué hace\\
 \key{b / B} & Un pulso más / menos en el compás \\
 \key{s} & La siguiente subdivisión: ninguna, corcheas, tresillos, semicorcheas \\
 \key{a} & Acentuar el primer pulso, o no \\
-\key{k} & El siguiente sonido: madera, caja china, pitido, clic \\
+\key{k} & El siguiente sonido: madera, caja china, cencerro, claves, hi-hat, pitido, clic \\
 \key{+ / -} & Más fuerte / más suave, como \key{↑ / ↓} \\
 \key{v} & El refuerzo del volumen, encendido o apagado \\
-\key{p} & La siguiente animación: péndulo, pelota, barrido, ninguna \\
+\key{p} & La siguiente animación: péndulo, pelota, barrido, progreso, destello, director, ninguna \\
 \key{d} & Mostrar u ocultar las marcas de los pulsos \\
 \key{l} & El siguiente idioma de la interfaz \\
 \key{q} & Salir \\
@@ -540,7 +576,7 @@ Opción & Qué hace\\
 \texttt{-n}, \texttt{-{}-beats N} & pulsos por compás, de 1 a 16\\
 \texttt{-s}, \texttt{-{}-subdivision N} & golpes en cada pulso: 1 (ninguno), 2 (corcheas), 3 (tresillos) o 4 (semicorcheas)\\
 \texttt{-{}-accent}, \texttt{-{}-no-accent} & el primer pulso más agudo y más fuerte, o todos iguales\\
-\texttt{-{}-sound} & \texttt{wood} (madera), \texttt{woodblock} (caja china), \texttt{beep} (pitido) o \texttt{click} (clic)\\
+\texttt{-{}-sound} & \texttt{wood} (madera), \texttt{woodblock} (caja china), \texttt{cowbell} (cencerro), \texttt{claves}, \texttt{hihat}, \texttt{beep} (pitido) o \texttt{click} (clic)\\
 \texttt{-v}, \texttt{-{}-volume PORCENTAJE} & de 0 a 100\\
 \texttt{-{}-boost}, \texttt{-{}-no-boost} & el refuerzo del volumen, o ninguno\\
 \texttt{-{}-boost-factor F} & por cuánto multiplica el refuerzo los golpes: 1.2, 1.5, 1.8, 2, 2.5 o 3 (con punto)\\
@@ -549,7 +585,7 @@ Opción & Qué hace\\
 \texttt{-{}-bars N} & \texttt{cli}: parar tras N compases\\
 \texttt{-{}-wav ARCHIVO} & \texttt{cli}: escribir los golpes en un archivo WAV en vez de tocarlos\\
 \texttt{-{}-dots}, \texttt{-{}-no-dots} & las marcas de los pulsos (círculos, casillas, puntos), a la vista u ocultas\\
-\texttt{-{}-animation} & \texttt{gui}, \texttt{tui}: \texttt{pendulum} (péndulo), \texttt{ball} (pelota), \texttt{sweep} (barrido) o \texttt{none} (ninguna), para la interfaz que se abre\\
+\texttt{-{}-animation} & \texttt{gui}, \texttt{tui}: \texttt{pendulum} (péndulo), \texttt{ball} (pelota), \texttt{sweep} (barrido), \texttt{progress} (progreso), \texttt{flash} (destello), \texttt{conductor} (director) o \texttt{none} (ninguna), para la interfaz que se abre\\
 \texttt{-{}-paused} & \texttt{tui}: empezar parado, esperando la barra espaciadora\\
 \texttt{-{}-language} & \texttt{es} o \texttt{en}\\
 \texttt{-{}-save} & guardar las opciones dadas como la configuración nueva\\

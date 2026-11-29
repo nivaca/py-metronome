@@ -59,7 +59,7 @@ def parser() -> argparse.ArgumentParser:
     g.add_argument("--no-accent", dest="accent", action="store_const", const=False,
                    help=tr("every beat the same"))
     g = p.add_argument_group(tr("the sound"))
-    g.add_argument("--sound", choices=sounds.SOUNDS, help=tr("wood (the default), woodblock, beep or click"))
+    g.add_argument("--sound", choices=sounds.SOUNDS, help=tr("wood (the default), woodblock, cowbell, claves, hihat, beep or click"))
     g.add_argument("-v", "--volume", type=int, metavar="PERCENT", help=tr("0 to 100 (default 80)"))
     g.add_argument("--boost", dest="boost", action="store_const", const=True,
                    help=tr("the volume boost: the clicks louder, times the factor of --boost-factor (they may "
@@ -88,7 +88,7 @@ def parser() -> argparse.ArgumentParser:
                    help=tr("hide the marks of the beats"))
     g.add_argument("--animation", choices=settings_mod.ANIMATIONS,
                    help=tr("gui, tui: the animation with the beats: pendulum (the window's default), ball, sweep (the "
-                           "terminal's default) or none"))
+                           "terminal's default), progress, flash, conductor or none"))
     g.add_argument("--paused", action="store_true", help=tr("tui: start stopped, waiting for the space bar"))
     g.add_argument("--language", choices=list(interface.names()),
                    help=tr("the language of the interface (default: the system's)"))

@@ -225,7 +225,7 @@ Key & What it does\\
 \key{Page Down / Page Up} & Slower / faster by 10 BPM \\
 \key{↓ / ↑} & Softer / louder, by a tenth of the volume \\
 \key{V} & The volume boost, on or off \\
-\key{P} & The next animation: pendulum, ball, sweep, none \\
+\key{P} & The next animation: pendulum, ball, sweep, progress, flash, conductor, none \\
 \key{D} & Show or hide the circles of the beats \\
 \key{T} & Tap the tempo \\
 \key{Ctrl+Q} & Quit \\
@@ -242,7 +242,7 @@ version.
 \index{animation}%
 The circles show which beat is sounding, but not when the next one will
 come. An animation shows that: it moves through each beat and arrives
-exactly when the next one is heard. There are three, and none; the window
+exactly when the next one is heard. There are six, and none; the window
 and the terminal each keep their own, since what looks best differs.
 
 \index{pendulum}%
@@ -264,6 +264,23 @@ and the terminal each keep their own, since what looks best differs.
 \item[The sweep] (the terminal's, unless changed) a marker that slides
   along a track and reaches an end on each beat, slowing down at the ends:
   the pendulum seen from above. The end it has reached lights up.
+\index{bar progress}%
+\item[The bar progress] a ring that fills through the bar, from the top
+  and clockwise, with a mark at each beat and the number of the beat heard
+  in the middle; it starts again with each bar. In the terminal it is a
+  bar over the boxes that fills by eighths of a cell.
+\index{flash}%
+\item[The flash] the panel lights up on each beat and fades through it,
+  brightest on the accent, with the number of the beat: it can be seen
+  from the corner of the eye, while reading music. In the terminal it is a
+  band over the boxes.
+\index{conductor}%
+\item[The conductor] a dot that traces a conductor's beat pattern for the
+  bar (down, left, right, up in four; down, right, up in three; down and
+  up in two; in six, three to the left and two to the right), reaching
+  the point of each beat as it sounds and rising a little between them,
+  more before the first beat. In the terminal, beside the large figures,
+  the beats are their numbers and the hand a small cluster of dots.
 \end{description}
 
 \noindent Each one lights up in the colour of the beat (orange on the
@@ -272,6 +289,10 @@ mark the beats only. Stopped, the pendulum stands upright, the ball rests
 on the first circle and the marker waits in the middle.
 
 \shot{sweep_en}{0.6}{The sweep, between the second beat and the third}
+
+\shot{progress_en}{0.6}{The bar progress, half way through the third beat}
+
+\shot{conductor_en}{0.6}{The conductor, in four, between the second beat and the third}
 
 \index{beats, marks}%
 The marks of the beats themselves (the circles and the dots of the
@@ -353,7 +374,7 @@ not move it. A pause of more than two seconds begins a new count.
 \label{sec:sounds}
 
 \index{sounds}%
-There are four sounds, and each has three forms: the accent (the highest),
+There are seven sounds, and each has three forms: the accent (the highest),
 the beat, and the subdivision (the lowest and softest).
 
 \begin{description}
@@ -363,6 +384,15 @@ the beat, and the subdivision (the lowest and softest).
 \item[Woodblock] the sound of a hollow block of wood struck with a stick:
   three modes of vibration that are not harmonics of one another, over the
   short noise of the blow. It is lower and more wooden than Wood.
+\index{cowbell}%
+\item[Cowbell] the cowbell of drum machines: two square-wave tones a
+  little less than a fifth apart, a dry blow and a short ring.
+\index{claves}%
+\item[Claves] a high, nearly pure tone that stops at once, like two
+  sticks of hard wood struck together.
+\index{hi-hat}%
+\item[Hi-hat] a closed hi-hat: very bright noise with a metallic edge;
+  the accent rings a little longer, the subdivisions shorter.
 \item[Beep] a pure tone, softer and longer.
 \item[Click] a very short burst of noise, like the click of a mechanical
   metronome; the accent carries a little tone, to tell it apart.
@@ -432,6 +462,8 @@ when the terminal is wide enough.
 
 \shot{tui_ball_en}{0.9}{The terminal with the bouncing ball, half way from the second beat to the third}
 
+\shot{tui_conductor_en}{0.9}{The terminal with the conductor, beside the tempo}
+
 \index{keys!terminal}%
 \noindent It is driven with these keys, and each change is saved in the
 settings:
@@ -449,10 +481,10 @@ Key & What it does\\
 \key{b / B} & One beat more / fewer in the bar \\
 \key{s} & The next subdivision: none, eighths, triplets, sixteenths \\
 \key{a} & Accent the first beat, or not \\
-\key{k} & The next sound: wood, woodblock, beep, click \\
+\key{k} & The next sound: wood, woodblock, cowbell, claves, hi-hat, beep, click \\
 \key{+ / -} & Louder / softer, as \key{↑ / ↓} \\
 \key{v} & The volume boost, on or off \\
-\key{p} & The next animation: pendulum, ball, sweep, none \\
+\key{p} & The next animation: pendulum, ball, sweep, progress, flash, conductor, none \\
 \key{d} & Show or hide the marks of the beats \\
 \key{l} & The next language of the interface \\
 \key{q} & Quit \\
@@ -519,7 +551,7 @@ Option & What it does\\
 \texttt{-n}, \texttt{-{}-beats N} & beats in a bar, 1 to 16\\
 \texttt{-s}, \texttt{-{}-subdivision N} & clicks in each beat: 1 (none), 2 (eighths), 3 (triplets) or 4 (sixteenths)\\
 \texttt{-{}-accent}, \texttt{-{}-no-accent} & the first beat higher and louder, or every beat the same\\
-\texttt{-{}-sound} & \texttt{wood}, \texttt{woodblock}, \texttt{beep} or \texttt{click}\\
+\texttt{-{}-sound} & \texttt{wood}, \texttt{woodblock}, \texttt{cowbell}, \texttt{claves}, \texttt{hihat}, \texttt{beep} or \texttt{click}\\
 \texttt{-v}, \texttt{-{}-volume PERCENT} & 0 to 100\\
 \texttt{-{}-boost}, \texttt{-{}-no-boost} & the volume boost, or none\\
 \texttt{-{}-boost-factor F} & how much the boost multiplies the clicks: 1.2, 1.5, 1.8, 2, 2.5 or 3\\
@@ -528,7 +560,7 @@ Option & What it does\\
 \texttt{-{}-bars N} & \texttt{cli}: stop after N bars\\
 \texttt{-{}-wav FILE} & \texttt{cli}: write the clicks to a WAV file instead of playing them\\
 \texttt{-{}-dots}, \texttt{-{}-no-dots} & the marks of the beats shown (circles, boxes, dots), or hidden\\
-\texttt{-{}-animation} & \texttt{gui}, \texttt{tui}: \texttt{pendulum}, \texttt{ball}, \texttt{sweep} or \texttt{none}, for the interface opened\\
+\texttt{-{}-animation} & \texttt{gui}, \texttt{tui}: \texttt{pendulum}, \texttt{ball}, \texttt{sweep}, \texttt{progress}, \texttt{flash}, \texttt{conductor} or \texttt{none}, for the interface opened\\
 \texttt{-{}-paused} & \texttt{tui}: start stopped, waiting for the space bar\\
 \texttt{-{}-language} & \texttt{en} or \texttt{es}\\
 \texttt{-{}-save} & keep the options given as the new settings\\

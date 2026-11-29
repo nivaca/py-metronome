@@ -14,6 +14,7 @@ import time
 import pytest
 
 from py_metronome import settings, tempo, tui
+from py_metronome.engine import Tick
 from py_metronome.settings import Settings
 
 
@@ -137,8 +138,8 @@ def test_pendulum_cells():
     assert tui.KEYMAP[ord("p")] == "terminal_animation"
     # (la de la terminal pasa a la siguiente; la de la ventana no cambia)
     s = tui.step(Settings(), "terminal_animation")
-    assert (s.terminal_animation, s.animation) == ("none", "pendulum")
-    assert tui.step(s, "terminal_animation").terminal_animation == "pendulum"
+    assert (s.terminal_animation, s.animation) == ("progress", "pendulum")
+    assert tui.step(Settings(terminal_animation="none"), "terminal_animation").terminal_animation == "pendulum"
 
 
 def test_sweep_cells():
@@ -158,7 +159,7 @@ def test_ball_cells():
     assert len({tuple(tui.ball_cells(0.0, k / 20)) for k in range(21)}) == 2 * tui.FLIGHT
 
 
-@pytest.mark.parametrize("animation", ["ball", "sweep", "pendulum", "none"])
+@pytest.mark.parametrize("animation", ["ball", "sweep", "pendulum", "progress", "flash", "conductor", "none"])
 def test_each_animation_draws(config_home, animation):
     """py-metronome tui with each animation, in a pseudo-terminal: it draws and quits. (Stopped: no sound card.)"""
     main, child = pty.openpty()
@@ -181,3 +182,34 @@ def test_d_hides_the_marks_and_capitals_work():
     assert tui.KEYMAP[ord("d")] == tui.KEYMAP[ord("D")] == "show_beats"
     assert tui.KEYMAP[ord("P")] == "terminal_animation" and tui.KEYMAP[ord("V")] == "boost"
     assert tui.step(Settings(), "show_beats").show_beats is False
+
+
+def test_progress_cells():
+    assert tui.progress_cells(4, 0.0) == "    "
+    assert tui.progress_cells(4, 1.0) == "████"
+    assert tui.progress_cells(4, 0.5) == "██  "
+    assert tui.progress_cells(4, 0.5625) == "██▎ "  # (dos celdas y un cuarto)
+
+
+def test_flash_shade_fades():
+    shades = [tui.flash_shade(g / 10) for g in range(10, -1, -1)]
+    assert shades[0] == "█" and shades[-1] == " "
+    assert [tui.SHADES.index(s) for s in shades] == sorted((tui.SHADES.index(s) for s in shades), reverse=True)
+
+
+def test_conductor_cells():
+    """The numbers of the beats where the hand marks them, inside the canvas; the hand a cluster of Braille dots,
+    on the first beat down in the middle when it sounds."""
+    cols, rows = tui.CANVAS
+    cells = tui.conductor_cells(4, Tick(0, 0, 1, 0), 0.5)
+    assert all(0 <= r < rows and 0 <= c < cols for r, c, _, _ in cells)
+    assert sorted(ch for _, _, ch, part in cells if part == "beat") == ["1", "2", "3", "4"]
+    assert all("\u2800" < ch <= "\u28ff" for _, _, ch, part in cells if part == "hand")
+    on_one = tui.conductor_cells(4, Tick(0, 0, 0, 0), 0.0)
+    one = next((r, c) for r, c, ch, part in tui.conductor_cells(4, Tick(0, 0, 1, 0), 0.5) if ch == "1")
+    hand = [(r, c) for r, c, _, part in on_one if part == "hand"]
+    assert one in hand and one[0] == rows - 1
+    # (la mano se mueve de a poco: entre dos instantes cercanos cambia a lo sumo una celda)
+    a = {(r, c) for r, c, _, p in tui.conductor_cells(4, Tick(0, 0, 1, 0), 0.40) if p == "hand"}
+    b = {(r, c) for r, c, _, p in tui.conductor_cells(4, Tick(0, 0, 1, 0), 0.42) if p == "hand"}
+    assert len(a ^ b) <= 6

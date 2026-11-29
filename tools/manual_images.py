@@ -5,7 +5,7 @@
 
 Escribe docs/img/gui_IDIOMA.png (la del README) y docs/img/manual/NOMBRE_IDIOMA.png: la ventana mientras suena, en
 4/4 con corcheas (con el péndulo y con el barrido) y en 3/4 con tresillos, sin acento, con refuerzo y con la
-pelota, y el diálogo de ajustes; y, con
+pelota, el progreso del compás, el gesto del director, y el diálogo de ajustes; y, con
 tools/terminal_images.py, docs/img/tui_IDIOMA.png y docs/img/cli_IDIOMA.png. El pulso que se ve es fijo (no hace falta sonido), las ventanas se
 dibujan fuera de la pantalla, y la configuración del usuario no se lee ni se escribe (XDG_CONFIG_HOME apunta a una
 carpeta temporal). (Como en py-tuner.)
@@ -71,6 +71,7 @@ def main() -> int:
             win.sweep.show_position(Tick(0, tick.bar, tick.beat - 1, 0), 0.0)
         win.pendulum.show_position(tick, 1.0 - glow)
         win.sweep.show_position(tick, 1.0 - glow)
+        win.panel.show_position(tick, 1.0 - glow)
         win.bar_label.setText(tr("bar {number}", number=tick.bar + 1))
         win.play_button.setText(tr("Stop"))
         win.status.setText("pipewire · 48000 Hz")
@@ -90,6 +91,9 @@ def main() -> int:
         shot(OUT / f"waltz_{lang}.png", waltz, Tick(0, 4, 0, 1), 0.6)
         # el barrido, a 4/4: el marcador va del segundo pulso al tercero
         shot(OUT / f"sweep_{lang}.png", replace(common, animation="sweep"), Tick(0, 11, 1, 1), 0.3)
+        # El progreso del compás, a media altura del tercer pulso, y el gesto del director, del segundo al tercero
+        shot(OUT / f"progress_{lang}.png", replace(common, animation="progress"), Tick(0, 11, 2, 1), 0.5)
+        shot(OUT / f"conductor_{lang}.png", replace(common, animation="conductor"), Tick(0, 11, 1, 1), 0.45)
         dlg = window.SettingsDialog(common)
         dlg.show()
         save(dlg, OUT / f"settings_{lang}.png")
