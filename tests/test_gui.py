@@ -23,6 +23,9 @@ def win():
     app = QApplication.instance() or QApplication([])
     w = window.Window(Settings(bpm=300, keep_awake=False), FakeMetronome)
     w.show()
+    # (los atajos de letras solo valen en la ventana activa, como cuando se escribe en ella)
+    w.activateWindow()
+    app.processEvents()
     yield w
     w.close()
     w.deleteLater()
@@ -225,3 +228,33 @@ def test_pendulum(win):
     assert settings.load().animation == "pendulum"
     # (pinta sin errores, también parado)
     win.pendulum.grab()
+
+
+def test_letters_work_from_every_control(win):
+    """T, P, V and D are shortcuts of the whole window: no box swallows them (P did, in the box of the beats and
+    in that of the sound), and the number boxes still take their numbers and arrows."""
+    app = QApplication.instance()
+    win.activateWindow()
+    for control in (win.centralWidget(), win.sound, win.subdivision, win.beats, win.bpm_box, win.volume, win.accent):
+        control.setFocus()
+        app.processEvents()
+        before = (win.settings.animation, win.settings.show_beats, win.settings.boost)
+        for key in (Qt.Key.Key_P, Qt.Key.Key_D, Qt.Key.Key_V):
+            QTest.keyClick(app.focusWidget(), key)
+        after = (win.settings.animation, win.settings.show_beats, win.settings.boost)
+        assert after[0] != before[0] and after[1:] == (not before[1], not before[2]), type(control).__name__
+    win.beats.setFocus()
+    beats = win.settings.beats
+    QTest.keyClick(win.beats, Qt.Key.Key_Up)
+    assert win.settings.beats == beats + 1
+
+
+def test_beat_marks_can_be_hidden(win):
+    """D or the menu hide the circles; the ball still hops where they were."""
+    win.beats_action.trigger()
+    assert not win.settings.show_beats and not win.beat_view.isVisible()
+    win.change(animation="ball")
+    assert win.beat_view.isVisible() and not win.beat_view.marks
+    win.beat_view.grab()
+    win.change(show_beats=True)
+    assert win.beat_view.marks and win.beats_action.isChecked()

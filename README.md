@@ -60,7 +60,7 @@ source, with [uv](https://docs.astral.sh/uv/):
 The options are the same for the three modes: `--bpm` (or the number after
 the mode), `--beats`, `--subdivision` (1 to 4), `--accent` and
 `--no-accent`, `--sound`, `--volume` (0 to 100), `--boost` and
-`--boost-factor`, `--animation`, `--device`,
+`--boost-factor`, `--animation`, `--no-dots`, `--device`,
 `--no-keep-awake` and `--language`. They change the settings for this time
 only, unless `--save` is given.
 
@@ -73,10 +73,11 @@ The window
 The tempo is changed with the slider, the − and + buttons or the box, and
 with the keys when no box has the focus: ← and → by one, Page Down and
 Page Up by ten. ↓ and ↑ change the volume by a tenth, and *Boost* (or V)
-makes the clicks louder. Space starts and stops, T taps the tempo, and P
-chooses the next animation (*Metronome → Animation*: the pendulum, the
-bouncing ball, the sweep, or none). The
-output device, the keep-awake noise, how much *Boost* multiplies the clicks
+makes the clicks louder. Space starts and stops. The letters work wherever
+the focus is: T taps the tempo, P chooses the next animation (*Metronome →
+Animation*: the pendulum, the bouncing ball, the sweep, or none), and D
+shows or hides the circles of the beats (*Metronome → Show the beats*).
+The output device, the keep-awake noise, how much *Boost* multiplies the clicks
 and the language are in *Metronome → Settings*.
 
 
@@ -101,6 +102,7 @@ It starts playing at once (`--paused` waits for the space bar). The keys:
 | + / - | Louder / softer, as ↑ / ↓ |
 | v | The volume boost, on or off |
 | p | The next animation: pendulum, ball, sweep, none |
+| d | Show or hide the marks of the beats |
 | l | The next language of the interface |
 | q | Quit |
 
@@ -111,7 +113,8 @@ The command line
 In a terminal, the bar and the beat heard are rewritten on one line
 with the tempo and the volume (`bar   12   ○ ● ○ ○   120 BPM   80 %`), and
 the same keys change them while it plays: ← and → the tempo by one, Page
-Down and Page Up by ten, ↓ and ↑ the volume, v the boost; q stops. These changes last
+Down and Page Up by ten, ↓ and ↑ the volume, v the boost, d the dots; q
+stops. These changes last
 only for that run. In a pipe, one line comes out for each beat (`12.2`).
 It plays until Ctrl+C, or for the bars of `--bars`. With `--wav
 FILE` nothing sounds: the clicks of `--bars` bars (eight if not given) are

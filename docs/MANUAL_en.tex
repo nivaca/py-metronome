@@ -211,8 +211,9 @@ session only, unless \texttt{-{}-save} is added (section~\ref{sec:files}).
 \noindent Every change is heard from the next click and saved at once.
 
 \index{keys!window}%
-The keys work in the whole window when no box has the focus (a click on an
-empty part of the window takes it away from the box):
+Space, the arrows and Page Up / Page Down work when no box has the focus (a
+click on an empty part of the window takes it away from the box); the
+letters work wherever the focus is:
 
 \begin{longtable}{@{}lp{0.6\textwidth}@{}}
 \toprule
@@ -225,6 +226,7 @@ Key & What it does\\
 \key{↓ / ↑} & Softer / louder, by a tenth of the volume \\
 \key{V} & The volume boost, on or off \\
 \key{P} & The next animation: pendulum, ball, sweep, none \\
+\key{D} & Show or hide the circles of the beats \\
 \key{T} & Tap the tempo \\
 \key{Ctrl+Q} & Quit \\
 \bottomrule
@@ -270,6 +272,14 @@ mark the beats only. Stopped, the pendulum stands upright, the ball rests
 on the first circle and the marker waits in the middle.
 
 \shot{sweep_en}{0.6}{The sweep, between the second beat and the third}
+
+\index{beats, marks}%
+The marks of the beats themselves (the circles and the dots of the
+subdivisions in the window, the boxes in the terminal, the dots of the
+command line) can be hidden too, for a quieter screen:
+\menu{Metronome\then Show the beats}, the key \key{D} (\key{d} in the
+terminal and on the command line) or \texttt{-{}-no-dots}. The animation
+stays; the bouncing ball then lands on a faint line where each mark was.
 
 \menu{Metronome\then Animation} chooses the animation of the window, or
 none, and the key \key{P} goes to the next one; in the terminal, the key
@@ -443,6 +453,7 @@ Key & What it does\\
 \key{+ / -} & Louder / softer, as \key{↑ / ↓} \\
 \key{v} & The volume boost, on or off \\
 \key{p} & The next animation: pendulum, ball, sweep, none \\
+\key{d} & Show or hide the marks of the beats \\
 \key{l} & The next language of the interface \\
 \key{q} & Quit \\
 \bottomrule
@@ -469,7 +480,8 @@ bar   12   ○ ● ○ ○   96 BPM   80 %
 \index{keys!command line}%
 \noindent The same keys as in the window change it while it plays:
 \key{←} and \key{→} the tempo by one, \key{PgDn} and \key{PgUp} by ten,
-\key{↓} and \key{↑} the volume, \key{v} the boost; \key{q} stops. These changes last only for
+\key{↓} and \key{↑} the volume, \key{v} the boost, \key{d} the dots of the
+beats; \key{q} stops. These changes last only for
 that run, as the options do, and are not saved.
 
 \index{pipe}%
@@ -515,6 +527,7 @@ Option & What it does\\
 \texttt{-{}-keep-awake}, \texttt{-{}-no-keep-awake} & the faint noise for Bluetooth headphones, or true silence\\
 \texttt{-{}-bars N} & \texttt{cli}: stop after N bars\\
 \texttt{-{}-wav FILE} & \texttt{cli}: write the clicks to a WAV file instead of playing them\\
+\texttt{-{}-dots}, \texttt{-{}-no-dots} & the marks of the beats shown (circles, boxes, dots), or hidden\\
 \texttt{-{}-animation} & \texttt{gui}, \texttt{tui}: \texttt{pendulum}, \texttt{ball}, \texttt{sweep} or \texttt{none}, for the interface opened\\
 \texttt{-{}-paused} & \texttt{tui}: start stopped, waiting for the space bar\\
 \texttt{-{}-language} & \texttt{en} or \texttt{es}\\
@@ -573,8 +586,9 @@ defaults.
 \item[The clicks sound hard or crackle] the boost is cutting them off
   (the volume's number is red): lower the volume, or choose a smaller
   factor in \menu{Settings}.
-\item[The keys do nothing in the window] a box has the focus and takes
-  them; click on an empty part of the window.
+\item[Space or the arrows do nothing in the window] a box has the focus
+  and takes them; click on an empty part of the window. (The letters work
+  anyway.)
 \item[The light comes before the sound] the headphones add a delay of their
   own (section~\ref{sec:how}); wired ones have none.
 \item[A setting is wrong] delete the settings file

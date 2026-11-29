@@ -37,14 +37,16 @@ SEQUENCES = {
     b"\x1b[C": "faster", b"\x1bOC": "faster", b"\x1b[D": "slower", b"\x1bOD": "slower",
     b"\x1b[A": "louder", b"\x1bOA": "louder", b"\x1b[B": "softer", b"\x1bOB": "softer",
     b"\x1b[5~": "faster10", b"\x1b[6~": "slower10",
-    b"+": "louder", b"=": "louder", b"-": "softer", b"v": "boost", b"q": "quit", b"Q": "quit",
+    b"+": "louder", b"=": "louder", b"-": "softer", b"v": "boost", b"V": "boost", b"d": "show_beats",
+    b"D": "show_beats", b"q": "quit", b"Q": "quit",
 }
 
 
 def line(tick: Tick, s: Settings) -> str:
     """The line of the terminal for TICK: the bar, the beats, the tempo and the volume."""
-    return (f"{tr('bar')} {tick.bar + 1:>4}   {display.beat_row(s.beats, tick.beat)}   "
-            f"{s.bpm} BPM   {display.volume_text(s)}")
+    # (sin las marcas de los pulsos, solo el compás)
+    row = f"{display.beat_row(s.beats, tick.beat)}   " if s.show_beats else ""
+    return f"{tr('bar')} {tick.bar + 1:>4}   {row}{s.bpm} BPM   {display.volume_text(s)}"
 
 
 def parse_keys(data: bytes) -> list[str]:
@@ -118,7 +120,8 @@ def run(s: Settings, bars: int | None = None, out=None, factory=Metronome, keys=
     if keys is None and tty and sys.stdin.isatty():
         keys = Keys(sys.stdin.fileno())
     # In a pipe there are no keys: then the line says only how to stop
-    hint = tr("(←→ tempo, PgDn/PgUp ±10, ↓↑ volume, v boost, q or Ctrl+C to stop)") if keys else tr("(Ctrl+C to stop)")
+    hint = (tr("(←→ tempo, PgDn/PgUp ±10, ↓↑ volume, v boost, d dots, q or Ctrl+C to stop)") if keys
+            else tr("(Ctrl+C to stop)"))
     print(display.summary(s) + "  " + hint, file=out, flush=True)
     metronome = factory(s, bars=bars)
     try:

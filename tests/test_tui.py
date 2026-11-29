@@ -175,3 +175,9 @@ def test_each_animation_draws(config_home, animation):
         if proc.poll() is None:
             proc.kill()
         os.close(main)
+
+
+def test_d_hides_the_marks_and_capitals_work():
+    assert tui.KEYMAP[ord("d")] == tui.KEYMAP[ord("D")] == "show_beats"
+    assert tui.KEYMAP[ord("P")] == "terminal_animation" and tui.KEYMAP[ord("V")] == "boost"
+    assert tui.step(Settings(), "show_beats").show_beats is False

@@ -13,6 +13,7 @@ The first version.
   (×1.2 to ×3), and the tempo tapped with the beat.
 - An animation that arrives with each beat heard, in the window and the
   terminal (each its own): a pendulum, a bouncing ball or a sweep, or none.
+  The marks of the beats can be hidden too.
 - Each click on its exact sample, without drift; every change heard from
   the next click.
 - A window (PySide6), a full-screen terminal (curses) and a command line,

@@ -221,8 +221,9 @@ por esa sesión, salvo que se añada \texttt{-{}-save}
 acto.
 
 \index{teclas!ventana}%
-Las teclas valen en toda la ventana cuando ninguna casilla tiene el foco
-(un clic en una parte vacía de la ventana se lo quita a la casilla):
+La barra espaciadora, las flechas y Re Pág / Av Pág valen cuando ninguna
+casilla tiene el foco (un clic en una parte vacía de la ventana se lo
+quita a la casilla); las letras valen esté donde esté el foco:
 
 \begin{longtable}{@{}lp{0.6\textwidth}@{}}
 \toprule
@@ -235,6 +236,7 @@ Tecla & Qué hace\\
 \key{↓ / ↑} & Más suave / más fuerte, en una décima del volumen \\
 \key{V} & El refuerzo del volumen, encendido o apagado \\
 \key{P} & La siguiente animación: péndulo, pelota, barrido, ninguna \\
+\key{D} & Mostrar u ocultar los círculos de los pulsos \\
 \key{T} & Marcar el tempo \\
 \key{Ctrl+Q} & Salir \\
 \bottomrule
@@ -283,6 +285,14 @@ los pulsos. Parado, el péndulo queda de pie, la pelota descansa sobre el
 primer círculo y el marcador espera en el centro.
 
 \shot{sweep_es}{0.6}{El barrido, entre el segundo pulso y el tercero}
+
+\index{pulsos, marcas}%
+También las marcas de los pulsos (los círculos y los puntos de las
+subdivisiones en la ventana, las casillas en la terminal, los puntos de la
+línea de órdenes) pueden ocultarse, para una pantalla más tranquila:
+\menu{Metrónomo\then Mostrar los pulsos}, la tecla \key{D} (la \key{d} en
+la terminal y en la línea de órdenes) o \texttt{-{}-no-dots}. La animación
+sigue; la pelota cae entonces en un trazo tenue donde estaba cada marca.
 
 \menu{Metrónomo\then Animación} elige la animación de la ventana, o
 ninguna, y la tecla \key{P} pasa a la siguiente; en la terminal, la tecla
@@ -462,6 +472,7 @@ Tecla & Qué hace\\
 \key{+ / -} & Más fuerte / más suave, como \key{↑ / ↓} \\
 \key{v} & El refuerzo del volumen, encendido o apagado \\
 \key{p} & La siguiente animación: péndulo, pelota, barrido, ninguna \\
+\key{d} & Mostrar u ocultar las marcas de los pulsos \\
 \key{l} & El siguiente idioma de la interfaz \\
 \key{q} & Salir \\
 \bottomrule
@@ -488,7 +499,8 @@ compás   12   ○ ● ○ ○   96 BPM   80 %
 \index{teclas!línea de órdenes}%
 \noindent Las mismas teclas de la ventana lo cambian mientras suena:
 \key{←} y \key{→} el tempo de uno en uno, \key{AvPág} y \key{RePág} de diez
-en diez, \key{↓} y \key{↑} el volumen, \key{v} el refuerzo; \key{q} termina. Esos cambios valen
+en diez, \key{↓} y \key{↑} el volumen, \key{v} el refuerzo, \key{d} los puntos de
+los pulsos; \key{q} termina. Esos cambios valen
 solo por esa vez, como las opciones, y no se guardan.
 
 \index{tubería}%
@@ -536,6 +548,7 @@ Opción & Qué hace\\
 \texttt{-{}-keep-awake}, \texttt{-{}-no-keep-awake} & el ruido débil para los auriculares Bluetooth, o silencio de verdad\\
 \texttt{-{}-bars N} & \texttt{cli}: parar tras N compases\\
 \texttt{-{}-wav ARCHIVO} & \texttt{cli}: escribir los golpes en un archivo WAV en vez de tocarlos\\
+\texttt{-{}-dots}, \texttt{-{}-no-dots} & las marcas de los pulsos (círculos, casillas, puntos), a la vista u ocultas\\
 \texttt{-{}-animation} & \texttt{gui}, \texttt{tui}: \texttt{pendulum} (péndulo), \texttt{ball} (pelota), \texttt{sweep} (barrido) o \texttt{none} (ninguna), para la interfaz que se abre\\
 \texttt{-{}-paused} & \texttt{tui}: empezar parado, esperando la barra espaciadora\\
 \texttt{-{}-language} & \texttt{es} o \texttt{en}\\
@@ -595,8 +608,9 @@ todos los valores de fábrica.
 \item[Los golpes suenan duros o crepitan] el refuerzo los está recortando
   (el número del volumen está en rojo): baje el volumen, o elija un factor
   menor en \menu{Ajustes}.
-\item[Las teclas no hacen nada en la ventana] una casilla tiene el foco y
-  se las queda; haga clic en una parte vacía de la ventana.
+\item[La barra espaciadora o las flechas no hacen nada en la ventana] una
+  casilla tiene el foco y se las queda; haga clic en una parte vacía de la
+  ventana. (Las letras valen de todos modos.)
 \item[La luz llega antes que el sonido] los auriculares añaden un retraso
   propio (sección~\ref{sec:how}); los de cable no lo tienen.
 \item[Un ajuste quedó mal] borre el archivo de configuración

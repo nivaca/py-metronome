@@ -24,7 +24,7 @@ from .settings import Settings
 
 # La ayuda de las teclas (en inglés: las claves de su traducción)
 KEYS = ("space start/stop   ←→ tempo ±1   PgDn/PgUp tempo ±10   ↓↑ volume   t tap",
-        "b beats   s subdivision   a accent   k sound   v boost   p animation   l language   q quit")
+        "b beats   s subdivision   a accent   k sound   v boost   p animation   d dots   l language   q quit")
 
 # The keys, one per row, for the README and the manual page (in English: the keys of their translation)
 KEY_ROWS = (
@@ -40,6 +40,7 @@ KEY_ROWS = (
     ("+ / -", "Louder / softer, as ↑ / ↓"),
     ("v", "The volume boost, on or off"),
     ("p", "The next animation: pendulum, ball, sweep, none"),
+    ("d", "Show or hide the marks of the beats"),
     ("l", "The next language of the interface"),
     ("q", "Quit"),
 )
@@ -175,7 +176,9 @@ KEYMAP = {
     curses.KEY_NPAGE: "slower10", curses.KEY_PPAGE: "faster10",
     ord("b"): "beats+", ord("B"): "beats-", ord("s"): "subdivision", ord("a"): "accent", ord("k"): "sound",
     ord("+"): "louder", ord("="): "louder", ord("-"): "softer", ord("v"): "boost",
-    ord("p"): "terminal_animation",
+    # (también en mayúscula: la P y la V de la ventana)
+    ord("p"): "terminal_animation", ord("P"): "terminal_animation", ord("V"): "boost",
+    ord("d"): "show_beats", ord("D"): "show_beats",
 }
 
 
@@ -327,6 +330,11 @@ class App:
             for col, ch in sweep_cells(span - 2, arm):
                 self.put(y - 1, x0 + 1 + col, ch, colour | (curses.A_BOLD if lit else 0))
         for i in range(s.beats):
+            if not s.show_beats:
+                # Sin las marcas de los pulsos: si salta la pelota, un trazo tenue donde cae
+                if anim == "ball":
+                    self.put(y, x0 + i * cell, "─" * box, curses.A_DIM)
+                continue
             lit = i == current
             accent = i == 0 and s.accent
             attr = (self.pair(1) if accent else self.pair(3)) | (curses.A_BOLD if lit else 0)
@@ -336,7 +344,7 @@ class App:
             label = str(i + 1)
             self.put(y + 2, x0 + i * cell + (box - len(label)) // 2, label, attr)
         y += 4
-        subs = sub_row(s.subdivision, tick.sub if tick is not None else None)
+        subs = sub_row(s.subdivision, tick.sub if tick is not None else None) if s.show_beats else ""
         if subs:
             self.centre(y, subs, self.pair(3))
         y += 1

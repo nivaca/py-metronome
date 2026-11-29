@@ -9,7 +9,7 @@ around the clicks themselves.  py-slowdown, a player that slows down
 recordings, has a count-in before the music, with a wood click, a tapped
 tempo and a trick for Bluetooth headphones; py-tuner, a tuner, has the same
 three interfaces that I wanted here, with their options, their settings and
-their translation.  Here I explain how it was made, in eleven stages.
+their translation.  Here I explain how it was made, in twelve stages.
 
 py-metronome is free software, under the GNU General Public License,
 version 3 or later.  It uses NumPy (BSD licence) to make the sounds and the
@@ -264,10 +264,30 @@ The window and the terminal now keep an animation each (the pendulum and
 the sweep unless changed), since what looks best is not the same in both,
 and `--animation` sets that of the interface opened.
 
+12. Letters that always work, and beats that can be hidden
+----------------------------------------------------------
+
+P did nothing in the window, as I was told after trying it.  The letters
+were handled, like Space and the arrows, only when no control took the
+key, and the box of the sound and those of the numbers took every letter:
+the first to look for an item by its initial, the others for their text,
+though a number has no letters.  Now T, P, V and D are shortcuts of the
+whole window, and a small filter lets those four letters through the
+number boxes, which Qt would otherwise give the key to before any
+shortcut.  A test presses them with the focus on each control in turn.
+Space and the arrows stay as they were, since the boxes and the check box
+need them.  In the terminal, P and V in capitals now do the same as p and
+v.
+
+The circles of the beats, and their boxes and dots, can now be hidden
+(D, d, `--no-dots`), for those who want only the animation, or only the
+sound and the number of the bar.  The bouncing ball then lands on a faint
+line where each circle was.
+
 Testing
 -------
 
-There are 128 tests, in nine files, which `tools/test.py` runs in
+There are 132 tests, in nine files, which `tools/test.py` runs in
 parallel, each file in a process of its own, in about three seconds. They
 check the position of every click over two thousand beats at four tempos
 and two sample rates, the same track whatever the size of the blocks, the
@@ -291,5 +311,5 @@ Besides the tests, the program was run through the sound card from the
 command line, and the window and the terminal were looked at, in English
 and in Spanish.  The keys of the command line were also tried in a
 pseudo-terminal with the real sound card.  py-metronome has 26 files of
-Python, with about 4050 lines, of which about 1280 are tests, and two
+Python, with about 4200 lines, of which about 1350 are tests, and two
 user manuals in LaTeX.

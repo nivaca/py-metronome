@@ -72,8 +72,8 @@
     <tr>Acentuar el primer pulso, o no</tr>
   </text>
   <text>
-    <en>b beats   s subdivision   a accent   k sound   v boost   p animation   l language   q quit</en>
-    <tr>b pulsos   s subdivisión   a acento   k sonido   v refuerzo   p animación   l idioma   q salir</tr>
+    <en>b beats   s subdivision   a accent   k sound   v boost   p animation   d dots   l language   q quit</en>
+    <tr>b pulsos   s subdivisión   a acento   k sonido   v refuerzo   p animación   d puntos   l idioma   q salir</tr>
   </text>
   <text>
     <en>bar</en>
@@ -168,8 +168,8 @@
     <tr>Más suave / más fuerte</tr>
   </text>
   <text>
-    <en>(←→ tempo, PgDn/PgUp ±10, ↓↑ volume, v boost, q or Ctrl+C to stop)</en>
-    <tr>(←→ tempo, AvPág/RePág ±10, ↓↑ volumen, v refuerzo, q o Ctrl+C para terminar)</tr>
+    <en>(←→ tempo, PgDn/PgUp ±10, ↓↑ volume, v boost, d dots, q or Ctrl+C to stop)</en>
+    <tr>(←→ tempo, AvPág/RePág ±10, ↓↑ volumen, v refuerzo, d puntos, q o Ctrl+C para terminar)</tr>
   </text>
   <text>
     <en>no accent</en>
@@ -502,5 +502,21 @@
   <text>
     <en>Sweep</en>
     <tr>Barrido</tr>
+  </text>
+  <text>
+    <en>Show the beats</en>
+    <tr>Mostrar los pulsos</tr>
+  </text>
+  <text>
+    <en>Show or hide the marks of the beats</en>
+    <tr>Mostrar u ocultar las marcas de los pulsos</tr>
+  </text>
+  <text>
+    <en>show the marks of the beats: circles in the window, boxes in the terminal, dots on the command line (the default)</en>
+    <tr>mostrar las marcas de los pulsos: círculos en la ventana, casillas en la terminal, puntos en la línea de órdenes (por omisión)</tr>
+  </text>
+  <text>
+    <en>hide the marks of the beats</en>
+    <tr>ocultar las marcas de los pulsos</tr>
   </text>
 </interface>

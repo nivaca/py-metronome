@@ -81,6 +81,11 @@ def parser() -> argparse.ArgumentParser:
     g.add_argument("--wav", metavar=tr("FILE"),
                    help=tr("cli: write the clicks to a WAV file instead of playing them ({bars} bars unless "
                            "--bars is given)", bars=8))
+    g.add_argument("--dots", dest="show_beats", action="store_const", const=True,
+                   help=tr("show the marks of the beats: circles in the window, boxes in the terminal, dots on "
+                           "the command line (the default)"))
+    g.add_argument("--no-dots", dest="show_beats", action="store_const", const=False,
+                   help=tr("hide the marks of the beats"))
     g.add_argument("--animation", choices=settings_mod.ANIMATIONS,
                    help=tr("gui, tui: the animation with the beats: pendulum (the window's default), ball, sweep (the "
                            "terminal's default) or none"))
@@ -119,7 +124,8 @@ def apply(args: argparse.Namespace, base: Settings) -> Settings:
         else:
             s.animation = args.animation
     # las demás, tal como vienen (argparse ya las revisó)
-    for name in ("subdivision", "accent", "sound", "boost", "boost_factor", "device", "keep_awake", "language"):
+    for name in ("subdivision", "accent", "sound", "boost", "boost_factor", "device", "keep_awake", "show_beats",
+                 "language"):
         value = getattr(args, name)
         if value is not None:
             setattr(s, name, value)

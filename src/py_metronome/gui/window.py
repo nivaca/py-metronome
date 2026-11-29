@@ -14,7 +14,7 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
+from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import (
     QAction,
     QActionGroup,
@@ -63,6 +63,23 @@ STEPS = {Qt.Key.Key_Right: "faster", Qt.Key.Key_Left: "slower", Qt.Key.Key_Up: "
          Qt.Key.Key_PageUp: "faster10", Qt.Key.Key_PageDown: "slower10"}
 
 
+# Las letras que son atajos de la ventana entera
+LETTERS = (Qt.Key.Key_T, Qt.Key.Key_P, Qt.Key.Key_V, Qt.Key.Key_D)
+
+
+class LettersPass(QObject):
+    """Lets the letters of the window's shortcuts through a number box: Qt's boxes claim every printable key for
+    their text before the shortcuts are looked at, though a number has no letters."""
+
+    def eventFilter(self, obj, event) -> bool:
+        if (event.type() == QEvent.Type.ShortcutOverride and event.key() in LETTERS
+                and not event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier):
+            # (sin aceptarlo: así el atajo de la ventana se lo lleva)
+            event.ignore()
+            return True
+        return False
+
+
 class BeatView(QWidget):
     """The beats of the bar as circles; the one heard lights up and fades through the beat. Under it, the
     subdivisions of the beat, as small dots. With the bouncing ball, the circles sit lower, and a ball hops from
@@ -76,6 +93,7 @@ class BeatView(QWidget):
         self.tick: Tick | None = None
         self.glow = 0.0  # 1 al sonar el golpe, 0 al llegar el siguiente
         self.ball = False
+        self.marks = True  # los círculos y los puntos de las subdivisiones
         self.setMinimumHeight(110)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
 
@@ -87,6 +105,11 @@ class BeatView(QWidget):
         """The bouncing ball on or off; it needs room above the circles."""
         self.ball = on
         self.setMinimumHeight(200 if on else 110)
+        self.update()
+
+    def set_marks(self, on: bool) -> None:
+        """The circles of the beats and the dots of the subdivisions, shown or not (the ball still hops)."""
+        self.marks = on
         self.update()
 
     def show_tick(self, tick: Tick | None, glow: float) -> None:
@@ -108,6 +131,13 @@ class BeatView(QWidget):
         current = self.tick.beat if self.tick is not None else None
         for i in range(n):
             centre = QPointF(cell * (i + 0.5), y)
+            if not self.marks:
+                # Sin las marcas, la pelota cae en un trazo tenue donde iría la parte de arriba del círculo
+                faint = QColor(muted)
+                faint.setAlphaF(0.3)
+                p.setPen(QPen(faint, 2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+                p.drawLine(QPointF(centre.x() - 12, y - size / 2), QPointF(centre.x() + 12, y - size / 2))
+                continue
             color = ACCENT if i == 0 and self.accent else BEAT
             p.setPen(QPen(color, 2))
             if i == current:
@@ -119,7 +149,7 @@ class BeatView(QWidget):
                 p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawEllipse(centre, size / 2, size / 2)
         # Subdivisions: small dots under the beats, the one heard filled
-        if self.subdivision > 1:
+        if self.subdivision > 1 and self.marks:
             dot = max(4.0, size / 6)
             span = dot * 3 * self.subdivision
             x0 = (w - span) / 2 + dot * 1.5
@@ -441,19 +471,37 @@ class Window(QMainWindow):
 
         self.status = QLabel()
         self.statusBar().addWidget(self.status, 1)
+        # Las cajas de números dejan pasar las letras de los atajos
+        self.letters = LettersPass(self)
+        for box in (self.bpm_box, self.beats):
+            box.installEventFilter(self.letters)
+            box.lineEdit().installEventFilter(self.letters)
 
         # Menus, and the keys of the whole window
         menu = self.menuBar().addMenu(tr("&Metronome"))
-        # (Space and T are shown here but handled in keyPressEvent: as shortcuts they took the keys away from
-        # the boxes and the check box)
+        # (Space is shown here but handled in keyPressEvent: as a shortcut it took the key away from the check
+        # box. The letters T, P, V and D are real shortcuts of the window: in keyPressEvent the boxes of the sound
+        # and of the beats swallowed them, and no control here needs a letter)
         self.play_action = QAction(tr("Start / stop") + "\t" + QKeySequence(Qt.Key.Key_Space).toString(
             QKeySequence.SequenceFormat.NativeText), self)
         self.play_action.triggered.connect(self.toggle)
         menu.addAction(self.play_action)
-        tap = QAction(tr("Tap the tempo") + "\tT", self)
+        tap = QAction(tr("Tap the tempo"), self)
+        tap.setShortcut(QKeySequence("T"))
         tap.triggered.connect(self.tap)
         menu.addAction(tap)
-        # La animación, una de varias (la P pasa a la siguiente; como la T, en keyPressEvent)
+        # Las marcas de los pulsos (círculos y puntos), que pueden ocultarse; la D
+        self.beats_action = QAction(tr("Show the beats"), self)
+        self.beats_action.setCheckable(True)
+        self.beats_action.setShortcut(QKeySequence("D"))
+        self.beats_action.toggled.connect(lambda on: self.change(show_beats=on))
+        menu.addAction(self.beats_action)
+        # el refuerzo, sin entrada en el menú (su casilla está junto al volumen): solo la V
+        boost = QAction(tr("Boost"), self)
+        boost.setShortcut(QKeySequence("V"))
+        boost.triggered.connect(lambda: self.change(boost=not self._s.boost))
+        self.addAction(boost)
+        # La animación, una de varias (la P pasa a la siguiente)
         animations = menu.addMenu(tr("&Animation"))
         group = QActionGroup(self)
         self.animation_actions: dict[str, QAction] = {}
@@ -464,7 +512,8 @@ class Window(QMainWindow):
             action.triggered.connect(lambda _=False, k=kind: self.change(animation=k))
             self.animation_actions[kind] = action
         animations.addSeparator()
-        hint = animations.addAction(tr("The next one") + "\tP")
+        hint = animations.addAction(tr("The next one"))
+        hint.setShortcut(QKeySequence("P"))
         hint.triggered.connect(lambda: self.apply(display.step(self._s, "animation").validated()))
         menu.addSeparator()
         prefs = QAction(tr("Settings…"), self)
@@ -482,16 +531,10 @@ class Window(QMainWindow):
         help_menu.addAction(about)
 
     def keyPressEvent(self, event) -> None:
-        """The keys that no control took: Space, T, V, P, the arrows and Page Up / Page Down."""
+        """The keys that no control took: Space, the arrows and Page Up / Page Down (the letters are shortcuts)."""
         key = event.key()
         if key == Qt.Key.Key_Space and not event.isAutoRepeat():
             self.toggle()
-        elif key == Qt.Key.Key_V and not event.isAutoRepeat():
-            self.change(boost=not self._s.boost)
-        elif key == Qt.Key.Key_P and not event.isAutoRepeat():
-            self.apply(display.step(self._s, "animation").validated())
-        elif key == Qt.Key.Key_T and not event.isAutoRepeat():
-            self.tap()
         elif key in STEPS:
             self.apply(display.step(self._s, STEPS[key]).validated())
         else:
@@ -520,6 +563,10 @@ class Window(QMainWindow):
             self.sweep.setVisible(s.animation == "sweep")
             self.sweep.set_accent(s.accent)
             self.beat_view.set_ball(s.animation == "ball")
+            # (sin las marcas de los pulsos, su sitio se queda solo si la pelota salta por él)
+            self.beat_view.set_marks(s.show_beats)
+            self.beat_view.setVisible(s.show_beats or s.animation == "ball")
+            self.beats_action.setChecked(s.show_beats)
             self.animation_actions[s.animation].setChecked(True)
         finally:
             self._loading = False

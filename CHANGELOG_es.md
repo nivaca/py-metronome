@@ -13,7 +13,7 @@ La primera versión.
   refuerzo (de ×1,2 a ×3), y el tempo marcado a golpes con el pulso.
 - Una animación que llega con cada pulso que se oye, en la ventana y en la
   terminal (cada una la suya): un péndulo, una pelota que rebota o un
-  barrido, o ninguna.
+  barrido, o ninguna. También las marcas de los pulsos pueden ocultarse.
 - Cada golpe en su muestra exacta, sin deriva; cada cambio se oye desde el
   golpe siguiente.
 - Una ventana (PySide6), la terminal a pantalla completa (curses) y la

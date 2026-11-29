@@ -85,6 +85,8 @@ def step(s: Settings, key: str) -> Settings | None:
         return replace(s, sound=sounds.SOUNDS[(sounds.SOUNDS.index(s.sound) + 1) % len(sounds.SOUNDS)])
     if key == "boost":
         return replace(s, boost=not s.boost)
+    if key == "show_beats":
+        return replace(s, show_beats=not s.show_beats)
     if key in ("animation", "terminal_animation"):
         # (la de la ventana o la de la terminal: la siguiente de la lista)
         kinds = settings_mod.ANIMATIONS

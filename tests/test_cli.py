@@ -11,6 +11,7 @@ import pytest
 from conftest import BrokenMetronome, FakeMetronome
 
 from py_metronome import app, cli, engine, interface, settings
+from py_metronome.engine import Tick
 from py_metronome.settings import Settings
 
 
@@ -185,3 +186,15 @@ def test_v_toggles_boost():
     assert cli.run(s, bars=2, out=out, factory=FakeMetronome, keys=Typed(["boost"])) == 0
     # el volumen con su refuerzo, en la línea
     assert "200 BPM   80 % ×1.8" in out.getvalue()
+
+
+def test_dots_can_be_hidden():
+    """Without the marks of the beats, the line has the bar, the tempo and the volume; d shows or hides them."""
+    s = Settings(beats=4, show_beats=False)
+    assert cli.line(Tick(0, 2, 1, 0), s) == "bar    3   120 BPM   80 %"
+    assert cli.parse_keys(b"dD") == ["show_beats", "show_beats"]
+    args = app.parser().parse_args(["cli", "--no-dots"])
+    assert app.apply(args, Settings()).show_beats is False
+    out = Tty()
+    assert cli.run(Settings(bpm=200, beats=2), bars=2, out=out, factory=FakeMetronome, keys=Typed(["show_beats"])) == 0
+    assert "bar    1   ● ○" not in out.getvalue().split("\r")[-1]

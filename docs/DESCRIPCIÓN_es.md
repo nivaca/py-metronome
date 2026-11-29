@@ -16,7 +16,7 @@ La decisión principal fue no tocar los golpes uno por uno, con esperas entre el
 
 ## Implementación
 
-Está escrito en Python 3.14, con NumPy para los sonidos y la pista, sounddevice (y PortAudio) para la tarjeta de sonido, PySide6 para la ventana y curses, de la biblioteca estándar, para la terminal. Tiene 26 archivos de Python, unas 4050 líneas, de las cuales unas 1280 son pruebas, y dos manuales de usuario en LaTeX.
+Está escrito en Python 3.14, con NumPy para los sonidos y la pista, sounddevice (y PortAudio) para la tarjeta de sonido, PySide6 para la ventana y curses, de la biblioteca estándar, para la terminal. Tiene 26 archivos de Python, unas 4200 líneas, de las cuales unas 1350 son pruebas, y dos manuales de usuario en LaTeX.
 
 ### Los golpes, sin deriva
 
@@ -46,15 +46,15 @@ El golpe de madera es una nota con su octava, y por eso se oye como nota. La caj
 
 Como en py-slowdown, una casilla, Refuerzo, junto al volumen, multiplica los golpes por un factor de los ajustes (×1,2 a ×3; 1,8 si no se cambia), y el volumen conserva su número; en la terminal y en la línea de órdenes lo cambia la v. Lo que pasa del máximo se recorta. Como el programa hace sus propios sonidos, sabe cuándo pasa eso: el acento se recorta cuando el volumen por el factor pasa de 1, y desde ahí el número del volumen se pone en rojo.
 
-### El péndulo
+### Las animaciones
 
-La varilla llega a un lado cuando se oye un pulso y pasa al otro siguiendo un coseno, que frena en los extremos. `Metronome.position` da el último golpe oído y cuánto ha pasado de su pulso; `display.Swing` cambia de lado con cada pulso, no con cada golpe. La pesa sube cuanto más lento es el tempo. En la terminal la varilla es de puntos braille, dos de ancho: con barras inclinadas se veía rota. La animación es un ajuste propio (el péndulo o ninguna), para que puedan añadirse otras.
+`Metronome.position` da el último golpe oído y cuánto ha pasado de su pulso. Con eso, el péndulo llega a un lado en cada pulso siguiendo un coseno (`display.Swing`), la pelota salta de pulso en pulso por una parábola (`display.hop`) y el barrido va de extremo a extremo. En la terminal, la varilla es de puntos braille y lo demás se mueve por medias celdas. La ventana y la terminal guardan cada una su animación; las marcas de los pulsos pueden ocultarse. Las letras de la ventana son atajos de toda ella: antes, las cajas de números y del sonido se las quedaban.
 
 ## Validación
 
-Hay 119 pruebas, en nueve archivos, que `tools/test.py` corre en paralelo, cada archivo en un proceso propio, en unos tres segundos. Comprueban la posición de cada golpe durante dos mil pulsos a cuatro tempos y dos frecuencias de muestreo; que la pista sea idéntica, muestra por muestra, con bloques de cualquier tamaño; el contador de compases, pulsos y subdivisiones; los cambios de tempo, compás, sonido y volumen mientras suena; el límite de compases; el refuerzo del volumen y dónde recorta los golpes; el ruido para los auriculares y sus niveles; el archivo WAV, qué golpe se oye en un momento dado y cuánto ha pasado de su pulso, con una tarjeta de sonido falsa. Una prueba abre la tarjeta de verdad, si la hay, y toca un compás a volumen cero.
+Hay 132 pruebas, en nueve archivos, que `tools/test.py` corre en paralelo, cada archivo en un proceso propio, en unos tres segundos. Comprueban la posición de cada golpe durante dos mil pulsos a cuatro tempos y dos frecuencias de muestreo; que la pista sea idéntica, muestra por muestra, con bloques de cualquier tamaño; el contador de compases, pulsos y subdivisiones; los cambios de tempo, compás, sonido y volumen mientras suena; el límite de compases; el refuerzo del volumen y dónde recorta los golpes; el ruido para los auriculares y sus niveles; el archivo WAV, qué golpe se oye en un momento dado y cuánto ha pasado de su pulso, con una tarjeta de sonido falsa. Una prueba abre la tarjeta de verdad, si la hay, y toca un compás a volumen cero.
 
-Otras comprueban la forma, el nivel y la altura de los sonidos, el tempo marcado a golpes, la configuración y su archivo, las opciones de la línea de órdenes y sus errores, la salida de la línea de órdenes en una terminal y en una tubería, el vaivén del péndulo de pulso en pulso y su dibujo en la terminal, la interfaz de terminal entera en una pseudoterminal, la ventana fuera de la pantalla (sus controles, sus teclas, los pulsos que muestra mientras suena), la traducción al español, la forma de esta documentación y los manuales (su versión, sus imágenes, sus teclas y sus sonidos). Además, el programa se corrió con la tarjeta de sonido desde la línea de órdenes, y la ventana y la terminal se revisaron a ojo, en los dos idiomas; las teclas de la línea de órdenes se probaron en una pseudoterminal con la tarjeta de verdad.
+Otras comprueban la forma, el nivel y la altura de los sonidos, el tempo marcado a golpes, la configuración y su archivo, las opciones de la línea de órdenes y sus errores, la salida de la línea de órdenes en una terminal y en una tubería, el vaivén del péndulo y el salto de la pelota de pulso en pulso, su dibujo y el del barrido en la terminal, cada animación en una pseudoterminal, las letras de la ventana con el foco en cada control, la interfaz de terminal entera en una pseudoterminal, la ventana fuera de la pantalla (sus controles, sus teclas, los pulsos que muestra mientras suena), la traducción al español, la forma de esta documentación y los manuales (su versión, sus imágenes, sus teclas y sus sonidos). Además, el programa se corrió con la tarjeta de sonido desde la línea de órdenes, y la ventana y la terminal se revisaron a ojo, en los dos idiomas; las teclas de la línea de órdenes se probaron en una pseudoterminal con la tarjeta de verdad.
 
 ## Plataforma
 
