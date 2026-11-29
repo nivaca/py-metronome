@@ -119,3 +119,43 @@ def test_module_runs():
     done = subprocess.run([sys.executable, "-m", "py_metronome", "--version"], capture_output=True, text=True,
                           check=False)
     assert done.returncode == 0 and done.stdout.startswith("py-metronome ")
+
+
+def test_parse_keys():
+    # las flechas en los dos modos de la terminal, Re Pág y Av Pág, y lo que no es una tecla nuestra
+    assert cli.parse_keys(b"\x1b[C\x1bOD\x1b[A\x1bOBx\x1b[5~\x1b[6~+-q") == [
+        "faster", "slower", "louder", "softer", "faster10", "slower10", "louder", "softer", "quit"]
+    assert cli.parse_keys(b"") == []
+
+
+class Typed:
+    """Keys typed while it plays: each read() gives the next list."""
+
+    def __init__(self, *reads):
+        self.reads = list(reads)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        pass
+
+    def read(self):
+        return self.reads.pop(0) if self.reads else []
+
+
+def test_keys_change_tempo_and_volume():
+    out = Tty()
+    s = Settings(bpm=200, beats=2, volume=0.5)
+    assert cli.run(s, bars=2, out=out, factory=FakeMetronome, keys=Typed(["faster", "louder"])) == 0
+    text = out.getvalue()
+    assert "↓↑ volume" in text.splitlines()[0]
+    # la línea dice el tempo y el volumen nuevos; la configuración guardada no cambia
+    assert "201 BPM   60 %" in text
+    assert settings.load().bpm == 120
+
+
+def test_q_stops():
+    out = Tty()
+    assert cli.run(Settings(bpm=60), out=out, factory=FakeMetronome, keys=Typed([], ["quit"])) == 0
+    assert out.getvalue().endswith("\n")

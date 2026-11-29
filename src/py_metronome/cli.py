@@ -1,15 +1,23 @@
 """La línea de órdenes: los pulsos en una línea que se reescribe, o la pista de golpes en un archivo WAV.
 
 En una terminal, el compás y el pulso que suena se reescriben en su propia
-línea; en una tubería sale una línea por pulso ("3.2"). Con --bars se para
-tras esos compases; con --wav no suena nada: los golpes se escriben en el
-archivo.
+línea, con el tempo y el volumen, y las flechas los cambian mientras suena
+(← → el tempo, ↑ ↓ el volumen, Re Pág y Av Pág el tempo de diez en diez),
+solo por esa vez; en una tubería sale una línea por pulso ("3.2"). Con
+--bars se para tras esos compases; con --wav no suena nada: los golpes se
+escriben en el archivo.
 """
 
 from __future__ import annotations
 
+import contextlib
+import os
+import select
 import sys
+import termios
 import time
+import tty as tty_mod
+from typing import Self
 
 from . import display
 from .engine import Clicker, Metronome, Tick, write_wav
@@ -22,9 +30,65 @@ WAV_BARS = 8
 POLL = 0.005
 
 
+# What the keys send in a terminal (in its normal mode and in its application mode), by their name in
+# display.step(); "quit" ends
+SEQUENCES = {
+    b"\x1b[C": "faster", b"\x1bOC": "faster", b"\x1b[D": "slower", b"\x1bOD": "slower",
+    b"\x1b[A": "louder", b"\x1bOA": "louder", b"\x1b[B": "softer", b"\x1bOB": "softer",
+    b"\x1b[5~": "faster10", b"\x1b[6~": "slower10",
+    b"+": "louder", b"=": "louder", b"-": "softer", b"q": "quit", b"Q": "quit",
+}
+
+
 def line(tick: Tick, s: Settings) -> str:
-    """The line of the terminal for TICK: the bar and the beats."""
-    return f"{tr('bar')} {tick.bar + 1:>4}   {display.beat_row(s.beats, tick.beat)}"
+    """The line of the terminal for TICK: the bar, the beats, the tempo and the volume."""
+    return (f"{tr('bar')} {tick.bar + 1:>4}   {display.beat_row(s.beats, tick.beat)}   "
+            f"{s.bpm} BPM   {round(s.volume * 100)} %")
+
+
+def parse_keys(data: bytes) -> list[str]:
+    """The names of the keys in DATA, as a terminal sends them; what is not a key of ours is skipped."""
+    names: list[str] = []
+    # las secuencias largas primero, para que ESC [ C no se lea como ESC y otras cosas
+    ordered = sorted(SEQUENCES, key=len, reverse=True)
+    i = 0
+    while i < len(data):
+        for seq in ordered:
+            if data.startswith(seq, i):
+                names.append(SEQUENCES[seq])
+                i += len(seq)
+                break
+        else:
+            i += 1
+    return names
+
+
+class Keys:
+    """The keys typed in the terminal FD while it plays, one by one, without echo and without Enter (Ctrl+C still
+    works). A context manager: the terminal is put back as it was."""
+
+    def __init__(self, fd: int) -> None:
+        self.fd = fd
+        self._saved = None
+
+    def __enter__(self) -> Self:
+        self._saved = termios.tcgetattr(self.fd)
+        tty_mod.setcbreak(self.fd)
+        return self
+
+    def __exit__(self, *exc) -> None:
+        if self._saved is not None:
+            termios.tcsetattr(self.fd, termios.TCSADRAIN, self._saved)
+
+    def read(self) -> list[str]:
+        """The keys typed since the last call (it never waits)."""
+        data = b""
+        while select.select([self.fd], [], [], 0)[0]:
+            chunk = os.read(self.fd, 64)
+            if not chunk:
+                break
+            data += chunk
+        return parse_keys(data)
 
 
 def write(s: Settings, path: str, bars: int | None = None, out=None) -> int:
@@ -44,11 +108,17 @@ def write(s: Settings, path: str, bars: int | None = None, out=None) -> int:
     return 0
 
 
-def run(s: Settings, bars: int | None = None, out=None, factory=Metronome) -> int:
-    """Plays until Ctrl+C, or for BARS bars; FACTORY makes the metronome (the tests give their own)."""
+def run(s: Settings, bars: int | None = None, out=None, factory=Metronome, keys=None) -> int:
+    """Plays until Ctrl+C (or q), or for BARS bars; FACTORY makes the metronome (the tests give their own). KEYS
+    reads the keys typed (a Keys, or what the tests give); without it, the terminal's, when both the input and the
+    output are a terminal."""
     out = out or sys.stdout
     tty = out.isatty()
-    print(display.summary(s) + "  " + tr("(Ctrl+C to stop)"), file=out, flush=True)
+    if keys is None and tty and sys.stdin.isatty():
+        keys = Keys(sys.stdin.fileno())
+    # In a pipe there are no keys: then the line says only how to stop
+    hint = tr("(←→ tempo, PgDn/PgUp ±10, ↓↑ volume, q or Ctrl+C to stop)") if keys else tr("(Ctrl+C to stop)")
+    print(display.summary(s) + "  " + hint, file=out, flush=True)
     metronome = factory(s, bars=bars)
     try:
         metronome.start()
@@ -57,18 +127,30 @@ def run(s: Settings, bars: int | None = None, out=None, factory=Metronome) -> in
         return 1
     last: Tick | None = None
     try:
-        while not metronome.finished():
-            time.sleep(POLL)
-            tick = metronome.current()
-            # only the beats: the subdivisions do not change the line
-            if tick is None or tick.sub or tick == last:
-                continue
-            last = tick
-            if tty:
-                out.write("\r\x1b[2K" + line(tick, s))
-                out.flush()
-            else:
-                print(display.position(tick.bar, tick.beat), file=out, flush=True)
+        with keys if keys is not None else contextlib.nullcontext():
+            while not metronome.finished():
+                time.sleep(POLL)
+                changed = False
+                for name in keys.read() if keys is not None else ():
+                    if name == "quit":
+                        return 0
+                    # un cambio solo por esta vez: la línea de órdenes no guarda la configuración
+                    s = display.step(s, name).validated()
+                    metronome.configure(s)
+                    changed = True
+                tick = metronome.current()
+                if tick is None:
+                    continue
+                # only the beats: the subdivisions do not change the line (unless a key changed it)
+                if (tick.sub or tick == last) and not (tty and changed):
+                    continue
+                if not tick.sub:
+                    last = tick
+                if tty:
+                    out.write("\r\x1b[2K" + line(tick, s))
+                    out.flush()
+                else:
+                    print(display.position(tick.bar, tick.beat), file=out, flush=True)
     except KeyboardInterrupt:
         pass
     finally:

@@ -14,27 +14,29 @@ import curses
 import time
 from dataclasses import replace
 
-from . import display, interface, sounds, tempo
+from . import display, interface, tempo
 from . import settings as settings_mod
+from .display import step
 from .engine import Metronome, Tick
 from .interface import tr
 from .settings import Settings
 
 # La ayuda de las teclas (en inglés: las claves de su traducción)
-KEYS = ("space start/stop   ←→ tempo ±1   ↑↓ tempo ±10   t tap",
-        "b beats   s subdivision   a accent   k sound   +- volume   l language   q quit")
+KEYS = ("space start/stop   ←→ tempo ±1   PgDn/PgUp tempo ±10   ↓↑ volume   t tap",
+        "b beats   s subdivision   a accent   k sound   l language   q quit")
 
 # The keys, one per row, for the README and the manual page (in English: the keys of their translation)
 KEY_ROWS = (
     ("Space", "Start or stop"),
     ("← / →", "Slower / faster by 1 BPM"),
-    ("↓ / ↑", "Slower / faster by 10 BPM"),
+    ("PgDn / PgUp", "Slower / faster by 10 BPM"),
+    ("↓ / ↑", "Softer / louder"),
     ("t", "Tap the tempo (a few taps)"),
     ("b / B", "One beat more / fewer in the bar"),
     ("s", "The next subdivision: none, eighths, triplets, sixteenths"),
     ("a", "Accent the first beat, or not"),
     ("k", "The next sound: wood, woodblock, beep, click"),
-    ("+ / -", "Louder / softer"),
+    ("+ / -", "Louder / softer, as ↑ / ↓"),
     ("l", "The next language of the interface"),
     ("q", "Quit"),
 )
@@ -100,32 +102,11 @@ def sub_row(subdivision: int, current: int | None) -> str:
     return display.beat_row(subdivision, current)
 
 
-def step(s: Settings, key: str) -> Settings | None:
-    """The settings after the key KEY (a name: "faster", "beats+"...), or None if the key changes none."""
-    if key in ("slower", "faster", "slower10", "faster10"):
-        delta = {"slower": -1, "faster": 1, "slower10": -10, "faster10": 10}[key]
-        return replace(s, bpm=tempo.clamp(s.bpm + delta))
-    if key == "beats+":
-        return replace(s, beats=min(settings_mod.MAX_BEATS, s.beats + 1))
-    if key == "beats-":
-        return replace(s, beats=max(1, s.beats - 1))
-    if key == "subdivision":
-        subs = settings_mod.SUBDIVISIONS
-        return replace(s, subdivision=subs[(subs.index(s.subdivision) + 1) % len(subs)])
-    if key == "accent":
-        return replace(s, accent=not s.accent)
-    if key == "sound":
-        return replace(s, sound=sounds.SOUNDS[(sounds.SOUNDS.index(s.sound) + 1) % len(sounds.SOUNDS)])
-    if key in ("louder", "softer"):
-        # in steps of a tenth, kept within 0..1
-        volume = round(s.volume + (0.1 if key == "louder" else -0.1), 2)
-        return replace(s, volume=min(1.0, max(0.0, volume)))
-    return None
-
-
 # Las teclas de curses y de letras, por su nombre en step()
 KEYMAP = {
-    curses.KEY_LEFT: "slower", curses.KEY_RIGHT: "faster", curses.KEY_DOWN: "slower10", curses.KEY_UP: "faster10",
+    # (las flechas: ← → el tempo, ↑ ↓ el volumen; Re Pág y Av Pág, el tempo de diez en diez)
+    curses.KEY_LEFT: "slower", curses.KEY_RIGHT: "faster", curses.KEY_DOWN: "softer", curses.KEY_UP: "louder",
+    curses.KEY_NPAGE: "slower10", curses.KEY_PPAGE: "faster10",
     ord("b"): "beats+", ord("B"): "beats-", ord("s"): "subdivision", ord("a"): "accent", ord("k"): "sound",
     ord("+"): "louder", ord("="): "louder", ord("-"): "softer",
 }

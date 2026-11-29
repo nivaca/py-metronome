@@ -9,7 +9,7 @@ around the clicks themselves.  py-slowdown, a player that slows down
 recordings, has a count-in before the music, with a wood click, a tapped
 tempo and a trick for Bluetooth headphones; py-tuner, a tuner, has the same
 three interfaces that I wanted here, with their options, their settings and
-their translation.  Here I explain how it was made, in six stages.
+their translation.  Here I explain how it was made, in seven stages.
 
 py-metronome is free software, under the GNU General Public License,
 version 3 or later.  It uses NumPy (BSD licence) to make the sounds and the
@@ -161,6 +161,23 @@ the blow of the stick.  The lowest mode is at 800 Hz for the beat, 1050 Hz
 for the accent and 620 Hz for the subdivisions, lower than the wood click,
 as a real block is.  A test checks that the strongest frequency is the
 lowest mode and that there is almost nothing at its octave.
+
+7. The same keys everywhere
+--------------------------
+
+At first the four arrows all changed the tempo, by one and by ten, and
+only in the window and the terminal.  Now they are the same in the three
+interfaces: ← and → change the tempo by one, ↓ and ↑ the volume by a
+tenth, and the steps of ten went to Page Down and Page Up.  What each key
+does is one function (`display.step`), which the window, the terminal and
+the command line share.  The command line had no keys before.  It now
+reads them when both its input and its output are a terminal, one by one
+and without echo (the terminal in cbreak mode, so that Ctrl+C still
+works, and put back as it was at the end), and its line shows the tempo
+and the volume, so that the keys can be seen to work.  The arrows come as
+escape sequences, in two forms according to the mode of the terminal, and
+both are read.  There the changes last only for that run, as the options
+of the command line do; the window and the terminal save them.
 
 Testing
 -------

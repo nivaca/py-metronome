@@ -72,8 +72,8 @@
     <tr>Acentuar el primer pulso, o no</tr>
   </text>
   <text>
-    <en>b beats   s subdivision   a accent   k sound   +- volume   l language   q quit</en>
-    <tr>b pulsos   s subdivisión   a acento   k sonido   +- volumen   l idioma   q salir</tr>
+    <en>b beats   s subdivision   a accent   k sound   l language   q quit</en>
+    <tr>b pulsos   s subdivisión   a acento   k sonido   l idioma   q salir</tr>
   </text>
   <text>
     <en>bar</en>
@@ -160,8 +160,16 @@
     <tr>Idioma</tr>
   </text>
   <text>
-    <en>Louder / softer</en>
-    <tr>Más fuerte / más suave</tr>
+    <en>Louder / softer, as ↑ / ↓</en>
+    <tr>Más fuerte / más suave, como ↑ / ↓</tr>
+  </text>
+  <text>
+    <en>Softer / louder</en>
+    <tr>Más suave / más fuerte</tr>
+  </text>
+  <text>
+    <en>(←→ tempo, PgDn/PgUp ±10, ↓↑ volume, q or Ctrl+C to stop)</en>
+    <tr>(←→ tempo, AvPág/RePág ±10, ↓↑ volumen, q o Ctrl+C para terminar)</tr>
   </text>
   <text>
     <en>no accent</en>
@@ -248,8 +256,8 @@
     <tr>Sonido</tr>
   </text>
   <text>
-    <en>space start/stop   ←→ tempo ±1   ↑↓ tempo ±10   t tap</en>
-    <tr>espacio empezar/parar   ←→ tempo ±1   ↑↓ tempo ±10   t marcar</tr>
+    <en>space start/stop   ←→ tempo ±1   PgDn/PgUp tempo ±10   ↓↑ volume   t tap</en>
+    <tr>espacio empezar/parar   ←→ tempo ±1   AvPág/RePág tempo ±10   ↓↑ volumen   t marcar</tr>
   </text>
   <text>
     <en>Start</en>

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import curses
 import json
 import os
 import pty
@@ -40,6 +41,13 @@ def test_box_layout_fits():
 def test_sub_row():
     assert tui.sub_row(1, 0) == ""
     assert tui.sub_row(3, 1) == "○ ● ○"
+
+
+def test_arrows():
+    """← → el tempo, ↑ ↓ el volumen, Re Pág y Av Pág el tempo de diez en diez."""
+    names = {k: tui.KEYMAP[k] for k in (curses.KEY_LEFT, curses.KEY_RIGHT, curses.KEY_UP, curses.KEY_DOWN,
+                                         curses.KEY_PPAGE, curses.KEY_NPAGE)}
+    assert list(names.values()) == ["slower", "faster", "louder", "softer", "faster10", "slower10"]
 
 
 @pytest.mark.parametrize("key,field,before,after", [
@@ -82,8 +90,9 @@ def test_whole_program_in_a_terminal(config_home):
     try:
         seen = read_until(main, b"Andante")
         assert b"py-metronome" in seen and b"stopped" in seen
-        # → +1, ↑ +10, b un pulso más, s la subdivisión, a sin acento
-        for key in (b"\x1bOC", b"\x1bOA", b"b", b"s", b"a"):  # (las flechas, en el modo de teclado de curses)
+        # → +1, Re Pág +10, ↑ más volumen, b un pulso más, s la subdivisión, a sin acento
+        # (las flechas, en el modo de teclado de curses)
+        for key in (b"\x1bOC", b"\x1b[5~", b"\x1bOA", b"b", b"s", b"a"):
             os.write(main, key)
             time.sleep(0.15)
         # (curses solo vuelve a escribir lo que cambió: se busca la línea de abajo, nueva entera)
@@ -98,4 +107,5 @@ def test_whole_program_in_a_terminal(config_home):
         os.close(main)
     saved = json.loads((config_home / "py-metronome" / "settings.json").read_text())
     assert (saved["bpm"], saved["beats"], saved["subdivision"], saved["accent"]) == (111, 5, 2, False)
+    assert saved["volume"] == 0.9
     assert settings.load().bpm == 111

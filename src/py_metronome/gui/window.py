@@ -46,8 +46,10 @@ ICON = Path(__file__).resolve().parent.parent / "icons" / "py-metronome.svg"
 # Los colores de los pulsos: el acento, los demás, y uno apagado
 ACCENT = QColor("#e8912d")
 BEAT = QColor("#3a9ad9")
-# Las flechas cambian el tempo; con 1 BPM o con 10
-STEPS = {Qt.Key.Key_Right: 1, Qt.Key.Key_Left: -1, Qt.Key.Key_Up: 10, Qt.Key.Key_Down: -10}
+# Las teclas de la ventana entera, por su nombre en display.step(): ← → el tempo, ↑ ↓ el volumen, y Re Pág y
+# Av Pág el tempo de diez en diez (las mismas que en la terminal)
+STEPS = {Qt.Key.Key_Right: "faster", Qt.Key.Key_Left: "slower", Qt.Key.Key_Up: "louder", Qt.Key.Key_Down: "softer",
+         Qt.Key.Key_PageUp: "faster10", Qt.Key.Key_PageDown: "slower10"}
 
 
 class BeatView(QWidget):
@@ -290,14 +292,14 @@ class Window(QMainWindow):
         help_menu.addAction(about)
 
     def keyPressEvent(self, event) -> None:
-        """The keys that no control took: Space, T and the arrows."""
+        """The keys that no control took: Space, T, the arrows and Page Up / Page Down."""
         key = event.key()
         if key == Qt.Key.Key_Space and not event.isAutoRepeat():
             self.toggle()
         elif key == Qt.Key.Key_T and not event.isAutoRepeat():
             self.tap()
         elif key in STEPS:
-            self.change(bpm=tempo.clamp(self._s.bpm + STEPS[key]))
+            self.apply(display.step(self._s, STEPS[key]).validated())
         else:
             super().keyPressEvent(event)
 

@@ -64,9 +64,9 @@ La ventana
 ![La ventana](docs/img/gui_es.png)
 
 El tempo se cambia con la barra, con los botones − y + o con la casilla, y
-con las flechas (← y → de uno en uno, ↓ y ↑ de diez en diez) cuando
-ninguna casilla tiene el foco. La barra espaciadora empieza y para, y la T
-marca el tempo. El dispositivo de salida, el ruido para los auriculares y
+con las teclas cuando ninguna casilla tiene el foco: ← y → de uno en uno,
+Av Pág y Re Pág de diez en diez. ↓ y ↑ cambian el volumen en una décima.
+La barra espaciadora empieza y para, y la T marca el tempo. El dispositivo de salida, el ruido para los auriculares y
 el idioma están en *Metrónomo → Ajustes*.
 
 
@@ -82,13 +82,14 @@ teclas:
 |---|---|
 | Espacio | Empezar o parar |
 | ← / → | 1 BPM más lento / más rápido |
-| ↓ / ↑ | 10 BPM más lento / más rápido |
+| AvPág / RePág | 10 BPM más lento / más rápido |
+| ↓ / ↑ | Más suave / más fuerte |
 | t | Marcar el tempo (unos cuantos golpes) |
 | b / B | Un pulso más / menos en el compás |
 | s | La siguiente subdivisión: ninguna, corcheas, tresillos, semicorcheas |
 | a | Acentuar el primer pulso, o no |
 | k | El siguiente sonido: madera, caja china, pitido, clic |
-| + / - | Más fuerte / más suave |
+| + / - | Más fuerte / más suave, como ↑ / ↓ |
 | l | El siguiente idioma de la interfaz |
 | q | Salir |
 
@@ -97,8 +98,11 @@ La línea de órdenes
 -------------------
 
 En una terminal, el compás y el pulso que suena se reescriben en una línea
-(`compás   12   ○ ● ○ ○`); en una tubería sale una línea por pulso
-(`12.2`). Suena hasta Ctrl+C, o durante los compases de `--bars`. Con
+con el tempo y el volumen (`compás   12   ○ ● ○ ○   120 BPM   80 %`), y las
+mismas teclas los cambian mientras suena: ← y → el tempo de uno en uno, Av
+Pág y Re Pág de diez en diez, ↓ y ↑ el volumen; q termina. Esos cambios
+valen solo por esa vez. En una tubería sale una línea por pulso (`12.2`).
+Suena hasta Ctrl+C, o durante los compases de `--bars`. Con
 `--wav ARCHIVO` no suena nada: los golpes de `--bars` compases (ocho, si no
 se dice) se escriben en ARCHIVO, un WAV monofónico de 16 bits que empieza
 en el primer golpe.

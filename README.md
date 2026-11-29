@@ -63,8 +63,9 @@ The window
 ![The window](docs/img/gui_en.png)
 
 The tempo is changed with the slider, the − and + buttons or the box, and
-with the arrow keys (← and → by one, ↓ and ↑ by ten) when no box has the
-focus. Space starts and stops, and T taps the tempo. The output device,
+with the keys when no box has the focus: ← and → by one, Page Down and
+Page Up by ten. ↓ and ↑ change the volume by a tenth. Space starts and
+stops, and T taps the tempo. The output device,
 the keep-awake noise and the language are in *Metronome → Settings*.
 
 
@@ -79,13 +80,14 @@ It starts playing at once (`--paused` waits for the space bar). The keys:
 |---|---|
 | Space | Start or stop |
 | ← / → | Slower / faster by 1 BPM |
-| ↓ / ↑ | Slower / faster by 10 BPM |
+| PgDn / PgUp | Slower / faster by 10 BPM |
+| ↓ / ↑ | Softer / louder |
 | t | Tap the tempo (a few taps) |
 | b / B | One beat more / fewer in the bar |
 | s | The next subdivision: none, eighths, triplets, sixteenths |
 | a | Accent the first beat, or not |
 | k | The next sound: wood, woodblock, beep, click |
-| + / - | Louder / softer |
+| + / - | Louder / softer, as ↑ / ↓ |
 | l | The next language of the interface |
 | q | Quit |
 
@@ -94,8 +96,11 @@ The command line
 ----------------
 
 In a terminal, the bar and the beat heard are rewritten on one line
-(`bar   12   ○ ● ○ ○`); in a pipe, one line comes out for each beat
-(`12.2`). It plays until Ctrl+C, or for the bars of `--bars`. With `--wav
+with the tempo and the volume (`bar   12   ○ ● ○ ○   120 BPM   80 %`), and
+the same keys change them while it plays: ← and → the tempo by one, Page
+Down and Page Up by ten, ↓ and ↑ the volume; q stops. These changes last
+only for that run. In a pipe, one line comes out for each beat (`12.2`).
+It plays until Ctrl+C, or for the bars of `--bars`. With `--wav
 FILE` nothing sounds: the clicks of `--bars` bars (eight if not given) are
 written to FILE, a 16-bit mono WAV file, which begins on the first click.
 

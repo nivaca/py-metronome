@@ -67,10 +67,22 @@ def test_buttons_and_keys(win):
     assert win.settings.bpm == 299
     central = win.centralWidget()
     central.setFocus()
-    QTest.keyClick(central, Qt.Key.Key_Down)
+    QTest.keyClick(central, Qt.Key.Key_PageDown)
     assert win.settings.bpm == 289
     QTest.keyClick(central, Qt.Key.Key_Left)
     assert win.settings.bpm == 288
+    QTest.keyClick(central, Qt.Key.Key_Right)
+    assert win.settings.bpm == 289
+    QTest.keyClick(central, Qt.Key.Key_PageUp)
+    assert win.settings.bpm == 299
+    # ↑ y ↓, el volumen de diez en diez, y la barra del volumen lo sigue
+    volume = win.settings.volume
+    QTest.keyClick(central, Qt.Key.Key_Down)
+    assert win.settings.volume == round(volume - 0.1, 2)
+    assert win.volume.value() == round((volume - 0.1) * 100)
+    QTest.keyClick(central, Qt.Key.Key_Up)
+    assert win.settings.volume == volume
+    assert win.settings.bpm == 299
 
 
 def test_controls_keep_their_keys(win):

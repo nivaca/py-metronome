@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from . import tempo
+from dataclasses import replace
+
+from . import settings as settings_mod
+from . import sounds, tempo
 from .interface import tr
 from .settings import Settings
 
@@ -41,3 +44,27 @@ def beat_row(beats: int, current: int | None) -> str:
 def position(bar: int, beat: int) -> str:
     """Bar and beat counted from 1, as musicians count them: "3.2"."""
     return f"{bar + 1}.{beat + 1}"
+
+
+def step(s: Settings, key: str) -> Settings | None:
+    """The settings after the key KEY (a name: "faster", "beats+"...), or None if the key changes none.
+    (The same for the window, the terminal and the command line.)"""
+    if key in ("slower", "faster", "slower10", "faster10"):
+        delta = {"slower": -1, "faster": 1, "slower10": -10, "faster10": 10}[key]
+        return replace(s, bpm=tempo.clamp(s.bpm + delta))
+    if key == "beats+":
+        return replace(s, beats=min(settings_mod.MAX_BEATS, s.beats + 1))
+    if key == "beats-":
+        return replace(s, beats=max(1, s.beats - 1))
+    if key == "subdivision":
+        subs = settings_mod.SUBDIVISIONS
+        return replace(s, subdivision=subs[(subs.index(s.subdivision) + 1) % len(subs)])
+    if key == "accent":
+        return replace(s, accent=not s.accent)
+    if key == "sound":
+        return replace(s, sound=sounds.SOUNDS[(sounds.SOUNDS.index(s.sound) + 1) % len(sounds.SOUNDS)])
+    if key in ("louder", "softer"):
+        # in steps of a tenth, kept within 0..1
+        volume = round(s.volume + (0.1 if key == "louder" else -0.1), 2)
+        return replace(s, volume=min(1.0, max(0.0, volume)))
+    return None
