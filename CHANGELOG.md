@@ -17,4 +17,4 @@ The first version.
   which can also write the clicks to a WAV file.
 - A very faint noise between the clicks, so that Bluetooth headphones do
   not swallow them.
-- In English and Spanish.
+- In English and Spanish, with a user manual in each language (PDF).

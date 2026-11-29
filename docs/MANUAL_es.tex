@@ -1,0 +1,538 @@
+\newcommand*{\version}{0.1.0}
+
+\documentclass[12pt,
+              article,
+              oneside
+              ]{memoir}
+
+\usepackage{iftex}
+
+\ifluatex
+  \usepackage{fontspec}
+\fi
+
+\usepackage[
+  spanish,
+  es-minimal,
+  es-noshorthands,
+  es-tabla,
+]{babel}
+
+\ifluatex
+% LuaLaTeX --------------------
+\defaultfontfeatures{Ligatures=TeX, Scale=MatchLowercase}
+\usepackage[MainFeatures={medium,
+  Ligatures=Common,
+  Numbers=OldStyle,
+  SmallCapsFeatures = {LetterSpace=5.0}}]
+{junicodevf}
+%
+% (sin las ligaduras de TeX: -{}-help no se vuelve una raya; DejaVu tiene las flechas y los círculos)
+\setmonofont[Scale=MatchLowercase, Ligatures=ResetAll]{DejaVu Sans Mono}
+\else
+% PDFLaTeX ---------------------
+\usepackage[T1]{fontenc}
+\usepackage[osf]{libertinus}
+\usepackage[scaled=0.9]{FiraMono}
+\input glyphtounicode
+\pdfgentounicode=1
+\fi
+
+\usepackage[babel=true, verbose=false, tracking=true, expansion=true, protrusion=true, final, draft=false]{microtype}
+\SetTracking{ encoding = *, shape = sc }{ 30 }
+\SetTracking[context = notracking, ]{encoding = *}{0}
+
+\usepackage[autostyle=false, style=spanish]{csquotes}
+\usepackage{xcolor}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\clubpenalty=9999
+\widowpenalty=9999
+\brokenpenalty=5000
+\frenchspacing
+\raggedbottom
+\midsloppy
+\parindent=14pt
+\fboxsep=2pt
+
+\renewcommand\thesection{\arabic{section}}
+\chapterstyle{reparticle}
+
+\usepackage{enumitem}
+\setlist{noitemsep, nosep}
+\setlist[description]{font=\itshape}
+
+\newcommand*{\elipsis}{\,.\,.\,.\,}
+
+\renewenvironment{quote}%
+ {\begin{list}{}%
+              {\setlength\rightmargin{0pt}%
+              \setlength\leftmargin{\parindent}}%
+  \item[]\small\ignorespaces}
+ {\unskip\end{list}}
+
+
+\definecolor{Link}{HTML}{408080}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  filecolor=blue,
+  citecolor = black,
+  urlcolor=Link,
+}
+\urlstyle{tt}
+\usepackage{bookmark}
+
+\setlength{\droptitle}{-2cm}
+
+\title{\bfseries%
+  \texttt{py-metronome} v.\version{} \\
+  Manual de usuario}
+
+\author{%
+  Nicolás Vaughan\\
+  \begin{minipage}[t]{0.8\linewidth}
+    \centering\small%
+    \href{mailto:nicolasvaughan@proton.me}{\texttt{nicolasvaughan@proton.me}}\\
+    \url{https://nicolasvaughan.org}\\
+    \url{https://github.com/nivaca/py-metronome}\\
+    \url{https://codeberg.org/nivaca/py-metronome}\\
+  \end{minipage}}
+
+
+\date{2026-11-29}
+
+% Las imágenes, hechas por tools/manual_images.py
+\graphicspath{{img/manual/}{img/}}
+\usepackage{longtable}
+
+% el título y el autor en los metadatos del PDF
+\hypersetup{pdftitle={py-metronome: manual de usuario}, pdfauthor={Nicolás Vaughan}}
+
+% el índice (makeindex, con el estilo manual.ist: véase latexmkrc)
+\makeindex
+
+% menús, teclas y las imágenes de la ventana
+\newcommand*{\menu}[1]{\textit{#1}}
+\newcommand*{\then}{\,>\,}
+\newcommand*{\key}[1]{\texttt{#1}}
+\newcommand*{\shot}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=#2\textwidth,height=0.75\textheight,keepaspectratio]{#1}
+    \caption{#3}
+    \label{fig:#1}
+  \end{figure}}
+
+\begin{document}
+\maketitle
+
+\tableofcontents*
+
+\section{Introducción}
+\noindent
+\texttt{py-metronome} es un metrónomo. Da un golpe en cada pulso, de 20 a
+300 pulsos por minuto, en compases de 1 a 16 pulsos; el primer pulso del
+compás puede ir acentuado, y cada pulso puede dividirse en dos, tres o
+cuatro golpes. El tempo puede también marcarse a golpes, siguiendo el
+pulso.
+
+\index{precisión}%
+Lo hice para que llevara el tiempo con exactitud. Los golpes no se tocan
+uno por uno, con esperas entre ellos, sino como una pista continua de
+sonido que la tarjeta pide por bloques: cada golpe cae en su propia
+muestra, a cualquier tempo y durante todo el tiempo que suene, y nada de
+lo que haga el computador al mismo tiempo puede retrasarlo. Cada cambio
+(de tempo, de compás, de sonido o de volumen) se oye desde el golpe
+siguiente, sin parar.
+
+\index{interfaces}%
+Funciona de tres maneras: en una ventana, en la terminal a pantalla
+completa y en la línea de órdenes, que puede además escribir los golpes en
+un archivo WAV. La interfaz está en español o en inglés. Este manual
+describe la versión \version{}; las imágenes son de la interfaz en
+español.
+
+\section{Instalación}
+\label{sec:installing}
+
+\index{instalación}\index{código fuente}\index{python@Python}\index{portaudio@PortAudio}%
+py-metronome necesita Python 3.14 o posterior y PortAudio del sistema
+(\texttt{sudo dnf install portaudio} en Fedora, \texttt{sudo apt install
+libportaudio2} en Debian y Ubuntu). Desde una copia del código fuente, con
+uv (\url{https://docs.astral.sh/uv/}), \texttt{uv run py-metronome} lo
+arranca en el acto; uv trae por su cuenta NumPy, sounddevice y PySide6.
+
+\section{Cómo se arranca}
+
+\index{arranque}%
+Desde una terminal:
+
+\begin{quote}
+\begin{tabular}{@{}ll@{}}
+\texttt{py-metronome} & la ventana (sección~\ref{sec:window})\\
+\texttt{py-metronome tui} & la interfaz de terminal (sección~\ref{sec:tui})\\
+\texttt{py-metronome cli 90} & una línea de texto, a 90 BPM (sección~\ref{sec:cli})\\
+\texttt{py-metronome devices} & la lista de las salidas de sonido\\
+\end{tabular}
+\end{quote}
+
+\noindent \texttt{py-metronome -{}-help} enumera todas las opciones
+(sección~\ref{sec:options}). Las opciones cambian la configuración solo
+por esa sesión, salvo que se añada \texttt{-{}-save}
+(sección~\ref{sec:files}).
+
+\section{La ventana}
+\label{sec:window}
+
+\index{ventana}%
+\shot{window_es}{0.6}{La ventana, a 96 BPM en 4/4 con corcheas: la segunda corchea del segundo pulso}
+
+\noindent De arriba abajo, la ventana tiene:
+
+\begin{description}
+\item[El tempo] en cifras grandes, con su nombre italiano debajo
+  (sección~\ref{sec:tempo}).
+\item[Los mandos del tempo] la barra, los botones $-$ y $+$ (un pulso por
+  minuto más lento o más rápido) y la casilla, donde puede escribirse un
+  tempo.
+\item[Los pulsos] un círculo por cada pulso del compás, el acentuado en
+  naranja y los demás en azul. El pulso que suena se enciende y se va
+  apagando a lo largo del pulso, para que el ojo pueda seguirlo. Debajo, un
+  punto por cada golpe de la subdivisión, lleno el que suena
+  (sección~\ref{sec:bar}).
+\item[El compás] su número, contado desde el principio.
+\item[Empezar y Marcar] Empezar arranca con el primer pulso de un compás
+  (mientras suena, el botón dice Parar); Marcar mide un tempo marcado a
+  golpes con el pulso (sección~\ref{sec:tap}).
+\item[El compás y el sonido] los pulsos por compás, la subdivisión, el
+  acento, el sonido y el volumen (secciones~\ref{sec:bar}
+  y~\ref{sec:sounds}).
+\item[La barra de estado] la salida en uso y su frecuencia de muestreo, o
+  lo que salió mal.
+\end{description}
+
+\noindent Cada cambio se oye desde el golpe siguiente y se guarda en el
+acto.
+
+\index{teclas!ventana}%
+Las teclas valen en toda la ventana cuando ninguna casilla tiene el foco
+(un clic en una parte vacía de la ventana se lo quita a la casilla):
+
+\begin{longtable}{@{}lp{0.6\textwidth}@{}}
+\toprule
+Tecla & Qué hace\\
+\midrule
+\endhead
+\key{Espacio} & Empezar o parar \\
+\key{← / →} & 1 BPM más lento / más rápido \\
+\key{Av Pág / Re Pág} & 10 BPM más lento / más rápido \\
+\key{↓ / ↑} & Más suave / más fuerte, en una décima del volumen \\
+\key{T} & Marcar el tempo \\
+\key{Ctrl+Q} & Salir \\
+\bottomrule
+\end{longtable}
+
+\noindent El menú \menu{Metrónomo} tiene lo mismo, y los ajustes
+(sección~\ref{sec:settings}); \menu{Ayuda\then Acerca de py-metronome} da
+la versión.
+
+\section{El tempo}
+\label{sec:tempo}
+
+\index{tempo}\index{bpm@BPM}%
+El tempo se da en pulsos por minuto (BPM), de 20 a 300; 120 si no se
+cambia. Un tempo nuevo cuenta desde el último golpe: el siguiente llega un
+pulso nuevo después, o en el acto si ese momento ya pasó, de modo que
+frenar desde un tempo rápido nunca deja un hueco largo.
+
+\index{nombres italianos}%
+El nombre italiano que acompaña al tempo es solo una guía. Cada nombre vale
+desde su tempo hasta el siguiente, y los nombres son los mismos en los dos
+idiomas:
+
+\begin{quote}
+\begin{tabular}{@{}lr@{\qquad}lr@{}}
+\toprule
+Nombre & Desde & Nombre & Desde\\
+\midrule
+Grave & 20 & Andante & 76\\
+Largo & 40 & Moderato & 108\\
+Larghetto & 60 & Allegro & 120\\
+Adagio & 66 & Vivace & 156 \\
+ & & Presto & 176\\
+ & & Prestissimo & 200\\
+\bottomrule
+\end{tabular}
+\end{quote}
+
+\section{El compás, la subdivisión y el acento}
+\label{sec:bar}
+
+\index{compás}\index{pulsos}%
+Un compás tiene de 1 a 16 pulsos (4 si no se cambia). Un compás de un
+pulso no tiene acento que distinga los compases: todos los golpes son
+iguales.
+
+\index{subdivisión}%
+La subdivisión parte cada pulso en golpes iguales: ninguno, dos
+(corcheas), tres (tresillos) o cuatro (semicorcheas). Sus golpes son más
+graves y más suaves que el pulso, para que el pulso nunca se pierda entre
+ellos.
+
+\index{acento}%
+El acento hace más agudo y más fuerte el primer pulso de cada compás. Sin
+él, todos los pulsos suenan igual, lo que ayuda a estudiar música cuyos
+compases no se cuentan desde el tiempo fuerte, o a oír el pulso solo.
+
+\shot{waltz_es}{0.6}{Un vals lento: tres pulsos con tresillos, sin acento, con el sonido de caja china}
+
+\noindent Un compás que se acorta mientras suena termina en el acto: el
+golpe siguiente es el primero de un compás nuevo.
+
+\section{El tempo marcado a golpes}
+\label{sec:tap}
+
+\index{tempo marcado}%
+Marcar (o la tecla \key{T}) mide un tempo marcado a golpes con el pulso,
+por ejemplo con una grabación. Tras el primer golpe, la barra de estado
+dice \enquote{marque otra vez}; desde el segundo, el tempo pasa a ser el de
+los golpes, y la barra de estado lo muestra. El tempo es la mediana de los
+intervalos entre los últimos ocho golpes, no su media, para que un golpe
+desparejo no lo mueva. Una pausa de más de dos segundos empieza la cuenta
+de nuevo.
+
+\section{Los sonidos y el volumen}
+\label{sec:sounds}
+
+\index{sonidos}%
+Hay cuatro sonidos, y cada uno tiene tres formas: el acento (la más
+aguda), el pulso y la subdivisión (la más grave y suave).
+
+\begin{description}
+\item[Madera] (el de siempre) una nota corta con su octava, que se apaga en
+  pocos milisegundos: clara y seca.
+\index{caja china}%
+\item[Caja china] el sonido de un bloque de madera hueco golpeado con una
+  baqueta: tres modos de vibración que no son armónicos entre sí, sobre el
+  ruido breve del golpe. Es más grave y suena más a madera que Madera.
+\item[Pitido] un tono puro, más suave y más largo.
+\item[Clic] un golpe de ruido muy breve, como el de un metrónomo mecánico;
+  el acento lleva un poco de tono, para distinguirlo.
+\end{description}
+
+\index{volumen}%
+El volumen va de 0 a 100\,\% (80 si no se cambia). Cada golpe dura 60
+milisegundos, así que los sonidos no se emborronan ni a 300~BPM con
+semicorcheas.
+
+\section{Ajustes}
+\label{sec:settings}
+
+\index{ajustes}%
+\menu{Metrónomo\then Ajustes\elipsis} abre los ajustes que se cambian
+menos:
+
+\shot{settings_es}{0.5}{Los ajustes}
+
+\begin{description}
+\item[Dispositivo de salida] la salida de sonido por donde suena, o la del
+  sistema. \texttt{py-metronome devices} las enumera.
+\index{bluetooth@Bluetooth}%
+\item[Mantener despiertos los auriculares Bluetooth] (activado si no se
+  cambia) muchos auriculares Bluetooth se apagan mientras reciben silencio,
+  y tardan unas décimas de segundo en despertar: a un tempo lento se tragan
+  el comienzo de cada golpe. Con este ajuste, entre los golpes suena un
+  ruido blanco demasiado débil para notarse (unos $-62$~dBFS), que los
+  mantiene despiertos. Desactívelo para tener silencio de verdad entre los
+  golpes.
+\item[Idioma] el idioma de la interfaz, o el del sistema; vale desde la
+  próxima vez que arranque el programa.
+\end{description}
+
+\noindent La ventana, la terminal y la línea de órdenes comparten la misma
+configuración.
+
+\section{La terminal}
+\label{sec:tui}
+
+\index{terminal}\index{tui@TUI}%
+\texttt{py-metronome tui} muestra, en toda la terminal, lo mismo que la
+ventana: el tempo en cifras grandes con su nombre, una casilla por pulso
+(el acento en amarillo, llena la que suena), los golpes de la subdivisión,
+el número del compás y una línea con el compás y el sonido. Empieza a
+sonar en el acto; con \texttt{-{}-paused} espera la barra espaciadora.
+
+\shot{tui_es}{0.9}{La interfaz de terminal, a 96 BPM en 4/4 con corcheas}
+
+\index{teclas!terminal}%
+\noindent Se maneja con estas teclas, y cada cambio se guarda en la
+configuración:
+
+\begin{longtable}{@{}lp{0.6\textwidth}@{}}
+\toprule
+Tecla & Qué hace\\
+\midrule
+\endhead
+\key{Espacio} & Empezar o parar \\
+\key{← / →} & 1 BPM más lento / más rápido \\
+\key{AvPág / RePág} & 10 BPM más lento / más rápido \\
+\key{↓ / ↑} & Más suave / más fuerte \\
+\key{t} & Marcar el tempo (unos cuantos golpes) \\
+\key{b / B} & Un pulso más / menos en el compás \\
+\key{s} & La siguiente subdivisión: ninguna, corcheas, tresillos, semicorcheas \\
+\key{a} & Acentuar el primer pulso, o no \\
+\key{k} & El siguiente sonido: madera, caja china, pitido, clic \\
+\key{+ / -} & Más fuerte / más suave, como \key{↑ / ↓} \\
+\key{l} & El siguiente idioma de la interfaz \\
+\key{q} & Salir \\
+\bottomrule
+\end{longtable}
+
+\noindent Las teclas aparecen también al pie de la pantalla. La salida y
+el ruido para los auriculares son los de los ajustes
+(sección~\ref{sec:settings}), o los de las opciones \texttt{-d} y
+\texttt{-{}-no-keep-awake}.
+
+\section{La línea de órdenes}
+\label{sec:cli}
+
+\index{línea de órdenes}\index{cli@CLI}%
+\texttt{py-metronome cli} suena hasta Ctrl+C, o durante los compases que
+diga \texttt{-{}-bars}. En una terminal escribe el tempo y el compás en una
+primera línea, y luego reescribe una segunda con el compás, el pulso que
+suena, el tempo y el volumen:
+
+\begin{verbatim}
+compás   12   ○ ● ○ ○   96 BPM   80 %
+\end{verbatim}
+
+\index{teclas!línea de órdenes}%
+\noindent Las mismas teclas de la ventana lo cambian mientras suena:
+\key{←} y \key{→} el tempo de uno en uno, \key{AvPág} y \key{RePág} de diez
+en diez, \key{↓} y \key{↑} el volumen; \key{q} termina. Esos cambios valen
+solo por esa vez, como las opciones, y no se guardan.
+
+\index{tubería}%
+En una tubería (\texttt{py-metronome cli | otro-programa}) no hay teclas, y
+sale una línea por pulso, con el compás y el pulso contados desde uno
+(\texttt{12.2} es el segundo pulso del duodécimo compás), para los
+guiones.
+
+\shot{cli_es}{0.95}{La línea de órdenes: en una terminal, en una tubería, y escribiendo un archivo WAV}
+
+\index{wav@WAV}\index{grabaciones}%
+Con \texttt{-{}-wav ARCHIVO} no suena nada: los golpes se escriben en
+\texttt{ARCHIVO}, un WAV monofónico de 16 bits a 48~kHz, para estudiar con
+una grabación o para una estación de trabajo de audio digital. Tiene los
+compases de \texttt{-{}-bars} (ocho, si no se dice), empieza justo en el
+primer golpe y termina con el sonido del último; no lleva el ruido para los
+auriculares. Por ejemplo, dieciséis compases a 100~BPM en corcheas:
+
+\begin{quote}
+\texttt{py-metronome cli -{}-wav golpes.wav -{}-bars 16 -{}-bpm 100 -s 2}
+\end{quote}
+
+\section{Las opciones}
+\label{sec:options}
+
+\index{opciones}%
+Las opciones son las mismas en las tres maneras; el tempo puede darse
+también como un número suelto después de la orden (\texttt{py-metronome
+tui 72}).
+
+\begin{longtable}{@{}lp{0.55\textwidth}@{}}
+\toprule
+Opción & Qué hace\\
+\midrule
+\endhead
+\texttt{-b}, \texttt{-{}-bpm BPM} & el tempo, de 20 a 300 pulsos por minuto\\
+\texttt{-n}, \texttt{-{}-beats N} & pulsos por compás, de 1 a 16\\
+\texttt{-s}, \texttt{-{}-subdivision N} & golpes en cada pulso: 1 (ninguno), 2 (corcheas), 3 (tresillos) o 4 (semicorcheas)\\
+\texttt{-{}-accent}, \texttt{-{}-no-accent} & el primer pulso más agudo y más fuerte, o todos iguales\\
+\texttt{-{}-sound} & \texttt{wood} (madera), \texttt{woodblock} (caja china), \texttt{beep} (pitido) o \texttt{click} (clic)\\
+\texttt{-v}, \texttt{-{}-volume PORCENTAJE} & de 0 a 100\\
+\texttt{-d}, \texttt{-{}-device DISP} & la salida, por su número (\texttt{py-metronome devices}) o por parte de su nombre\\
+\texttt{-{}-keep-awake}, \texttt{-{}-no-keep-awake} & el ruido débil para los auriculares Bluetooth, o silencio de verdad\\
+\texttt{-{}-bars N} & \texttt{cli}: parar tras N compases\\
+\texttt{-{}-wav ARCHIVO} & \texttt{cli}: escribir los golpes en un archivo WAV en vez de tocarlos\\
+\texttt{-{}-paused} & \texttt{tui}: empezar parado, esperando la barra espaciadora\\
+\texttt{-{}-language} & \texttt{es} o \texttt{en}\\
+\texttt{-{}-save} & guardar las opciones dadas como la configuración nueva\\
+\texttt{-{}-version} & la versión\\
+\bottomrule
+\end{longtable}
+
+\section{Cómo lleva el tiempo}
+\label{sec:how}
+
+\index{precisión}\index{deriva}%
+Un programa que espera $60/\mathrm{BPM}$ segundos entre dos golpes depende
+de que el sistema operativo lo despierte a tiempo, y cada despertar tardío
+se oye. py-metronome no espera. Hace el sonido de los golpes como una sola
+pista continua, y la tarjeta de sonido la pide por bloques, con su propio
+reloj. La posición del golpe siguiente se lleva en muestras, con
+decimales, y cada golpe empieza en esa posición redondeada; así el error
+del redondeo nunca se acumula, y al cabo de una hora los golpes están donde
+deben, a la muestra.
+
+\index{latencia}%
+Entre el momento en que se hace un bloque y el momento en que se oye hay
+un retraso breve, de una décima de segundo más o menos. La ventana y la
+terminal muestran el golpe que se oye, no el que se hizo: la tarjeta dice
+cuándo llegará cada bloque al altavoz, y la pantalla se guía por eso. Los
+auriculares Bluetooth añaden un retraso propio, que ningún programa puede
+ver; con ellos, la luz puede llegar un poco antes que el sonido.
+
+\section{Los archivos que guarda}
+\label{sec:files}
+
+\index{archivos}%
+El programa guarda un solo archivo:
+\texttt{\textasciitilde/.config/py-metronome/settings.json} (bajo
+\texttt{\$XDG\_CONFIG\_HOME}, si está definida), con toda la configuración,
+en JSON. La ventana y la terminal guardan cada cambio en el acto; la línea
+de órdenes, solo con \texttt{-{}-save}. El archivo puede editarse a mano
+con el programa cerrado; un valor que no tenga sentido se cambia por el de
+fábrica, de modo que el programa siempre arranca. Si se borra, vuelven
+todos los valores de fábrica.
+
+\section{Cuando algo falla}
+
+\index{problemas}%
+\begin{description}
+\item[No se oye nada] la salida elegida no es la que está en uso, o está
+  silenciada en los ajustes de sonido del sistema. Elija otra en
+  \menu{Ajustes} (\texttt{py-metronome devices} las enumera) y revise el
+  volumen.
+\item[\enquote{No se puede abrir la salida}] PortAudio no está instalado,
+  otro programa tiene la tarjeta de sonido, o el dispositivo se
+  desconectó; el mensaje dice la causa.
+\item[Se pierde el comienzo de cada golpe] los auriculares Bluetooth se
+  duermen entre los golpes: active \menu{Mantener despiertos los
+  auriculares Bluetooth}.
+\item[Las teclas no hacen nada en la ventana] una casilla tiene el foco y
+  se las queda; haga clic en una parte vacía de la ventana.
+\item[La luz llega antes que el sonido] los auriculares añaden un retraso
+  propio (sección~\ref{sec:how}); los de cable no lo tienen.
+\item[Un ajuste quedó mal] borre el archivo de configuración
+  (sección~\ref{sec:files}).
+\end{description}
+
+\noindent
+Los problemas y los deseos pueden escribirse como \emph{issues} en GitHub o
+en Codeberg (las direcciones están en la primera página), o enviarse a
+\href{mailto:nicolasvaughan@proton.me}{\texttt{nicolasvaughan@proton.me}}.
+
+\printindex
+
+\end{document}
+
+% ===============================================
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: t
+%%% End:

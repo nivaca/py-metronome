@@ -41,6 +41,9 @@ Las herramientas con que se construye y se prueba
 |---|---|---|
 | [uv](https://github.com/astral-sh/uv) (y uv_build) | MIT OR Apache-2.0 | El entorno, la construcción del paquete |
 | [pytest](https://pytest.org) | MIT | Las pruebas |
+| [pyte](https://github.com/selectel/pyte) | LGPL-3.0 | Lee la pantalla de la interfaz de terminal para sus imágenes (`tools/terminal_images.py`) |
+| [LuaLaTeX](https://www.luatex.org), [latexmk](https://ctan.org/pkg/latexmk), makeindex | GPL-2.0-or-later, GPL-2.0-only, MIT | Los manuales de usuario |
+| [Junicode](https://github.com/psb1558/Junicode-font), [DejaVu](https://dejavu-fonts.github.io) | OFL-1.1, Bitstream-Vera | Las fuentes de los manuales |
 
 
 Lo que tomó de otros programas
@@ -52,7 +55,9 @@ autor, Nicolas Vaughan, ambos bajo la GPL 3 o posterior:
 | Programa | Qué se tomó |
 |---|---|
 | [py-slowdown](https://github.com/nivaca/py-slowdown) | El golpe de madera de su cuenta previa (una nota y su octava que se apagan en pocos milisegundos), la medida del tempo marcado a golpes (la mediana de los últimos intervalos), el ruido débil que mantiene despiertos los auriculares Bluetooth y el tamaño del búfer de salida. Código copiado y adaptado. |
-| [py-tuner](https://github.com/nivaca/py-tuner) | La traducción de la interfaz (`interface.py` y el archivo XML de cada idioma), la manera de guardar la configuración, las opciones comunes a las tres interfaces, las cifras grandes de la terminal, la ayuda de las teclas y el que corre las pruebas en paralelo (`tools/test.py`). Código copiado y adaptado. |
+| [py-tuner](https://github.com/nivaca/py-tuner) | La traducción de la interfaz (`interface.py` y el archivo XML de cada idioma), la manera de guardar la configuración, las opciones comunes a las tres interfaces, las cifras grandes de la terminal, la ayuda de las teclas el que corre las pruebas en paralelo (`tools/test.py`) y las herramientas que hacen las imágenes de los manuales (`tools/manual_images.py`, `tools/terminal_images.py`), con el preámbulo y la disposición de los manuales mismos. Código copiado y adaptado. |
 
 Los nombres italianos del tempo y sus márgenes son los de siempre en la
-enseñanza de la música; para ellos no se usó ningún programa.
+enseñanza de la música; para ellos no se usó ningún programa. Tampoco para
+el sonido de caja china: sus tres modos inarmónicos y sus caídas se
+fijaron para este programa.

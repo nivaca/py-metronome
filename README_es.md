@@ -129,6 +129,8 @@ procesadores haya (`uv run pytest` los corre uno tras otro).
 Documentación
 -------------
 
+- El manual de usuario: [docs/MANUAL_es.pdf](docs/MANUAL_es.pdf) (en inglés,
+  [docs/MANUAL_en.pdf](docs/MANUAL_en.pdf)).
 - [La descripción de py-metronome](docs/DESCRIPCI%C3%93N_es.md), y la
   historia de cómo se hizo, en inglés, [DESCRIPTION.md](docs/DESCRIPTION.md).
 - [El software libre que usa](docs/TERCEROS_es.md).

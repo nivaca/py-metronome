@@ -1,0 +1,520 @@
+\newcommand*{\version}{0.1.0}
+
+\documentclass[12pt,
+              article,
+              oneside
+              ]{memoir}
+
+\usepackage{iftex}
+
+\ifluatex
+  \usepackage{fontspec}
+\fi
+
+\usepackage[
+  english,
+]{babel}
+
+\ifluatex
+% LuaLaTeX --------------------
+\defaultfontfeatures{Ligatures=TeX, Scale=MatchLowercase}
+\usepackage[MainFeatures={medium,
+  Ligatures=Common,
+  Numbers=OldStyle,
+  SmallCapsFeatures = {LetterSpace=5.0}}]
+{junicodevf}
+%
+% (sin las ligaduras de TeX: -{}-help no se vuelve una raya; DejaVu tiene las flechas y los círculos)
+\setmonofont[Scale=MatchLowercase, Ligatures=ResetAll]{DejaVu Sans Mono}
+\else
+% PDFLaTeX ---------------------
+\usepackage[T1]{fontenc}
+\usepackage[osf]{libertinus}
+\usepackage[scaled=0.9]{FiraMono}
+\input glyphtounicode
+\pdfgentounicode=1
+\fi
+
+\usepackage[babel=true, verbose=false, tracking=true, expansion=true, protrusion=true, final, draft=false]{microtype}
+\SetTracking{ encoding = *, shape = sc }{ 30 }
+\SetTracking[context = notracking, ]{encoding = *}{0}
+
+\usepackage[autostyle=false, style=british]{csquotes}
+\usepackage{xcolor}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\clubpenalty=9999
+\widowpenalty=9999
+\brokenpenalty=5000
+\frenchspacing
+\raggedbottom
+\midsloppy
+\parindent=14pt
+\fboxsep=2pt
+
+\renewcommand\thesection{\arabic{section}}
+\chapterstyle{reparticle}
+
+\usepackage{enumitem}
+\setlist{noitemsep, nosep}
+\setlist[description]{font=\itshape}
+
+\newcommand*{\elipsis}{\,.\,.\,.\,}
+
+\renewenvironment{quote}%
+ {\begin{list}{}%
+              {\setlength\rightmargin{0pt}%
+              \setlength\leftmargin{\parindent}}%
+  \item[]\small\ignorespaces}
+ {\unskip\end{list}}
+
+
+\definecolor{Link}{HTML}{408080}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  filecolor=blue,
+  citecolor = black,
+  urlcolor=Link,
+}
+\urlstyle{tt}
+\usepackage{bookmark}
+
+\setlength{\droptitle}{-2cm}
+
+\title{\bfseries%
+  \texttt{py-metronome} v.\version{} \\
+  User Manual}
+
+\author{%
+  Nicolás Vaughan\\
+  \begin{minipage}[t]{0.8\linewidth}
+    \centering\small%
+    \href{mailto:nicolasvaughan@proton.me}{\texttt{nicolasvaughan@proton.me}}\\
+    \url{https://nicolasvaughan.org}\\
+    \url{https://github.com/nivaca/py-metronome}\\
+    \url{https://codeberg.org/nivaca/py-metronome}\\
+  \end{minipage}}
+
+
+\date{2026-11-29}
+
+% The pictures, made by tools/manual_images.py
+\graphicspath{{img/manual/}{img/}}
+\usepackage{longtable}
+
+% the title and the author in the PDF's own metadata
+\hypersetup{pdftitle={py-metronome User Manual}, pdfauthor={Nicolás Vaughan}}
+
+% the index (makeindex, with the style manual.ist: see latexmkrc)
+\makeindex
+
+% menus, keys, and the pictures of the window
+\newcommand*{\menu}[1]{\textit{#1}}
+\newcommand*{\then}{\,>\,}
+\newcommand*{\key}[1]{\texttt{#1}}
+\newcommand*{\shot}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=#2\textwidth,height=0.75\textheight,keepaspectratio]{#1}
+    \caption{#3}
+    \label{fig:#1}
+  \end{figure}}
+
+\begin{document}
+\maketitle
+
+\tableofcontents*
+
+\section{Introduction}
+\noindent
+\texttt{py-metronome} is a metronome. It plays a click on every beat, from
+20 to 300 beats per minute, in bars of 1 to 16 beats; the first beat of the
+bar can be accented, and each beat can be divided into two, three or four
+clicks. The tempo can also be tapped with the beat.
+
+\index{accuracy}%
+I made it to keep time exactly. The clicks are not played one by one, with
+pauses between them, but as a continuous track of sound that the sound card
+asks for in blocks: each click falls on its own sample, at any tempo and for
+as long as it plays, and nothing the computer does at the same time can
+delay it. Every change (of tempo, bar, sound or volume) is heard from the
+next click, without stopping.
+
+\index{interfaces}%
+It runs in three ways: in a window, in a full-screen terminal and on the
+command line, which can also write the clicks to a WAV file. The interface
+is in English or Spanish. This manual describes version \version{}; the
+pictures are of the English interface.
+
+\section{Installing}
+\label{sec:installing}
+
+\index{installing}\index{source}\index{python@Python}\index{portaudio@PortAudio}%
+py-metronome needs Python 3.14 or later and PortAudio from the system
+(\texttt{sudo dnf install portaudio} on Fedora, \texttt{sudo apt install
+libportaudio2} on Debian and Ubuntu). From a copy of the source, with uv
+(\url{https://docs.astral.sh/uv/}), \texttt{uv run py-metronome} runs it at
+once; uv brings NumPy, sounddevice and PySide6 by itself.
+
+\section{Starting the program}
+
+\index{starting}%
+From a terminal:
+
+\begin{quote}
+\begin{tabular}{@{}ll@{}}
+\texttt{py-metronome} & the window (section~\ref{sec:window})\\
+\texttt{py-metronome tui} & the terminal interface (section~\ref{sec:tui})\\
+\texttt{py-metronome cli 90} & a line of text, at 90 BPM (section~\ref{sec:cli})\\
+\texttt{py-metronome devices} & the list of sound outputs\\
+\end{tabular}
+\end{quote}
+
+\noindent \texttt{py-metronome -{}-help} lists every option
+(section~\ref{sec:options}). The options change the settings for that
+session only, unless \texttt{-{}-save} is added (section~\ref{sec:files}).
+
+\section{The window}
+\label{sec:window}
+
+\index{window}%
+\shot{window_en}{0.6}{The window, at 96 BPM in 4/4 with eighths: the second eighth of the second beat}
+
+\noindent From the top down, the window has:
+
+\begin{description}
+\item[The tempo] in large figures, with its Italian marking under it
+  (section~\ref{sec:tempo}).
+\item[The tempo controls] the slider, the buttons $-$ and $+$ (one beat per
+  minute slower or faster) and the box, where a tempo can be typed.
+\item[The beats] a circle for each beat of the bar, the accented one in
+  orange and the others in blue. The beat heard lights up and fades through
+  the beat, so that the eye can follow the pulse. Under them, a dot for each
+  click of the subdivision, the one heard filled (section~\ref{sec:bar}).
+\item[The bar] the number of the bar, counted from the start.
+\item[Start and Tap] Start begins with the first beat of a bar (it becomes
+  Stop while it plays); Tap measures a tempo tapped with the beat
+  (section~\ref{sec:tap}).
+\item[The bar and the sound] the beats in a bar, the subdivision, the
+  accent, the sound and the volume (sections~\ref{sec:bar}
+  and~\ref{sec:sounds}).
+\item[The status bar] the output in use and its sample rate, or what went
+  wrong.
+\end{description}
+
+\noindent Every change is heard from the next click and saved at once.
+
+\index{keys!window}%
+The keys work in the whole window when no box has the focus (a click on an
+empty part of the window takes it away from the box):
+
+\begin{longtable}{@{}lp{0.6\textwidth}@{}}
+\toprule
+Key & What it does\\
+\midrule
+\endhead
+\key{Space} & Start or stop \\
+\key{← / →} & Slower / faster by 1 BPM \\
+\key{Page Down / Page Up} & Slower / faster by 10 BPM \\
+\key{↓ / ↑} & Softer / louder, by a tenth of the volume \\
+\key{T} & Tap the tempo \\
+\key{Ctrl+Q} & Quit \\
+\bottomrule
+\end{longtable}
+
+\noindent The menu \menu{Metronome} has the same, and the settings
+(section~\ref{sec:settings}); \menu{Help\then About py-metronome} gives the
+version.
+
+\section{The tempo}
+\label{sec:tempo}
+
+\index{tempo}\index{bpm@BPM}%
+The tempo is given in beats per minute (BPM), from 20 to 300; 120 unless
+changed. A new tempo counts from the last click: the next click comes one
+new beat after it, or at once if that moment has already passed, so that
+slowing down from a fast tempo never leaves a long gap.
+
+\index{markings, Italian}%
+The Italian marking shown with the tempo is only a guide. Each name holds
+from its tempo up to the next one, and the names are the same in both
+languages:
+
+\begin{quote}
+\begin{tabular}{@{}lr@{\qquad}lr@{}}
+\toprule
+Marking & From & Marking & From\\
+\midrule
+Grave & 20 & Andante & 76\\
+Largo & 40 & Moderato & 108\\
+Larghetto & 60 & Allegro & 120\\
+Adagio & 66 & Vivace & 156 \\
+ & & Presto & 176\\
+ & & Prestissimo & 200\\
+\bottomrule
+\end{tabular}
+\end{quote}
+
+\section{The bar, the subdivision and the accent}
+\label{sec:bar}
+
+\index{bar}\index{beats}%
+A bar has from 1 to 16 beats (4 unless changed). A bar of one beat has no
+accent to tell bars apart: every click is the same.
+
+\index{subdivision}%
+The subdivision divides each beat into equal clicks: none, two (eighths),
+three (triplets) or four (sixteenths). Its clicks are lower and softer than
+the beat, so that the beat is never lost among them.
+
+\index{accent}%
+The accent makes the first beat of each bar higher and louder. Without it,
+every beat sounds the same, which helps to practise music whose bars are
+not counted from the strong beat, or to hear the beat alone.
+
+\shot{waltz_en}{0.6}{A slow waltz: three beats with triplets, without accent, in the woodblock sound}
+
+\noindent A bar that is shortened while it plays ends at once: the next
+click is the first of a new bar.
+
+\section{Tapping the tempo}
+\label{sec:tap}
+
+\index{tap tempo}%
+Tap (or the key \key{T}) measures a tempo tapped with the beat, for
+instance with a recording. After the first tap the status bar says
+\enquote{tap again}; from the second on, the tempo is set to that of the
+taps and the status bar shows it. The tempo is the median of the intervals
+between the last eight taps, not their mean, so that one uneven tap does
+not move it. A pause of more than two seconds begins a new count.
+
+\section{The sounds and the volume}
+\label{sec:sounds}
+
+\index{sounds}%
+There are four sounds, and each has three forms: the accent (the highest),
+the beat, and the subdivision (the lowest and softest).
+
+\begin{description}
+\item[Wood] (the usual) a short note with its octave, which dies in a few
+  milliseconds: clear and dry.
+\index{woodblock}%
+\item[Woodblock] the sound of a hollow block of wood struck with a stick:
+  three modes of vibration that are not harmonics of one another, over the
+  short noise of the blow. It is lower and more wooden than Wood.
+\item[Beep] a pure tone, softer and longer.
+\item[Click] a very short burst of noise, like the click of a mechanical
+  metronome; the accent carries a little tone, to tell it apart.
+\end{description}
+
+\index{volume}%
+The volume goes from 0 to 100\,\% (80 unless changed). Every click lasts
+60 milliseconds, so the sounds do not blur even at 300~BPM with sixteenths.
+
+\section{Settings}
+\label{sec:settings}
+
+\index{settings}%
+\menu{Metronome\then Settings\elipsis} opens the less frequent settings:
+
+\shot{settings_en}{0.5}{The settings}
+
+\begin{description}
+\item[Output device] the sound output to play through, or the system's
+  default. \texttt{py-metronome devices} lists them.
+\index{bluetooth@Bluetooth}%
+\item[Keep Bluetooth headphones awake] (on unless changed) many Bluetooth
+  headphones fall silent while they receive silence, and take some tenths
+  of a second to wake up: at a slow tempo they swallow the first part of
+  every click. With this setting, a white noise too faint to be noticed
+  (about $-62$~dBFS) plays between the clicks and keeps them awake. Turn it
+  off for true silence between the clicks.
+\item[Language] the language of the interface, or the system's; it is used
+  from the next time the program starts.
+\end{description}
+
+\noindent The window, the terminal and the command line share the same
+settings.
+
+\section{The terminal}
+\label{sec:tui}
+
+\index{terminal}\index{tui@TUI}%
+\texttt{py-metronome tui} shows, in the whole terminal, the same as the
+window: the tempo in large figures with its marking, a box for each beat
+(the accent in yellow, the one heard filled), the clicks of the
+subdivision, the number of the bar, and a line with the bar and the sound.
+It starts playing at once; with \texttt{-{}-paused} it waits for the space
+bar.
+
+\shot{tui_en}{0.9}{The terminal interface, at 96 BPM in 4/4 with eighths}
+
+\index{keys!terminal}%
+\noindent It is driven with these keys, and each change is saved in the
+settings:
+
+\begin{longtable}{@{}lp{0.7\textwidth}@{}}
+\toprule
+Key & What it does\\
+\midrule
+\endhead
+\key{Space} & Start or stop \\
+\key{← / →} & Slower / faster by 1 BPM \\
+\key{PgDn / PgUp} & Slower / faster by 10 BPM \\
+\key{↓ / ↑} & Softer / louder \\
+\key{t} & Tap the tempo (a few taps) \\
+\key{b / B} & One beat more / fewer in the bar \\
+\key{s} & The next subdivision: none, eighths, triplets, sixteenths \\
+\key{a} & Accent the first beat, or not \\
+\key{k} & The next sound: wood, woodblock, beep, click \\
+\key{+ / -} & Louder / softer, as \key{↑ / ↓} \\
+\key{l} & The next language of the interface \\
+\key{q} & Quit \\
+\bottomrule
+\end{longtable}
+
+\noindent The keys are also listed at the bottom of the screen. The output
+and the keep-awake noise are those of the settings
+(section~\ref{sec:settings}), or of the options \texttt{-d} and
+\texttt{-{}-no-keep-awake}.
+
+\section{The command line}
+\label{sec:cli}
+
+\index{command line}\index{cli@CLI}%
+\texttt{py-metronome cli} plays until Ctrl+C, or for as many bars as
+\texttt{-{}-bars} says. In a terminal, it writes the tempo and the bar on a
+first line, and then rewrites a second one with the bar, the beat heard,
+the tempo and the volume:
+
+\begin{verbatim}
+bar   12   ○ ● ○ ○   96 BPM   80 %
+\end{verbatim}
+
+\index{keys!command line}%
+\noindent The same keys as in the window change it while it plays:
+\key{←} and \key{→} the tempo by one, \key{PgDn} and \key{PgUp} by ten,
+\key{↓} and \key{↑} the volume; \key{q} stops. These changes last only for
+that run, as the options do, and are not saved.
+
+\index{pipe}%
+In a pipe (\texttt{py-metronome cli | other-program}), there are no keys,
+and a line comes out for each beat, with the bar and the beat counted from
+one (\texttt{12.2} is the second beat of the twelfth bar), for scripts.
+
+\shot{cli_en}{0.95}{The command line: in a terminal, in a pipe, and writing a WAV file}
+
+\index{wav@WAV}\index{recordings}%
+With \texttt{-{}-wav FILE} nothing sounds: the clicks are written to
+\texttt{FILE}, a mono 16-bit WAV file at 48~kHz, for practice with a
+recording or for a digital audio workstation. It has \texttt{-{}-bars} bars
+(eight if not given), begins exactly on the first click and ends with the
+sound of the last one; it has no keep-awake noise. For instance, sixteen
+bars at 100~BPM in eighths:
+
+\begin{quote}
+\texttt{py-metronome cli -{}-wav clicks.wav -{}-bars 16 -{}-bpm 100 -s 2}
+\end{quote}
+
+\section{The options}
+\label{sec:options}
+
+\index{options}%
+The options are the same for the three ways; the tempo can also be given
+as a plain number after the command (\texttt{py-metronome tui 72}).
+
+\begin{longtable}{@{}lp{0.55\textwidth}@{}}
+\toprule
+Option & What it does\\
+\midrule
+\endhead
+\texttt{-b}, \texttt{-{}-bpm BPM} & the tempo, from 20 to 300 beats per minute\\
+\texttt{-n}, \texttt{-{}-beats N} & beats in a bar, 1 to 16\\
+\texttt{-s}, \texttt{-{}-subdivision N} & clicks in each beat: 1 (none), 2 (eighths), 3 (triplets) or 4 (sixteenths)\\
+\texttt{-{}-accent}, \texttt{-{}-no-accent} & the first beat higher and louder, or every beat the same\\
+\texttt{-{}-sound} & \texttt{wood}, \texttt{woodblock}, \texttt{beep} or \texttt{click}\\
+\texttt{-v}, \texttt{-{}-volume PERCENT} & 0 to 100\\
+\texttt{-d}, \texttt{-{}-device DEV} & the output, by its number (\texttt{py-metronome devices}) or part of its name\\
+\texttt{-{}-keep-awake}, \texttt{-{}-no-keep-awake} & the faint noise for Bluetooth headphones, or true silence\\
+\texttt{-{}-bars N} & \texttt{cli}: stop after N bars\\
+\texttt{-{}-wav FILE} & \texttt{cli}: write the clicks to a WAV file instead of playing them\\
+\texttt{-{}-paused} & \texttt{tui}: start stopped, waiting for the space bar\\
+\texttt{-{}-language} & \texttt{en} or \texttt{es}\\
+\texttt{-{}-save} & keep the options given as the new settings\\
+\texttt{-{}-version} & the version\\
+\bottomrule
+\end{longtable}
+
+\section{How it keeps time}
+\label{sec:how}
+
+\index{accuracy}\index{drift}%
+A program that waits $60/\mathrm{BPM}$ seconds between two clicks depends on
+the operating system to wake it up in time, and every late awakening is
+heard. py-metronome does not wait. It makes the sound of the clicks as one
+continuous track, and the sound card asks for it in blocks, by its own
+clock. The position of the next click is kept in samples, with decimals,
+and each click begins on that position rounded; so the error of rounding
+never piles up, and after an hour the clicks are where they should be to
+the sample.
+
+\index{latency}%
+Between the moment a block is made and the moment it is heard there is a
+short delay, about a tenth of a second. The window and the terminal show
+the click that is heard, not the one that was made: the sound card says
+when each block will reach the speaker, and the screen follows that.
+Bluetooth headphones add a delay of their own, which no program can see;
+with them, the light may come a little before the sound.
+
+\section{The files it keeps}
+\label{sec:files}
+
+\index{files}%
+The program keeps one file: \texttt{\textasciitilde/.config/py-metronome/settings.json}
+(under \texttt{\$XDG\_CONFIG\_HOME}, if it is set), with every setting, in
+JSON. The window and the terminal save each change at once; the command
+line saves only with \texttt{-{}-save}. The file can be edited by hand with
+the program closed; a value that does not make sense is replaced by its
+default, so the program always starts. Deleting it brings back all the
+defaults.
+
+\section{When something goes wrong}
+
+\index{problems}%
+\begin{description}
+\item[Nothing is heard] the output chosen is not the one in use, or it is
+  muted in the system's sound settings. Choose another in
+  \menu{Settings} (\texttt{py-metronome devices} lists them), and check the
+  volume.
+\item[\enquote{Cannot open the output}] PortAudio is not installed, another
+  program holds the sound card, or the device was unplugged; the message
+  gives the reason.
+\item[The first part of each click is lost] Bluetooth headphones are
+  falling asleep between the clicks: turn on \menu{Keep Bluetooth
+  headphones awake}.
+\item[The keys do nothing in the window] a box has the focus and takes
+  them; click on an empty part of the window.
+\item[The light comes before the sound] the headphones add a delay of their
+  own (section~\ref{sec:how}); wired ones have none.
+\item[A setting is wrong] delete the settings file
+  (section~\ref{sec:files}).
+\end{description}
+
+\noindent
+Problems and wishes can be written as issues on GitHub or Codeberg (the
+addresses are on the first page), or sent to
+\href{mailto:nicolasvaughan@proton.me}{\texttt{nicolasvaughan@proton.me}}.
+
+\printindex
+
+\end{document}
+
+% ===============================================
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: t
+%%% End:

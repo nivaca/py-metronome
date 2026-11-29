@@ -16,7 +16,7 @@ La decisión principal fue no tocar los golpes uno por uno, con esperas entre el
 
 ## Implementación
 
-Está escrito en Python 3.14, con NumPy para los sonidos y la pista, sounddevice (y PortAudio) para la tarjeta de sonido, PySide6 para la ventana y curses, de la biblioteca estándar, para la terminal. Tiene 24 archivos de Python, unas 2750 líneas, de las cuales unas 950 son pruebas.
+Está escrito en Python 3.14, con NumPy para los sonidos y la pista, sounddevice (y PortAudio) para la tarjeta de sonido, PySide6 para la ventana y curses, de la biblioteca estándar, para la terminal. Tiene 26 archivos de Python, unas 3300 líneas, de las cuales unas 1060 son pruebas, y dos manuales de usuario en LaTeX.
 
 ### Los golpes, sin deriva
 
@@ -34,11 +34,19 @@ En cada bloque, PortAudio dice cuándo llegará su primera muestra al altavoz. E
 
 De py-slowdown vienen el golpe de madera (un seno con un tercio de su octava, que se apaga en unos quince milisegundos), la mediana de los intervalos del tempo marcado y el ruido muy débil, a unos −62 dBFS, que mantiene despiertos los auriculares Bluetooth. De py-tuner vienen `interface.py`, la configuración, las opciones comunes, las cifras grandes de la terminal y `tools/test.py`. En la ventana, la barra espaciadora y las flechas se atienden solo cuando ningún control las toma; como atajos de la ventana entera les quitaban las teclas a las casillas.
 
+### La caja china
+
+El golpe de madera es una nota con su octava, y por eso se oye como nota. La caja china imita el bloque de madera hueco: tres modos inarmónicos, a 1, 2,43 y 3,87 veces el más grave, que se apagan en 18, 9 y 5 milisegundos, sobre dos milisegundos de ruido por el golpe de la baqueta. El modo grave está en 800 Hz para el pulso, 1050 para el acento y 620 para la subdivisión.
+
+### Las mismas teclas en las tres interfaces
+
+← y → cambian el tempo, ↓ y ↑ el volumen, Av Pág y Re Pág el tempo de diez en diez; una sola función, `display.step`, dice qué hace cada tecla. La línea de órdenes las lee solo si su entrada y su salida son una terminal, en modo cbreak (sin eco, con Ctrl+C vivo), y sus cambios no se guardan.
+
 ## Validación
 
-Hay 94 pruebas, en nueve archivos, que `tools/test.py` corre en paralelo, cada archivo en un proceso propio, en unos tres segundos. Comprueban la posición de cada golpe durante dos mil pulsos a cuatro tempos y dos frecuencias de muestreo; que la pista sea idéntica, muestra por muestra, con bloques de cualquier tamaño; el contador de compases, pulsos y subdivisiones; los cambios de tempo, compás, sonido y volumen mientras suena; el límite de compases; el ruido para los auriculares y sus niveles; el archivo WAV, y qué golpe se oye en un momento dado, con una tarjeta de sonido falsa. Una prueba abre la tarjeta de verdad, si la hay, y toca un compás a volumen cero.
+Hay 108 pruebas, en nueve archivos, que `tools/test.py` corre en paralelo, cada archivo en un proceso propio, en unos tres segundos. Comprueban la posición de cada golpe durante dos mil pulsos a cuatro tempos y dos frecuencias de muestreo; que la pista sea idéntica, muestra por muestra, con bloques de cualquier tamaño; el contador de compases, pulsos y subdivisiones; los cambios de tempo, compás, sonido y volumen mientras suena; el límite de compases; el ruido para los auriculares y sus niveles; el archivo WAV, y qué golpe se oye en un momento dado, con una tarjeta de sonido falsa. Una prueba abre la tarjeta de verdad, si la hay, y toca un compás a volumen cero.
 
-Otras comprueban la forma, el nivel y la altura de los sonidos, el tempo marcado a golpes, la configuración y su archivo, las opciones de la línea de órdenes y sus errores, la salida de la línea de órdenes en una terminal y en una tubería, la interfaz de terminal entera en una pseudoterminal, la ventana fuera de la pantalla (sus controles, sus teclas, los pulsos que muestra mientras suena), la traducción al español y la forma de esta documentación. Además, el programa se corrió con la tarjeta de sonido desde la línea de órdenes, y la ventana y la terminal se revisaron a ojo, en los dos idiomas.
+Otras comprueban la forma, el nivel y la altura de los sonidos, el tempo marcado a golpes, la configuración y su archivo, las opciones de la línea de órdenes y sus errores, la salida de la línea de órdenes en una terminal y en una tubería, la interfaz de terminal entera en una pseudoterminal, la ventana fuera de la pantalla (sus controles, sus teclas, los pulsos que muestra mientras suena), la traducción al español, la forma de esta documentación y los manuales (su versión, sus imágenes, sus teclas y sus sonidos). Además, el programa se corrió con la tarjeta de sonido desde la línea de órdenes, y la ventana y la terminal se revisaron a ojo, en los dos idiomas; las teclas de la línea de órdenes se probaron en una pseudoterminal con la tarjeta de verdad.
 
 ## Plataforma
 
@@ -46,4 +54,4 @@ Fue desarrollado y probado en Fedora Linux 45. Necesita Python 3.14 o posterior,
 
 ## Ambiente
 
-Fue desarrollado en noviembre de 2026, con uv para el entorno y pytest para las pruebas. El código está en la carpeta del proyecto, con su historia en git; todavía no hay versiones publicadas. Desde el código fuente se corre con `uv run py-metronome` (la ventana), `uv run py-metronome tui` (la terminal) o `uv run py-metronome cli` (la línea de órdenes), y las pruebas con `uv run python tools/test.py`. La configuración se guarda en `~/.config/py-metronome/settings.json`, o bajo `$XDG_CONFIG_HOME` si está definida.
+Fue desarrollado en noviembre de 2026, con uv para el entorno y pytest para las pruebas. El código está en la carpeta del proyecto, con su historia en git; todavía no hay versiones publicadas. Los manuales de usuario están en `docs/MANUAL_es.pdf` y `docs/MANUAL_en.pdf`; se compilan con `latexmk` en `docs/`, y sus imágenes las hace `tools/manual_images.py`. Desde el código fuente se corre con `uv run py-metronome` (la ventana), `uv run py-metronome tui` (la terminal) o `uv run py-metronome cli` (la línea de órdenes), y las pruebas con `uv run python tools/test.py`. La configuración se guarda en `~/.config/py-metronome/settings.json`, o bajo `$XDG_CONFIG_HOME` si está definida.

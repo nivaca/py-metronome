@@ -9,7 +9,7 @@ around the clicks themselves.  py-slowdown, a player that slows down
 recordings, has a count-in before the music, with a wood click, a tapped
 tempo and a trick for Bluetooth headphones; py-tuner, a tuner, has the same
 three interfaces that I wanted here, with their options, their settings and
-their translation.  Here I explain how it was made, in seven stages.
+their translation.  Here I explain how it was made, in eight stages.
 
 py-metronome is free software, under the GNU General Public License,
 version 3 or later.  It uses NumPy (BSD licence) to make the sounds and the
@@ -179,10 +179,28 @@ escape sequences, in two forms according to the mode of the terminal, and
 both are read.  There the changes last only for that run, as the options
 of the command line do; the window and the terminal save them.
 
+8. The user manuals
+-------------------
+
+As for my other programs, there is a user manual in English and one in
+Spanish, in LaTeX, with the layout of py-tuner's: each part of the
+program in a section, with its keys, its options and what to do when
+something goes wrong, and an index.  The pictures are made by a program,
+`tools/manual_images.py`, so that they can be made again with each
+version.  The window is drawn off the screen, with a fixed beat lit and
+no sound behind it.  The terminal interface really runs, in a
+pseudo-terminal, with a metronome that makes no sound and stays on one
+beat, and pyte, a terminal emulator, reads its screen; Qt then paints
+each cell as a dark terminal would.  pyte calls yellow "brown", and the
+accent came out grey until I gave that name its colour.  Tests check
+that each manual has the version of the program, that its pictures exist
+in its language, and that it names every key of the terminal and every
+sound.
+
 Testing
 -------
 
-There are 94 tests, in nine files, which `tools/test.py` runs in parallel,
+There are 108 tests, in nine files, which `tools/test.py` runs in parallel,
 each file in a process of its own, in about three seconds.  They check the
 position of every click over two thousand beats at four tempos and two
 sample rates, the same track whatever the size of the blocks, the counter
@@ -196,9 +214,12 @@ the command line and their errors, the output of the command line in a
 terminal and in a pipe, the keys of the terminal interface, the whole
 terminal interface in a pseudo-terminal, the window off the screen (its
 controls, its keys, the beats it shows while it plays), the Spanish
-translation, and the form of this documentation.
+translation, the form of this documentation, and the manuals: their
+version, their pictures, their keys and their sounds.
 
 Besides the tests, the program was run through the sound card from the
 command line, and the window and the terminal were looked at, in English
-and in Spanish.  py-metronome has 24 files of Python, with about 2750
-lines, of which about 950 are tests.
+and in Spanish.  The keys of the command line were also tried in a
+pseudo-terminal with the real sound card.  py-metronome has 26 files of
+Python, with about 3300 lines, of which about 1060 are tests, and two
+user manuals in LaTeX.

@@ -1,11 +1,13 @@
-"""La documentación sigue al programa: la versión, las teclas, y la forma de las dos descripciones."""
+"""La documentación sigue al programa: la versión, las teclas, los manuales y la forma de las dos descripciones."""
 
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
-from py_metronome import __version__, interface, tui
+import pytest
+
+from py_metronome import __version__, display, interface, tui
 
 ROOT = Path(__file__).resolve().parent.parent
 SECTIONS = ["Análisis", "Diseño", "Implementación", "Validación", "Plataforma", "Ambiente"]
@@ -53,3 +55,44 @@ def test_only_the_project_email():
     for path in [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md"), ROOT / "pyproject.toml"]:
         for address in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", path.read_text(encoding="utf-8")):
             assert address == "nicolasvaughan@proton.me", path
+
+
+@pytest.mark.parametrize("lang", ["en", "es"])
+def test_manual(lang):
+    """El manual dice la versión del programa, sus imágenes existen y su PDF está hecho."""
+    tex = (ROOT / "docs" / f"MANUAL_{lang}.tex").read_text(encoding="utf-8")
+    assert re.search(r"\\newcommand\*\{\\version\}\{([^}]+)\}", tex)[1] == __version__
+    shots = re.findall(r"\\shot\{([^}]+)\}", tex)
+    assert shots and all(name.endswith(f"_{lang}") for name in shots)
+    for name in shots:
+        img = ROOT / "docs" / "img"
+        assert (img / "manual" / f"{name}.png").is_file() or (img / f"{name}.png").is_file(), name
+    assert (ROOT / "docs" / f"MANUAL_{lang}.pdf").read_bytes()[:5] == b"%PDF-"
+
+
+def test_manuals_have_the_same_pictures():
+    names = {lang: [n.rsplit("_", 1)[0] for n in re.findall(r"\\shot\{([^}]+)\}",
+                                                             (ROOT / "docs" / f"MANUAL_{lang}.tex").read_text())]
+             for lang in ("en", "es")}
+    assert names["en"] == names["es"]
+
+
+@pytest.mark.parametrize("lang", ["en", "es"])
+def test_manuals_list_every_key_and_sound(lang):
+    # (las teclas van en \key{...}: se quita el mando y queda el texto)
+    tex = re.sub(r"\\key\{([^}]*)\}", r"\1", (ROOT / "docs" / f"MANUAL_{lang}.tex").read_text(encoding="utf-8"))
+    interface.use(lang)
+    try:
+        for key, what in tui.KEY_ROWS:
+            assert interface.tr(what) in tex, what
+        for label in display.SOUND_LABELS.values():
+            assert interface.tr(label) in tex, label
+    finally:
+        interface.use("en")
+
+
+def test_readme_links():
+    for name in ("README.md", "README_es.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        for target in re.findall(r"\]\(((?:docs/|CHANGELOG|packaging/)[^)#]+)\)", text):
+            assert (ROOT / target.replace("%C3%93", "Ó")).exists(), f"{name}: {target}"

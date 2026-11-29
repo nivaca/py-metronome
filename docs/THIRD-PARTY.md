@@ -40,6 +40,9 @@ The tools that build and test it
 |---|---|---|
 | [uv](https://github.com/astral-sh/uv) (and uv_build) | MIT OR Apache-2.0 | The environment, the build of the package |
 | [pytest](https://pytest.org) | MIT | The tests |
+| [pyte](https://github.com/selectel/pyte) | LGPL-3.0 | Reads the terminal interface's screen for its pictures (`tools/terminal_images.py`) |
+| [LuaLaTeX](https://www.luatex.org), [latexmk](https://ctan.org/pkg/latexmk), makeindex | GPL-2.0-or-later, GPL-2.0-only, MIT | The user manuals |
+| [Junicode](https://github.com/psb1558/Junicode-font), [DejaVu](https://dejavu-fonts.github.io) | OFL-1.1, Bitstream-Vera | The fonts of the manuals |
 
 
 What it took from other programs
@@ -51,7 +54,8 @@ author, Nicolas Vaughan, both under the GPL 3 or later:
 | Program | What was taken |
 |---|---|
 | [py-slowdown](https://github.com/nivaca/py-slowdown) | The wood click of its count-in (a note and its octave that die in a few milliseconds), the measure of a tapped tempo (the median of the last intervals), the faint noise that keeps Bluetooth headphones awake, and the size of the output buffer. Code copied and adapted. |
-| [py-tuner](https://github.com/nivaca/py-tuner) | The translation of the interface (`interface.py` and the XML file of each language), the way the settings are kept, the options shared by the three interfaces, the big digits of the terminal, the help of the keys, and the runner of the tests in parallel (`tools/test.py`). Code copied and adapted. |
+| [py-tuner](https://github.com/nivaca/py-tuner) | The translation of the interface (`interface.py` and the XML file of each language), the way the settings are kept, the options shared by the three interfaces, the big digits of the terminal, the help of the keys, the runner of the tests in parallel (`tools/test.py`), and the tools that make the pictures of the manuals (`tools/manual_images.py`, `tools/terminal_images.py`), with the preamble and the layout of the manuals themselves. Code copied and adapted. |
 
 The Italian tempo markings and their ranges are the usual ones of music
-teaching; no program was used for them.
+teaching; no program was used for them. Nor for the woodblock sound: its
+three inharmonic modes and their decays were set for this program.
