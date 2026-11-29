@@ -80,6 +80,15 @@ def read_until(fd: int, wanted: bytes, seconds: float = 10.0) -> bytes:
     return seen
 
 
+def wait_reading(proc, fd: int, seconds: float = 10.0) -> int:
+    """Waits for PROC to end while reading what it writes to the terminal FD. (On macOS a pseudo-terminal holds
+    little: a program whose output is not read blocks, and never reads the q that ends it.)"""
+    end = time.monotonic() + seconds
+    while proc.poll() is None and time.monotonic() < end:
+        read_until(fd, b"\x00never", 0.1)
+    return proc.wait(timeout=max(0.1, end - time.monotonic()))
+
+
 def test_whole_program_in_a_terminal(config_home):
     """py-metronome tui --paused in a pseudo-terminal: it draws, the keys change and save the settings, q quits.
     (Stopped, so that no sound card is needed.)"""
@@ -93,14 +102,16 @@ def test_whole_program_in_a_terminal(config_home):
         assert b"py-metronome" in seen and b"stopped" in seen
         # → +1, Re Pág +10, ↑ más volumen, b un pulso más, s la subdivisión, a sin acento
         # (las flechas, en el modo de teclado de curses)
+        seen = b""
         for key in (b"\x1bOC", b"\x1b[5~", b"\x1bOA", b"b", b"s", b"a"):
             os.write(main, key)
-            time.sleep(0.15)
+            seen += read_until(main, b"\x00never", 0.15)  # (leyendo mientras tanto: véase wait_reading)
         # (curses solo vuelve a escribir lo que cambió: se busca la línea de abajo, nueva entera)
-        seen = read_until(main, b"no accent")
+        if b"no accent" not in seen:
+            seen += read_until(main, b"no accent")
         assert b"5 beats" in seen and b"Eighths" in seen
         os.write(main, b"q")
-        proc.wait(timeout=10)
+        wait_reading(proc, main)
         assert proc.returncode == 0
     finally:
         if proc.poll() is None:
@@ -170,7 +181,7 @@ def test_each_animation_draws(config_home, animation):
     try:
         assert b"Allegro" in read_until(main, b"Allegro")
         os.write(main, b"q")
-        proc.wait(timeout=10)
+        wait_reading(proc, main)
         assert proc.returncode == 0
     finally:
         if proc.poll() is None:
