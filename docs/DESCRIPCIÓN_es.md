@@ -14,6 +14,10 @@ El programa se divide en capas que solo conocen las de abajo. `tempo.py` tiene l
 
 La decisión principal fue no tocar los golpes uno por uno, con esperas entre ellos, sino hacer una pista continua de muestras que la tarjeta de sonido pide por bloques desde su propio hilo. Así el reloj es el de la tarjeta y no el del sistema operativo, que puede despertar tarde al programa. La otra fue separar la pista de la salida: `Clicker` se prueba entero sin tarjeta de sonido, y las interfaces reciben el metrónomo como un parámetro, de modo que las pruebas les dan uno falso que usa el reloj como tarjeta.
 
+### Las mismas teclas en las tres interfaces
+
+← y → cambian el tempo, ↓ y ↑ el volumen, Av Pág y Re Pág el tempo de diez en diez; una sola función, `display.step`, dice qué hace cada tecla. La línea de órdenes las lee solo si su entrada y su salida son una terminal, en modo cbreak (sin eco, con Ctrl+C vivo), y sus cambios no se guardan.
+
 ## Implementación
 
 Está escrito en Python 3.14, con NumPy para los sonidos y la pista, sounddevice (y PortAudio) para la tarjeta de sonido, PySide6 para la ventana y curses, de la biblioteca estándar, para la terminal. Tiene 26 archivos de Python, unas 4600 líneas, de las cuales unas 1450 son pruebas, y dos manuales de usuario en LaTeX.
@@ -38,17 +42,13 @@ De py-slowdown vienen el golpe de madera (un seno con un tercio de su octava, qu
 
 El golpe de madera es una nota con su octava, y por eso se oye como nota. La caja china imita el bloque de madera hueco: tres modos inarmónicos, a 1, 2,43 y 3,87 veces el más grave, que se apagan en 18, 9 y 5 milisegundos, sobre dos milisegundos de ruido por el golpe de la baqueta. El modo grave está en 800 Hz para el pulso, 1050 para el acento y 620 para la subdivisión.
 
-### Las mismas teclas en las tres interfaces
-
-← y → cambian el tempo, ↓ y ↑ el volumen, Av Pág y Re Pág el tempo de diez en diez; una sola función, `display.step`, dice qué hace cada tecla. La línea de órdenes las lee solo si su entrada y su salida son una terminal, en modo cbreak (sin eco, con Ctrl+C vivo), y sus cambios no se guardan.
-
 ### El refuerzo del volumen
 
 Como en py-slowdown, una casilla, Refuerzo, junto al volumen, multiplica los golpes por un factor de los ajustes (×1,2 a ×3; 1,8 si no se cambia), y el volumen conserva su número; en la terminal y en la línea de órdenes lo cambia la v. Lo que pasa del máximo se recorta. Como el programa hace sus propios sonidos, sabe cuándo pasa eso: el acento se recorta cuando el volumen por el factor pasa de 1, y desde ahí el número del volumen se pone en rojo.
 
 ### Las animaciones
 
-`Metronome.position` da el último golpe oído y cuánto ha pasado de su pulso. Con eso, el péndulo llega a un lado en cada pulso siguiendo un coseno (`display.Swing`), la pelota salta de pulso en pulso por una parábola (`display.hop`) y el barrido va de extremo a extremo; además, un anillo del compás, un destello y el gesto de un director. En la terminal, la varilla es de puntos braille y lo demás se mueve por medias celdas. La ventana y la terminal guardan cada una su animación; las marcas de los pulsos pueden ocultarse. Las letras de la ventana son atajos: antes, algunas cajas se las quedaban.
+`Metronome.position` da el último golpe oído y cuánto ha pasado de su pulso. Con eso, el péndulo llega a un lado en cada pulso siguiendo un coseno (`display.Swing`), la pelota salta de pulso en pulso por una parábola (`display.hop`) y el barrido va de extremo a extremo; además, un anillo del compás, un destello y el gesto de un director. En la terminal se mueven por medias celdas o puntos braille. La ventana y la terminal guardan cada una su animación; las marcas de los pulsos pueden ocultarse. Las letras de la ventana son atajos: antes, algunas cajas se las quedaban.
 
 ## Validación
 
