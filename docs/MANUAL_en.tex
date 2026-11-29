@@ -153,12 +153,106 @@ pictures are of the English interface.
 \section{Installing}
 \label{sec:installing}
 
-\index{installing}\index{source}\index{python@Python}\index{portaudio@PortAudio}%
-py-metronome needs Python 3.14 or later and PortAudio from the system
-(\texttt{sudo dnf install portaudio} on Fedora, \texttt{sudo apt install
-libportaudio2} on Debian and Ubuntu). From a copy of the source, with uv
-(\url{https://docs.astral.sh/uv/}), \texttt{uv run py-metronome} runs it at
-once; uv brings NumPy, sounddevice and PySide6 by itself.
+\index{installing}%
+The releases are on GitHub and Codeberg (the addresses are on the first
+page). Each one has the files below, and every file is signed: see
+section~\ref{sec:signatures}. The installers carry all the program needs
+(their own Python, Qt and PortAudio), so nothing else has to be installed.
+
+\subsection{Windows}
+
+\index{windows@Windows}%
+\texttt{py-metronome-\version-windows-x64-setup.exe}, for Windows 10 or
+later, installs it for you alone, without administrator's rights (or for
+everyone, if you choose so), with an entry in the Start menu, and puts
+\texttt{py-metronome} on the PATH, so that \texttt{py-metronome tui} and
+\texttt{py-metronome cli} work in a terminal. It is removed in
+\menu{Settings\then Apps}. The installer is not signed by Microsoft: if
+SmartScreen stops it, choose \menu{More info\then Run anyway}.
+
+\subsection{macOS}
+
+\index{macos@macOS}%
+For macOS 14 or later, \texttt{py-metronome-\version-macos-arm64.dmg} (Apple
+Silicon) or \texttt{py-metronome-\version-macos-x86\_64.dmg} (Intel): drag
+py-metronome to Applications. It is not notarized by Apple: the first time,
+choose \menu{Open Anyway} in \menu{System Settings\then Privacy \&
+Security}. The terminal interface and the command line are run as
+
+\begin{quote}
+\texttt{/Applications/py-metronome.app/Contents/MacOS/py-metronome tui}
+\end{quote}
+
+\subsection{Fedora}
+
+\index{fedora@Fedora}\index{copr@Copr}\index{rpm@RPM}%
+The RPM is also in Copr, so that \texttt{dnf upgrade} brings each new
+version:
+
+\begin{quote}
+\texttt{sudo dnf copr enable nivaca/py-metronome}\\
+\texttt{sudo dnf install py-metronome}
+\end{quote}
+
+\noindent It uses Fedora's own NumPy, PortAudio and PySide6, and installs
+a menu entry, the manual pages (\texttt{man py-metronome}, in English and
+in Spanish) and this manual.
+
+\subsection{Debian and Ubuntu}
+
+\index{debian@Debian}\index{ubuntu@Ubuntu}%
+\texttt{py-metronome\_\version-1\_amd64.deb}, for Debian 12, Ubuntu 22.04
+and later, carries its own Python, Qt and PortAudio, in
+\texttt{/opt/py-metronome}. It is also in the APT repository of the
+author's programs (\url{https://github.com/nivaca/apt}), which says how to
+add it, so that \texttt{apt upgrade} brings each new version.
+
+\subsection{Any Linux}
+
+\index{appimage@AppImage}%
+For any Linux with glibc 2.34 or later (Ubuntu 22.04, Debian 12, Fedora 35
+and later), there are two more. The installer,
+\texttt{sh py-metronome-\version-linux-x86\_64.run}, installs it for you
+alone (or for everyone, with \texttt{sudo}), with a menu entry and an
+uninstaller. The AppImage needs no installing:
+
+\begin{quote}
+\texttt{chmod +x py-metronome-\version-x86\_64.AppImage}\\
+\texttt{./py-metronome-\version-x86\_64.AppImage}\\
+\texttt{./py-metronome-\version-x86\_64.AppImage tui}
+\end{quote}
+
+\noindent The first opens the window, the second the terminal interface;
+any other command and option of section~\ref{sec:options} can be given in
+the same way.
+
+\subsection{From the source}
+
+\index{source}\index{python@Python}\index{portaudio@PortAudio}%
+With Python 3.14 or later and PortAudio from the system (\texttt{sudo dnf
+install portaudio} on Fedora, \texttt{sudo apt install libportaudio2} on
+Debian and Ubuntu), the wheel of a release installs with \texttt{pip
+install py\_metronome-\version-py3-none-any.whl}. From a copy of the source,
+with uv (\url{https://docs.astral.sh/uv/}), \texttt{uv run py-metronome}
+runs it at once.
+
+\subsection{Checking the files of a release}
+\label{sec:signatures}
+
+\index{signatures}%
+Each file of a release has a signature (\texttt{FILE.asc}), and
+\texttt{SHA256SUMS} lists the sums of all of them, with its own signature
+(those of the installers for Windows and macOS are in
+\texttt{SHA256SUMS-installers}). They are checked with the public key
+published with the release:
+
+\begin{quote}
+\texttt{gpg -{}-import RPM-GPG-KEY-py-metronome}\\
+\texttt{gpg -{}-verify FILE.asc FILE}
+\end{quote}
+
+\noindent The RPM is signed inside too; \texttt{dnf} checks it once the
+key is imported (\texttt{sudo rpm -{}-import RPM-GPG-KEY-py-metronome}).
 
 \section{Starting the program}
 

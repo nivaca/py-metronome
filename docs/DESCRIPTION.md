@@ -9,7 +9,7 @@ around the clicks themselves.  py-slowdown, a player that slows down
 recordings, has a count-in before the music, with a wood click, a tapped
 tempo and a trick for Bluetooth headphones; py-tuner, a tuner, has the same
 three interfaces that I wanted here, with their options, their settings and
-their translation.  Here I explain how it was made, in thirteen stages.
+their translation.  Here I explain how it was made, in fourteen stages.
 
 py-metronome is free software, under the GNU General Public License,
 version 3 or later.  It uses NumPy (BSD licence) to make the sounds and the
@@ -311,10 +311,39 @@ cannot be fine enough in a canvas of twelve cells by six, so it shows
 only the numbers of the beats where the hand marks them, and the hand as
 a small square of dots that moves by quarters of a cell.
 
+14. Packages and releases
+-------------------------
+
+A release is made as those of py-slowdown are, and most of its tools come
+from there or from py-tuner, which has the same libraries as this
+program.  An RPM for Fedora, whose `%check` runs the whole test suite on
+the installed package, in parallel, and which Copr builds again for each
+Fedora; an AppImage, with its own Python and a PortAudio compiled with zig
+for old systems, and from it a Debian package, for the APT repository of
+my programs, and an installer for any Linux (`.run`); installers for
+Windows and macOS, which GitHub Actions makes on those systems when a tag
+is pushed, installs, tries and removes; and the wheel and the source.
+Every file is signed with my key, and each signature is checked with only
+the published public key before anything is published; the tag is signed
+too.  `tools/release.py` does all of it, and sends the release to Zenodo.
+
+Taking these tools over showed some things.  The AppImage's check of its
+own Python was still the tuner's, which finds the pitch of a tone; it now
+makes a bar of clicks and checks that sounddevice loads the PortAudio
+inside the package, which py-metronome now does as py-tuner does, pointing
+`ctypes.util.find_library` at it while sounddevice is imported.  And the
+command line imported `termios` and `tty` at its top, modules that Windows
+does not have, so even `cli --wav` would have failed there; they are now
+imported where they are used, and Windows reads the keys with `msvcrt`.
+The terminal interface needs curses, which Windows' Python lacks:
+the `windows-curses` package gives it, only on Windows.  The icons of
+every size are drawn from the SVG by Inkscape; the manual pages are made
+from the program's own help, so that they cannot say anything it does not.
+
 Testing
 -------
 
-There are 160 tests, in nine files, which `tools/test.py` runs in
+There are 200 tests, in twelve files, which `tools/test.py` runs in
 parallel, each file in a process of its own, in about three seconds. They
 check the position of every click over two thousand beats at four tempos
 and two sample rates, the same track whatever the size of the blocks, the
@@ -331,12 +360,19 @@ sweep and ball, each animation drawn in a pseudo-terminal, the swing of
 the pendulum from beat to beat and the hop of the ball, the whole terminal
 interface in a pseudo-terminal, the window off the screen (its controls,
 its keys, the beats it shows while it plays), the Spanish translation, the
-form of this documentation, and the manuals: their version, their
-pictures, their keys and their sounds.
+form of this documentation, the manuals (their version, their pictures,
+their keys and their sounds), the packaging (the versions agree in every
+file, the spec and the menu entry and the metadata are valid, the pinned
+key is the one published, the manual pages are up to date, the AppImage's
+launcher), the signing of a release with a throwaway key, and the deposit
+for Zenodo.
 
 Besides the tests, the program was run through the sound card from the
 command line, and the window and the terminal were looked at, in English
 and in Spanish.  The keys of the command line were also tried in a
-pseudo-terminal with the real sound card.  py-metronome has 26 files of
-Python, with about 4600 lines, of which about 1450 are tests, and two
-user manuals in LaTeX.
+pseudo-terminal with the real sound card.  The RPM, the AppImage, the
+Debian package and the installer for Linux were built here, and the
+AppImage and the installer were run; the installers for Windows and macOS
+were laid out here, and are built and tried on GitHub.  py-metronome has
+40 files of Python, with about 8450 lines, of which about 2200 are tests
+(the tools of the release are about 3400), and two user manuals in LaTeX.

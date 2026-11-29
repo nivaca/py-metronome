@@ -1,0 +1,138 @@
+.TH PY-METRONOME 1 "" "py-metronome 0.1.0" "py-metronome"
+.SH NOMBRE
+py\-metronome \- un metrónomo con acentos, subdivisiones, tempo marcado a golpes y animaciones
+.SH SINOPSIS
+.B py\-metronome
+[gui | tui | cli | devices] [BPM] [\-n\ BEATS] [\-s\ 1..4] [\-\-sound\ SOUND] [\-\-wav\ FILE] [...]
+.SH DESCRIPCIÓN
+Un metrónomo con acentos, subdivisiones y tempo marcado a golpes, en una ventana, en la terminal o en la línea de órdenes.
+
+Sin orden, se abre la ventana. Las opciones dadas aquí pisan la configuración guardada solo en esta sesión, salvo que se dé \-\-save. Configuración: ~/.config/py\-metronome/settings.json
+.SH OPCIONES
+.TP
+.B \-h, \-\-help
+mostrar esta ayuda y salir
+.TP
+.B \-\-version
+mostrar la versión y salir
+.TP
+.B mode
+gui (la ventana, por omisión), tui (la terminal a pantalla completa), cli (una línea de texto), devices (las salidas)
+.TP
+.B BPM
+el tempo, en pulsos por minuto (como \-\-bpm)
+.TP
+.B \-b, \-\-bpm
+el tempo, de 20 a 300 pulsos por minuto (por omisión 120)
+.TP
+.B \-n, \-\-beats
+pulsos por compás, de 1 a 16 (por omisión 4)
+.TP
+.B \-s, \-\-subdivision
+golpes en cada pulso: 1 (sin subdivisión), 2 (corcheas), 3 (tresillos) o 4 (semicorcheas) (uno de: 1, 2, 3, 4)
+.TP
+.B \-\-accent
+el primer pulso del compás más agudo y más fuerte (por omisión)
+.TP
+.B \-\-no\-accent
+todos los pulsos iguales
+.TP
+.B \-\-sound
+wood (madera, por omisión), woodblock (caja china), cowbell (cencerro), claves, hihat (hi\-hat), beep (pitido) o click (clic) (uno de: wood, woodblock, cowbell, claves, hihat, beep, click)
+.TP
+.B \-v, \-\-volume
+de 0 a 100 (por omisión 80)
+.TP
+.B \-\-boost
+el refuerzo del volumen: los golpes más fuertes, por el factor de \-\-boost\-factor (pueden distorsionar)
+.TP
+.B \-\-no\-boost
+sin refuerzo del volumen (por omisión)
+.TP
+.B \-\-boost\-factor
+por cuánto multiplica el refuerzo los golpes: 1.2, 1.5, 1.8, 2, 2.5, 3 (por omisión 1.8) (uno de: 1.2, 1.5, 1.8, 2.0, 2.5, 3.0)
+.TP
+.B \-d, \-\-device
+dispositivo de salida: su número o parte de su nombre
+.TP
+.B \-\-keep\-awake
+un ruido muy débil entre los golpes, para que los auriculares Bluetooth no se los traguen (por omisión)
+.TP
+.B \-\-no\-keep\-awake
+silencio de verdad entre los golpes
+.TP
+.B \-\-bars
+cli: parar tras N compases
+.TP
+.B \-\-wav
+cli: escribir los golpes en un archivo WAV en lugar de tocarlos (8 compases, salvo que se dé \-\-bars)
+.TP
+.B \-\-dots
+mostrar las marcas de los pulsos: círculos en la ventana, casillas en la terminal, puntos en la línea de órdenes (por omisión)
+.TP
+.B \-\-no\-dots
+ocultar las marcas de los pulsos
+.TP
+.B \-\-animation
+gui, tui: la animación con los pulsos: pendulum (péndulo, la de la ventana por omisión), ball (pelota), sweep (barrido, la de la terminal por omisión), progress (progreso del compás), flash (destello), conductor (gesto del director) o none (ninguna) (uno de: pendulum, ball, sweep, progress, flash, conductor, none)
+.TP
+.B \-\-paused
+tui: arrancar parado, esperando la barra espaciadora
+.TP
+.B \-\-language
+el idioma de la interfaz (por omisión, el del sistema) (uno de: en, es)
+.TP
+.B \-\-save
+guardar las opciones dadas como la nueva configuración
+.SH TECLAS DE LA INTERFAZ DE TERMINAL
+.TP
+.B Space
+Empezar o parar
+.TP
+.B ← / →
+1 BPM más lento / más rápido
+.TP
+.B PgDn / PgUp
+10 BPM más lento / más rápido
+.TP
+.B ↓ / ↑
+Más suave / más fuerte
+.TP
+.B t
+Marcar el tempo (unos cuantos golpes)
+.TP
+.B b / B
+Un pulso más / menos en el compás
+.TP
+.B s
+La siguiente subdivisión: ninguna, corcheas, tresillos, semicorcheas
+.TP
+.B a
+Acentuar el primer pulso, o no
+.TP
+.B k
+El siguiente sonido: madera, caja china, cencerro, claves, hi\-hat, pitido, clic
+.TP
+.B + / \-
+Más fuerte / más suave, como ↑ / ↓
+.TP
+.B v
+El refuerzo del volumen, encendido o apagado
+.TP
+.B p
+La siguiente animación: péndulo, pelota, barrido, progreso, destello, director, ninguna
+.TP
+.B d
+Mostrar u ocultar las marcas de los pulsos
+.TP
+.B l
+El siguiente idioma de la interfaz
+.TP
+.B q
+Salir
+.SH ARCHIVOS
+.TP
+.I ~/.config/py\-metronome/settings.json
+La configuración, la misma para la ventana, la terminal y la línea de órdenes ($XDG_CONFIG_HOME).
+.SH AUTOR
+Nicolas Vaughan <nicolasvaughan@proton.me>

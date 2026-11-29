@@ -46,12 +46,52 @@ Qué hace
   lugar de tocarlos.
 
 
-Cómo correrlo
--------------
+Instalación
+-----------
 
-py-metronome necesita Python 3.14 o posterior y la PortAudio del sistema
-(`sudo dnf install portaudio`, `sudo apt install libportaudio2`). Desde el
-código fuente, con [uv](https://docs.astral.sh/uv/):
+Cada versión, en [GitHub](https://github.com/nivaca/py-metronome/releases)
+y en [Codeberg](https://codeberg.org/nivaca/py-metronome/releases), trae
+instaladores con todo lo que el programa necesita (su propio Python, Qt y
+PortAudio), así que no hay que instalar nada más:
+
+- **Windows** 10 o posterior: `py-metronome-VERSIÓN-windows-x64-setup.exe`.
+  Instala para usted solo, sin permisos de administrador (o para todos, si
+  así lo elige), con una entrada en el menú Inicio, y pone `py-metronome`
+  en el PATH, para la terminal y la línea de órdenes. Microsoft no firma el
+  instalador: si SmartScreen lo detiene, elija *Más información > Ejecutar
+  de todas formas*.
+- **macOS** 14 o posterior: `py-metronome-VERSIÓN-macos-arm64.dmg` (Apple
+  Silicon) o `-macos-x86_64.dmg` (Intel). Arrastre py-metronome a
+  Aplicaciones. Apple no lo ha notarizado: la primera vez, elija *Abrir de
+  todos modos* en Ajustes del Sistema > Privacidad y seguridad. La terminal
+  y la línea de órdenes son
+  `/Applications/py-metronome.app/Contents/MacOS/py-metronome tui` (o
+  `cli`).
+- **Linux**: un RPM para Fedora (también en Copr: `sudo dnf copr enable
+  nivaca/py-metronome` y `sudo dnf install py-metronome`), que usa la
+  PortAudio y el PySide6 de Fedora; un paquete de Debian para Debian 12,
+  Ubuntu 22.04 y posteriores (también en el repositorio APT de mis
+  programas, [github.com/nivaca/apt](https://github.com/nivaca/apt), para
+  que `apt upgrade` traiga cada versión nueva); y, para cualquier Linux con
+  glibc 2.34 o posterior, un instalador (`sh
+  py-metronome-VERSIÓN-linux-x86_64.run`, para usted solo, o con sudo para
+  todos, con una entrada en el menú y un desinstalador) y una AppImage, que
+  no necesita instalación.
+- El wheel y el código fuente, para instalarlo con pip.
+
+Cada archivo va firmado con la clave de `packaging/RPM-GPG-KEY-py-metronome`
+(`ARCHIVO.asc`, y `SHA256SUMS` con su firma; los de los instaladores para
+Windows y macOS, que hace GitHub, en `SHA256SUMS-installers`): `gpg
+--import RPM-GPG-KEY-py-metronome` y luego `gpg --verify ARCHIVO.asc
+ARCHIVO`.
+
+
+Cómo correrlo desde el código fuente
+------------------------------------
+
+Desde el código fuente, py-metronome necesita Python 3.14 o posterior y la
+PortAudio del sistema (`sudo dnf install portaudio`, `sudo apt install
+libportaudio2`). Con [uv](https://docs.astral.sh/uv/):
 
     uv run py-metronome                  # la ventana
     uv run py-metronome tui              # la terminal a pantalla completa
@@ -144,14 +184,17 @@ Pruebas
     uv run python tools/test.py
 
 corre cada archivo de pruebas en un proceso propio, tantos a la vez como
-procesadores haya (`uv run pytest` los corre uno tras otro).
+procesadores haya (`uv run pytest` los corre uno tras otro). Cómo se
+publica una versión lo cuenta [packaging/RELEASING.md](packaging/RELEASING.md)
+(en inglés).
 
 
 Documentación
 -------------
 
 - El manual de usuario: [docs/MANUAL_es.pdf](docs/MANUAL_es.pdf) (en inglés,
-  [docs/MANUAL_en.pdf](docs/MANUAL_en.pdf)).
+  [docs/MANUAL_en.pdf](docs/MANUAL_en.pdf)); `man py-metronome` una vez
+  instalado el RPM o el paquete de Debian.
 - [La descripción de py-metronome](docs/DESCRIPCI%C3%93N_es.md), y la
   historia de cómo se hizo, en inglés, [DESCRIPTION.md](docs/DESCRIPTION.md).
 - [El software libre que usa](docs/TERCEROS_es.md).

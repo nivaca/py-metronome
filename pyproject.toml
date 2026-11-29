@@ -24,6 +24,8 @@ dependencies = [
     "numpy>=2.3",
     "pyside6-essentials>=6.10",
     "sounddevice>=0.5",
+    # (curses for the terminal interface: Windows' Python has no _curses of its own)
+    "windows-curses>=2.4.2; sys_platform == 'win32'",
 ]
 
 [project.scripts]

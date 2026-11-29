@@ -1,0 +1,73 @@
+# Installs py-metronome from this source with Python 3.14, in a virtual
+# environment of its own, on Linux, macOS and Windows; checks the command it
+# makes (the version, and a bar of clicks written to a WAV file, which needs no
+# sound card); on Linux and macOS, runs the tests of the program (not those of
+# the packaging, which are Fedora's) against the program installed, in
+# parallel with tools/test.py. macOS and Windows (whose minutes count more)
+# only for tags, on Mondays and when started by hand.
+
+name: install from source
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths: ["src/**", "tests/**", "pyproject.toml", "tools/test.py", ".github/workflows/install-from-source.yml"]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        others:
+          - ${{ github.event_name != 'push' || startsWith(github.ref, 'refs/tags/') }}
+        exclude:
+          - os: macos-latest
+            others: false
+          - os: windows-latest
+            others: false
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+      QT_QPA_PLATFORM: offscreen
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Libraries for Qt and PortAudio
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -q -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 libportaudio2
+      - name: Install
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          if [ "$RUNNER_OS" = Windows ]; then
+            bin="$RUNNER_TEMP/venv/Scripts"
+          else
+            bin="$RUNNER_TEMP/venv/bin"
+          fi
+          "$bin/python" -m pip install --quiet --disable-pip-version-check .
+          echo "BIN=$bin" >> "$GITHUB_ENV"
+      - name: What it made
+        run: |
+          set -x
+          "$BIN/py-metronome" --version | grep -q py-metronome
+          "$BIN/py-metronome" cli --wav "$RUNNER_TEMP/bar.wav" --bars 1
+          test -s "$RUNNER_TEMP/bar.wav"
+          "$BIN/python" -s packaging/installer/check.py
+      - name: Tests, against the program installed
+        if: runner.os != 'Windows'
+        run: |
+          "$BIN/python" -m pip install --quiet --disable-pip-version-check pytest pyte
+          # (todas menos las del empaquetado)
+          names=$(cd tests && ls test_*.py | grep -v '^test_packaging\.py$' | sed 's/\.py$//')
+          "$BIN/python" tools/test.py $names

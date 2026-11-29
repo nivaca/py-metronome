@@ -159,12 +159,109 @@ español.
 \section{Instalación}
 \label{sec:installing}
 
-\index{instalación}\index{código fuente}\index{python@Python}\index{portaudio@PortAudio}%
-py-metronome necesita Python 3.14 o posterior y PortAudio del sistema
-(\texttt{sudo dnf install portaudio} en Fedora, \texttt{sudo apt install
-libportaudio2} en Debian y Ubuntu). Desde una copia del código fuente, con
-uv (\url{https://docs.astral.sh/uv/}), \texttt{uv run py-metronome} lo
-arranca en el acto; uv trae por su cuenta NumPy, sounddevice y PySide6.
+\index{instalación}%
+Las versiones están en GitHub y en Codeberg (las direcciones están en la
+primera página). Cada una trae los archivos que siguen, todos firmados:
+véase la sección~\ref{sec:signatures}. Los instaladores llevan todo lo que
+el programa necesita (su propio Python, Qt y PortAudio), así que no hay que
+instalar nada más.
+
+\subsection{Windows}
+
+\index{windows@Windows}%
+\texttt{py-metronome-\version-windows-x64-setup.exe}, para Windows 10 o
+posterior, lo instala para usted solo, sin permisos de administrador (o
+para todos, si así lo elige), con una entrada en el menú Inicio, y pone
+\texttt{py-metronome} en el PATH, para que \texttt{py-metronome tui} y
+\texttt{py-metronome cli} funcionen en una terminal. Se quita en
+\menu{Configuración\then Aplicaciones}. Microsoft no firma el instalador:
+si SmartScreen lo detiene, elija \menu{Más información\then Ejecutar de
+todas formas}.
+
+\subsection{macOS}
+
+\index{macos@macOS}%
+Para macOS 14 o posterior, \texttt{py-metronome-\version-macos-arm64.dmg}
+(Apple Silicon) o \texttt{py-metronome-\version-macos-x86\_64.dmg} (Intel):
+arrastre py-metronome a Aplicaciones. Apple no lo ha notarizado: la
+primera vez, elija \menu{Abrir de todos modos} en \menu{Ajustes del
+Sistema\then Privacidad y seguridad}. La interfaz de terminal y la línea
+de órdenes se corren así:
+
+\begin{quote}
+\texttt{/Applications/py-metronome.app/Contents/MacOS/py-metronome tui}
+\end{quote}
+
+\subsection{Fedora}
+
+\index{fedora@Fedora}\index{copr@Copr}\index{rpm@RPM}%
+El RPM está también en Copr, para que \texttt{dnf upgrade} traiga cada
+versión nueva:
+
+\begin{quote}
+\texttt{sudo dnf copr enable nivaca/py-metronome}\\
+\texttt{sudo dnf install py-metronome}
+\end{quote}
+
+\noindent Usa NumPy, PortAudio y PySide6 de Fedora, e instala una entrada
+en el menú, las páginas de manual (\texttt{man py-metronome}, en español y
+en inglés) y este manual.
+
+\subsection{Debian y Ubuntu}
+
+\index{debian@Debian}\index{ubuntu@Ubuntu}%
+\texttt{py-metronome\_\version-1\_amd64.deb}, para Debian 12, Ubuntu 22.04
+y posteriores, trae su propio Python, Qt y PortAudio, en
+\texttt{/opt/py-metronome}. Está también en el repositorio APT de los
+programas del autor (\url{https://github.com/nivaca/apt}), que dice cómo
+añadirlo, para que \texttt{apt upgrade} traiga cada versión nueva.
+
+\subsection{Cualquier Linux}
+
+\index{appimage@AppImage}%
+Para cualquier Linux con glibc 2.34 o posterior (Ubuntu 22.04, Debian 12,
+Fedora 35 y posteriores) hay dos más. El instalador,
+\texttt{sh py-metronome-\version-linux-x86\_64.run}, lo instala para usted
+solo (o para todos, con \texttt{sudo}), con una entrada en el menú y un
+desinstalador. La AppImage no necesita instalación:
+
+\begin{quote}
+\texttt{chmod +x py-metronome-\version-x86\_64.AppImage}\\
+\texttt{./py-metronome-\version-x86\_64.AppImage}\\
+\texttt{./py-metronome-\version-x86\_64.AppImage tui}
+\end{quote}
+
+\noindent La primera orden abre la ventana; la segunda, la interfaz de
+terminal; cualquier otra orden u opción de la sección~\ref{sec:options}
+se da del mismo modo.
+
+\subsection{Desde el código fuente}
+
+\index{código fuente}\index{python@Python}\index{portaudio@PortAudio}%
+Con Python 3.14 o posterior y PortAudio del sistema (\texttt{sudo dnf
+install portaudio} en Fedora, \texttt{sudo apt install libportaudio2} en
+Debian y Ubuntu), el wheel de una versión se instala con \texttt{pip
+install py\_metronome-\version-py3-none-any.whl}. Desde una copia del
+código fuente, con uv (\url{https://docs.astral.sh/uv/}), \texttt{uv run
+py-metronome} lo arranca en el acto.
+
+\subsection{Cómo comprobar los archivos de una versión}
+\label{sec:signatures}
+
+\index{firmas}%
+Cada archivo de una versión tiene su firma (\texttt{ARCHIVO.asc}), y
+\texttt{SHA256SUMS} da las sumas de todos, con su propia firma (las de los
+instaladores para Windows y macOS están en \texttt{SHA256SUMS-installers}).
+Se comprueban con la clave pública que se publica con la versión:
+
+\begin{quote}
+\texttt{gpg -{}-import RPM-GPG-KEY-py-metronome}\\
+\texttt{gpg -{}-verify ARCHIVO.asc ARCHIVO}
+\end{quote}
+
+\noindent El RPM va firmado también por dentro; \texttt{dnf} lo comprueba
+una vez importada la clave (\texttt{sudo rpm -{}-import
+RPM-GPG-KEY-py-metronome}).
 
 \section{Cómo se arranca}
 

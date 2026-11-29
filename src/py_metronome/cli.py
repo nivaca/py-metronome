@@ -13,11 +13,8 @@ from __future__ import annotations
 
 import contextlib
 import os
-import select
 import sys
-import termios
 import time
-import tty as tty_mod
 from typing import Self
 
 from . import display
@@ -68,23 +65,31 @@ def parse_keys(data: bytes) -> list[str]:
 
 class Keys:
     """The keys typed in the terminal FD while it plays, one by one, without echo and without Enter (Ctrl+C still
-    works). A context manager: the terminal is put back as it was."""
+    works). A context manager: the terminal is put back as it was. (termios, tty and select are imported here:
+    Windows has none of them, and uses WindowsKeys.)"""
 
     def __init__(self, fd: int) -> None:
         self.fd = fd
         self._saved = None
 
     def __enter__(self) -> Self:
+        import termios
+        import tty
+
         self._saved = termios.tcgetattr(self.fd)
-        tty_mod.setcbreak(self.fd)
+        tty.setcbreak(self.fd)
         return self
 
     def __exit__(self, *exc) -> None:
         if self._saved is not None:
+            import termios
+
             termios.tcsetattr(self.fd, termios.TCSADRAIN, self._saved)
 
     def read(self) -> list[str]:
         """The keys typed since the last call (it never waits)."""
+        import select
+
         data = b""
         while select.select([self.fd], [], [], 0)[0]:
             chunk = os.read(self.fd, 64)
@@ -92,6 +97,46 @@ class Keys:
                 break
             data += chunk
         return parse_keys(data)
+
+
+# Lo que manda la consola de Windows tras el prefijo de una tecla especial (\x00 o \xe0), por su nombre
+WINDOWS_KEYS = {"M": "faster", "K": "slower", "H": "louder", "P": "softer", "I": "faster10", "Q": "slower10"}
+
+
+def parse_windows_keys(chars: list[str]) -> list[str]:
+    """The names of the keys in CHARS, as msvcrt.getwch() gives them: a special key is a prefix and its code."""
+    names: list[str] = []
+    i = 0
+    while i < len(chars):
+        ch = chars[i]
+        if ch in ("\x00", "\xe0") and i + 1 < len(chars):
+            # (una flecha o Re Pág / Av Pág: el prefijo y su código)
+            name = WINDOWS_KEYS.get(chars[i + 1])
+            if name:
+                names.append(name)
+            i += 2
+            continue
+        names += parse_keys(ch.encode("utf-8", "ignore"))
+        i += 1
+    return names
+
+
+class WindowsKeys:
+    """The keys typed in the Windows console while it plays (msvcrt reads them one by one, without echo)."""
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *exc) -> None:
+        pass
+
+    def read(self) -> list[str]:
+        import msvcrt
+
+        chars = []
+        while msvcrt.kbhit():
+            chars.append(msvcrt.getwch())
+        return parse_windows_keys(chars)
 
 
 def write(s: Settings, path: str, bars: int | None = None, out=None) -> int:
@@ -118,7 +163,7 @@ def run(s: Settings, bars: int | None = None, out=None, factory=Metronome, keys=
     out = out or sys.stdout
     tty = out.isatty()
     if keys is None and tty and sys.stdin.isatty():
-        keys = Keys(sys.stdin.fileno())
+        keys = WindowsKeys() if sys.platform == "win32" else Keys(sys.stdin.fileno())
     # In a pipe there are no keys: then the line says only how to stop
     hint = (tr("(←→ tempo, PgDn/PgUp ±10, ↓↑ volume, v boost, d dots, q or Ctrl+C to stop)") if keys
             else tr("(Ctrl+C to stop)"))

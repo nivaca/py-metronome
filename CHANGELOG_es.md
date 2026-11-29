@@ -22,4 +22,8 @@ La primera versión.
   línea de órdenes, que puede además escribir los golpes en un archivo WAV.
 - Un ruido muy débil entre los golpes, para que los auriculares Bluetooth
   no se los traguen.
-- En español y en inglés, con un manual de usuario en cada idioma (PDF).
+- En español y en inglés, con un manual de usuario en cada idioma (PDF) y
+  páginas de manual.
+- Instaladores para Windows y macOS, un RPM (también en Copr), un paquete
+  de Debian (también en el repositorio APT), un instalador para cualquier
+  Linux y una AppImage, todos firmados.

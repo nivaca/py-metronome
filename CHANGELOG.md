@@ -22,4 +22,8 @@ The first version.
   which can also write the clicks to a WAV file.
 - A very faint noise between the clicks, so that Bluetooth headphones do
   not swallow them.
-- In English and Spanish, with a user manual in each language (PDF).
+- In English and Spanish, with a user manual in each language (PDF) and
+  manual pages.
+- Installers for Windows and macOS, an RPM (also in Copr), a Debian
+  package (also in the APT repository), an installer for any Linux and an
+  AppImage, all signed.

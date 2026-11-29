@@ -161,10 +161,32 @@ def write_wav(path: str | Path, samples: np.ndarray, rate: int) -> None:
         w.writeframes(data.tobytes())
 
 
-def sounddevice():
-    """The sounddevice module (imported only when sound is needed: the tests and --wav do without it)."""
-    import sounddevice as module
+# La PortAudio que traen la AppImage y el paquete de Debian (tools/build-libs.py), si la hay
+BUNDLED_PORTAUDIO = Path(__file__).resolve().parent / "lib" / "libportaudio.so.2"
 
+
+def sounddevice():
+    """The sounddevice module (imported only when sound is needed: the tests and --wav do without it), with the
+    package's own PortAudio if it has one.
+
+    sounddevice looks for PortAudio only by its name, with ctypes.util.find_library; while it is imported, it is
+    pointed to the package's. (As in py-tuner and py-slowdown.)"""
+    import sys
+
+    if "sounddevice" in sys.modules:
+        return sys.modules["sounddevice"]
+    if not BUNDLED_PORTAUDIO.is_file():
+        import sounddevice as module
+
+        return module
+    import ctypes.util
+
+    original = ctypes.util.find_library
+    ctypes.util.find_library = lambda name: str(BUNDLED_PORTAUDIO) if name == "portaudio" else original(name)
+    try:
+        import sounddevice as module
+    finally:
+        ctypes.util.find_library = original
     return module
 
 

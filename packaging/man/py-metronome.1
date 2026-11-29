@@ -1,0 +1,138 @@
+.TH PY-METRONOME 1 "" "py-metronome 0.1.0" "py-metronome"
+.SH NAME
+py\-metronome \- a metronome with accents, subdivisions, tap tempo and animations
+.SH SYNOPSIS
+.B py\-metronome
+[gui | tui | cli | devices] [BPM] [\-n\ BEATS] [\-s\ 1..4] [\-\-sound\ SOUND] [\-\-wav\ FILE] [...]
+.SH DESCRIPTION
+A metronome with accents, subdivisions and tap tempo, in a window, in the terminal or on the command line.
+
+Without a command, the window opens. Options given here override the saved settings for this session only, unless \-\-save is given. Settings: ~/.config/py\-metronome/settings.json
+.SH OPTIONS
+.TP
+.B \-h, \-\-help
+show this help and quit
+.TP
+.B \-\-version
+show the version and quit
+.TP
+.B mode
+gui (the window, default), tui (full\-screen terminal), cli (a line of text), devices (list the outputs)
+.TP
+.B BPM
+the tempo, in beats per minute (as \-\-bpm)
+.TP
+.B \-b, \-\-bpm
+the tempo, from 20 to 300 beats per minute (default 120)
+.TP
+.B \-n, \-\-beats
+beats in a bar, 1 to 16 (default 4)
+.TP
+.B \-s, \-\-subdivision
+clicks in each beat: 1 (none), 2 (eighths), 3 (triplets) or 4 (sixteenths) (one of: 1, 2, 3, 4)
+.TP
+.B \-\-accent
+the first beat of the bar higher and louder (the default)
+.TP
+.B \-\-no\-accent
+every beat the same
+.TP
+.B \-\-sound
+wood (the default), woodblock, cowbell, claves, hihat, beep or click (one of: wood, woodblock, cowbell, claves, hihat, beep, click)
+.TP
+.B \-v, \-\-volume
+0 to 100 (default 80)
+.TP
+.B \-\-boost
+the volume boost: the clicks louder, times the factor of \-\-boost\-factor (they may distort)
+.TP
+.B \-\-no\-boost
+no volume boost (the default)
+.TP
+.B \-\-boost\-factor
+how much the boost multiplies the clicks: 1.2, 1.5, 1.8, 2, 2.5, 3 (default 1.8) (one of: 1.2, 1.5, 1.8, 2.0, 2.5, 3.0)
+.TP
+.B \-d, \-\-device
+output device: its number or part of its name
+.TP
+.B \-\-keep\-awake
+a very faint noise between the clicks, so that Bluetooth headphones do not swallow them (the default)
+.TP
+.B \-\-no\-keep\-awake
+true silence between the clicks
+.TP
+.B \-\-bars
+cli: stop after N bars
+.TP
+.B \-\-wav
+cli: write the clicks to a WAV file instead of playing them (8 bars unless \-\-bars is given)
+.TP
+.B \-\-dots
+show the marks of the beats: circles in the window, boxes in the terminal, dots on the command line (the default)
+.TP
+.B \-\-no\-dots
+hide the marks of the beats
+.TP
+.B \-\-animation
+gui, tui: the animation with the beats: pendulum (the window's default), ball, sweep (the terminal's default), progress, flash, conductor or none (one of: pendulum, ball, sweep, progress, flash, conductor, none)
+.TP
+.B \-\-paused
+tui: start stopped, waiting for the space bar
+.TP
+.B \-\-language
+the language of the interface (default: the system's) (one of: en, es)
+.TP
+.B \-\-save
+save the options given as the new settings
+.SH KEYS OF THE TERMINAL INTERFACE
+.TP
+.B Space
+Start or stop
+.TP
+.B ← / →
+Slower / faster by 1 BPM
+.TP
+.B PgDn / PgUp
+Slower / faster by 10 BPM
+.TP
+.B ↓ / ↑
+Softer / louder
+.TP
+.B t
+Tap the tempo (a few taps)
+.TP
+.B b / B
+One beat more / fewer in the bar
+.TP
+.B s
+The next subdivision: none, eighths, triplets, sixteenths
+.TP
+.B a
+Accent the first beat, or not
+.TP
+.B k
+The next sound: wood, woodblock, cowbell, claves, hi\-hat, beep, click
+.TP
+.B + / \-
+Louder / softer, as ↑ / ↓
+.TP
+.B v
+The volume boost, on or off
+.TP
+.B p
+The next animation: pendulum, ball, sweep, progress, flash, conductor, none
+.TP
+.B d
+Show or hide the marks of the beats
+.TP
+.B l
+The next language of the interface
+.TP
+.B q
+Quit
+.SH FILES
+.TP
+.I ~/.config/py\-metronome/settings.json
+The settings, the same for the window, the terminal and the command line ($XDG_CONFIG_HOME).
+.SH AUTHOR
+Nicolas Vaughan <nicolasvaughan@proton.me>

@@ -6,6 +6,7 @@ import io
 import subprocess
 import sys
 import wave
+from pathlib import Path
 
 import pytest
 from conftest import BrokenMetronome, FakeMetronome
@@ -198,3 +199,20 @@ def test_dots_can_be_hidden():
     out = Tty()
     assert cli.run(Settings(bpm=200, beats=2), bars=2, out=out, factory=FakeMetronome, keys=Typed(["show_beats"])) == 0
     assert "bar    1   ● ○" not in out.getvalue().split("\r")[-1]
+
+
+def test_windows_keys():
+    """The Windows console gives a special key as a prefix and its code; the rest as on other terminals."""
+    assert cli.parse_windows_keys(["\xe0", "M", "\x00", "K", "\xe0", "H", "\xe0", "P", "\xe0", "I", "\xe0", "Q",
+                                   "v", "d", "q", "x", "\xe0", "Z"]) == [
+        "faster", "slower", "louder", "softer", "faster10", "slower10", "boost", "show_beats", "quit"]
+
+
+def test_cli_imports_nothing_unix_only():
+    """termios, tty and select are imported only where they are used, so that the command line runs on Windows."""
+    import ast
+
+    tree = ast.parse(Path(cli.__file__).read_text(encoding="utf-8"))
+    top = {alias.name for node in tree.body if isinstance(node, (ast.Import, ast.ImportFrom))
+           for alias in node.names}
+    assert not top & {"termios", "tty", "select", "msvcrt"}

@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=py-metronome
+GenericName=Metronome
+GenericName[es]=Metrónomo
+Comment=A metronome with accents, subdivisions, tap tempo and animations
+Comment[es]=Un metrónomo con acentos, subdivisiones, tempo marcado a golpes y animaciones
+Keywords=metronome;tempo;beat;click;rhythm;practice;music;bpm;
+Keywords[es]=metrónomo;tempo;pulso;compás;ritmo;estudio;música;bpm;
+Categories=AudioVideo;Audio;Music;
+Icon=py-metronome
+Exec=py-metronome
+Terminal=false
+StartupNotify=true
+StartupWMClass=py-metronome
