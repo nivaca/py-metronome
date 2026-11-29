@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to py-metronome.
+
+## 0.1.0 — 2026-11-29
+
+The first version.
+
+- A metronome from 20 to 300 BPM, with 1 to 16 beats in a bar, the first
+  one accented or not, and subdivisions of the beat (eighths, triplets,
+  sixteenths).
+- Three sounds (wood, beep, click), a volume, and the tempo tapped with
+  the beat.
+- Each click on its exact sample, without drift; every change heard from
+  the next click.
+- A window (PySide6), a full-screen terminal (curses) and a command line,
+  which can also write the clicks to a WAV file.
+- A very faint noise between the clicks, so that Bluetooth headphones do
+  not swallow them.
+- In English and Spanish.

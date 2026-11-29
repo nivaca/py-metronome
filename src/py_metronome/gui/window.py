@@ -1,0 +1,458 @@
+"""La ventana principal y el diálogo de ajustes.
+
+Arriba, el tempo en grande con su nombre italiano, una barra y los botones
+para cambiarlo; en el centro, los pulsos del compás como círculos, el que
+suena encendido y apagándose a lo largo del pulso; debajo, Empezar y Marcar,
+y el compás, la subdivisión, el acento, el sonido y el volumen. Todo cambio
+se guarda en la configuración en el acto y se oye desde el golpe siguiente.
+"""
+
+from __future__ import annotations
+
+import sys
+import time
+from dataclasses import replace
+from pathlib import Path
+
+from PySide6.QtCore import QPointF, Qt, QTimer
+from PySide6.QtGui import QAction, QColor, QFont, QIcon, QKeySequence, QPainter, QPen
+from PySide6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QMessageBox,
+    QPushButton,
+    QSizePolicy,
+    QSlider,
+    QSpinBox,
+    QVBoxLayout,
+    QWidget,
+)
+
+from .. import __version__, display, engine, interface, sounds, tempo
+from .. import settings as settings_mod
+from ..engine import Metronome, Tick
+from ..interface import tr
+from ..settings import Settings
+
+ICON = Path(__file__).resolve().parent.parent / "icons" / "py-metronome.svg"
+
+# Los colores de los pulsos: el acento, los demás, y uno apagado
+ACCENT = QColor("#e8912d")
+BEAT = QColor("#3a9ad9")
+# Las flechas cambian el tempo; con 1 BPM o con 10
+STEPS = {Qt.Key.Key_Right: 1, Qt.Key.Key_Left: -1, Qt.Key.Key_Up: 10, Qt.Key.Key_Down: -10}
+
+
+class BeatView(QWidget):
+    """The beats of the bar as circles; the one heard lights up and fades through the beat. Under it, the
+    subdivisions of the beat, as small dots."""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.beats = 4
+        self.subdivision = 1
+        self.accent = True
+        self.tick: Tick | None = None
+        self.glow = 0.0  # 1 al sonar el golpe, 0 al llegar el siguiente
+        self.setMinimumHeight(110)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+
+    def set_bar(self, beats: int, subdivision: int, accent: bool) -> None:
+        self.beats, self.subdivision, self.accent = beats, subdivision, accent
+        self.update()
+
+    def show_tick(self, tick: Tick | None, glow: float) -> None:
+        if tick != self.tick or abs(glow - self.glow) > 0.02:
+            self.tick, self.glow = tick, glow
+            self.update()
+
+    def paintEvent(self, event) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, h = self.width(), self.height()
+        n = self.beats
+        # el diámetro: que quepan todos, sin pasar de 56 píxeles
+        cell = w / max(1, n)
+        size = max(8.0, min(56.0, cell * 0.7, h * 0.55))
+        y = h * 0.4
+        muted = self.palette().color(self.foregroundRole())
+        current = self.tick.beat if self.tick is not None else None
+        for i in range(n):
+            centre = QPointF(cell * (i + 0.5), y)
+            color = ACCENT if i == 0 and self.accent else BEAT
+            p.setPen(QPen(color, 2))
+            if i == current:
+                # encendido, y apagándose a lo largo del pulso
+                fill = QColor(color)
+                fill.setAlphaF(0.25 + 0.75 * self.glow)
+                p.setBrush(fill)
+            else:
+                p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawEllipse(centre, size / 2, size / 2)
+        # Subdivisions: small dots under the beats, the one heard filled
+        if self.subdivision > 1:
+            dot = max(4.0, size / 6)
+            span = dot * 3 * self.subdivision
+            x0 = (w - span) / 2 + dot * 1.5
+            for k in range(self.subdivision):
+                lit = current is not None and self.tick.sub == k
+                p.setPen(QPen(muted, 1))
+                p.setBrush(muted if lit else Qt.BrushStyle.NoBrush)
+                p.drawEllipse(QPointF(x0 + k * dot * 3, h * 0.85), dot / 2, dot / 2)
+        p.end()
+
+
+class SettingsDialog(QDialog):
+    """The less frequent settings: the output, the keep-awake noise and the language."""
+
+    def __init__(self, s: Settings, parent=None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(tr("Settings"))
+        form = QFormLayout(self)
+        self.device = QComboBox()
+        self.device.addItem(tr("Default output"), None)
+        for index, name, rate in engine.output_devices():
+            self.device.addItem(f"{name} ({rate} Hz)", name)
+        self.device.setCurrentIndex(max(0, self.device.findData(s.device)))
+        form.addRow(tr("Output device"), self.device)
+        self.keep_awake = QCheckBox(tr("Keep Bluetooth headphones awake"))
+        self.keep_awake.setToolTip(tr("A very faint noise between the clicks, so that headphones that fall "
+                                      "silent in silence do not swallow them"))
+        self.keep_awake.setChecked(s.keep_awake)
+        form.addRow("", self.keep_awake)
+        self.language = QComboBox()
+        self.language.addItem(tr("The system's"), "")
+        for code, name in interface.names().items():
+            self.language.addItem(name, code)
+        self.language.setCurrentIndex(max(0, self.language.findData(s.language)))
+        form.addRow(tr("Language"), self.language)
+        note = QLabel(tr("The language changes the next time the program starts."))
+        note.setWordWrap(True)
+        form.addRow("", note)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        form.addRow(buttons)
+
+    def apply_to(self, s: Settings) -> Settings:
+        return replace(s, device=self.device.currentData(), keep_awake=self.keep_awake.isChecked(),
+                       language=self.language.currentData()).validated()
+
+
+class Window(QMainWindow):
+    def __init__(self, s: Settings, factory=Metronome, save: bool = True) -> None:
+        super().__init__()
+        self._s = s.validated()
+        self.factory = factory
+        self.save = save
+        self.metronome: Metronome | None = None
+        self.tapper = tempo.TapTempo()
+        self._loading = False
+        self.setWindowTitle("py-metronome")
+        self.build()
+        self.load_controls(self._s)
+        # The screen is brought up to date some 60 times a second
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.tick)
+        self.timer.start(16)
+
+    # --- la construcción ---
+
+    def build(self) -> None:
+        central = QWidget()
+        central.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setCentralWidget(central)
+        layout = QVBoxLayout(central)
+
+        # el tempo, en grande
+        self.bpm_label = QLabel()
+        font = QFont()
+        font.setPointSize(54)
+        font.setBold(True)
+        self.bpm_label.setFont(font)
+        self.bpm_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.bpm_label)
+        self.marking = QLabel()
+        self.marking.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.marking)
+
+        # Tempo: the slider, the buttons and the box
+        row = QHBoxLayout()
+        self.slower = QPushButton("−")
+        self.slower.setToolTip(tr("Slower by 1 BPM"))
+        self.slower.clicked.connect(lambda: self.change(bpm=tempo.clamp(self._s.bpm - 1)))
+        self.slider = QSlider(Qt.Orientation.Horizontal)
+        self.slider.setRange(tempo.MIN_BPM, tempo.MAX_BPM)
+        self.slider.valueChanged.connect(lambda v: self.change(bpm=v))
+        self.faster = QPushButton("+")
+        self.faster.setToolTip(tr("Faster by 1 BPM"))
+        self.faster.clicked.connect(lambda: self.change(bpm=tempo.clamp(self._s.bpm + 1)))
+        self.bpm_box = QSpinBox()
+        self.bpm_box.setRange(tempo.MIN_BPM, tempo.MAX_BPM)
+        self.bpm_box.setSuffix(" BPM")
+        self.bpm_box.valueChanged.connect(lambda v: self.change(bpm=v))
+        for b in (self.slower, self.faster):
+            b.setFixedWidth(36)
+            b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        row.addWidget(self.slower)
+        row.addWidget(self.slider, 1)
+        row.addWidget(self.faster)
+        row.addWidget(self.bpm_box)
+        layout.addLayout(row)
+
+        self.beat_view = BeatView()
+        layout.addWidget(self.beat_view, 1)
+        self.bar_label = QLabel()
+        self.bar_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.bar_label)
+
+        # Empezar y Marcar (sin foco: la barra espaciadora es de la ventana entera)
+        row = QHBoxLayout()
+        self.play_button = QPushButton()
+        self.play_button.setMinimumHeight(40)
+        self.play_button.clicked.connect(self.toggle)
+        self.tap_button = QPushButton(tr("Tap"))
+        self.tap_button.setMinimumHeight(40)
+        self.tap_button.setToolTip(tr("Tap with the beat a few times: the tempo is measured (T)"))
+        self.tap_button.clicked.connect(self.tap)
+        for b in (self.play_button, self.tap_button):
+            b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        row.addWidget(self.play_button, 2)
+        row.addWidget(self.tap_button, 1)
+        layout.addLayout(row)
+
+        # the bar and the sound
+        form = QFormLayout()
+        self.beats = QSpinBox()
+        self.beats.setRange(1, settings_mod.MAX_BEATS)
+        self.beats.valueChanged.connect(lambda v: self.change(beats=v))
+        form.addRow(tr("Beats in a bar"), self.beats)
+        self.subdivision = QComboBox()
+        for n in settings_mod.SUBDIVISIONS:
+            self.subdivision.addItem(tr(display.SUBDIVISION_LABELS[n]), n)
+        self.subdivision.currentIndexChanged.connect(
+            lambda: self.change(subdivision=self.subdivision.currentData()))
+        form.addRow(tr("Subdivision"), self.subdivision)
+        self.accent = QCheckBox(tr("Accent the first beat"))
+        self.accent.toggled.connect(lambda on: self.change(accent=on))
+        form.addRow("", self.accent)
+        self.sound = QComboBox()
+        for key in sounds.SOUNDS:
+            self.sound.addItem(tr(display.SOUND_LABELS[key]), key)
+        self.sound.currentIndexChanged.connect(lambda: self.change(sound=self.sound.currentData()))
+        form.addRow(tr("Sound"), self.sound)
+        volume_row = QHBoxLayout()
+        self.volume = QSlider(Qt.Orientation.Horizontal)
+        self.volume.setRange(0, 100)
+        self.volume.valueChanged.connect(lambda v: self.change(volume=v / 100))
+        self.volume_label = QLabel()
+        self.volume_label.setMinimumWidth(48)
+        volume_row.addWidget(self.volume, 1)
+        volume_row.addWidget(self.volume_label)
+        form.addRow(tr("Volume"), volume_row)
+        layout.addLayout(form)
+
+        self.status = QLabel()
+        self.statusBar().addWidget(self.status, 1)
+
+        # Menus, and the keys of the whole window
+        menu = self.menuBar().addMenu(tr("&Metronome"))
+        # (Space and T are shown here but handled in keyPressEvent: as shortcuts they took the keys away from
+        # the boxes and the check box)
+        self.play_action = QAction(tr("Start / stop") + "\t" + QKeySequence(Qt.Key.Key_Space).toString(
+            QKeySequence.SequenceFormat.NativeText), self)
+        self.play_action.triggered.connect(self.toggle)
+        menu.addAction(self.play_action)
+        tap = QAction(tr("Tap the tempo") + "\tT", self)
+        tap.triggered.connect(self.tap)
+        menu.addAction(tap)
+        menu.addSeparator()
+        prefs = QAction(tr("Settings…"), self)
+        prefs.setShortcut(QKeySequence.StandardKey.Preferences)
+        prefs.triggered.connect(self.open_settings)
+        menu.addAction(prefs)
+        menu.addSeparator()
+        quit_ = QAction(tr("Quit"), self)
+        quit_.setShortcut(QKeySequence.StandardKey.Quit)
+        quit_.triggered.connect(self.close)
+        menu.addAction(quit_)
+        help_menu = self.menuBar().addMenu(tr("&Help"))
+        about = QAction(tr("About py-metronome"), self)
+        about.triggered.connect(self.about)
+        help_menu.addAction(about)
+
+    def keyPressEvent(self, event) -> None:
+        """The keys that no control took: Space, T and the arrows."""
+        key = event.key()
+        if key == Qt.Key.Key_Space and not event.isAutoRepeat():
+            self.toggle()
+        elif key == Qt.Key.Key_T and not event.isAutoRepeat():
+            self.tap()
+        elif key in STEPS:
+            self.change(bpm=tempo.clamp(self._s.bpm + STEPS[key]))
+        else:
+            super().keyPressEvent(event)
+
+    def load_controls(self, s: Settings) -> None:
+        """Puts S in the controls without each of them reporting a change."""
+        self._loading = True
+        try:
+            self.bpm_label.setText(str(s.bpm))
+            self.marking.setText(f"BPM · {tempo.marking(s.bpm)}")
+            self.slider.setValue(s.bpm)
+            self.bpm_box.setValue(s.bpm)
+            self.beats.setValue(s.beats)
+            self.subdivision.setCurrentIndex(self.subdivision.findData(s.subdivision))
+            self.accent.setChecked(s.accent)
+            self.sound.setCurrentIndex(self.sound.findData(s.sound))
+            self.volume.setValue(round(s.volume * 100))
+            self.volume_label.setText(f"{round(s.volume * 100)} %")
+            self.beat_view.set_bar(s.beats, s.subdivision, s.accent)
+        finally:
+            self._loading = False
+        self.play_button.setText(tr("Stop") if self.playing else tr("Start"))
+
+    # --- los cambios ---
+
+    @property
+    def settings(self) -> Settings:
+        return self._s
+
+    def change(self, **values) -> None:
+        if self._loading:
+            return
+        self.apply(replace(self._s, **values).validated())
+
+    def apply(self, new: Settings) -> None:
+        device_changed = new.device != self._s.device
+        self._s = new
+        self.load_controls(new)
+        if self.save:
+            settings_mod.save(new)
+        if self.metronome is not None:
+            # otra salida pide abrirla de nuevo; lo demás se oye desde el golpe siguiente
+            if device_changed:
+                self.stop()
+                self.start()
+            else:
+                self.metronome.configure(new)
+
+    def tap(self) -> None:
+        bpm = self.tapper.tap()
+        if bpm is None:
+            self.status.setText(tr("tap again"))
+            return
+        self.status.setText(tr("tapped: {bpm} BPM", bpm=bpm))
+        self.change(bpm=bpm)
+
+    def open_settings(self) -> None:
+        dlg = SettingsDialog(self._s, self)
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            self.apply(dlg.apply_to(self._s))
+
+    def about(self) -> None:
+        QMessageBox.about(self, tr("About py-metronome"),
+                          f"<b>py-metronome {__version__}</b><p>"
+                          + tr("A metronome with accents, subdivisions and tap tempo.")
+                          + "</p><p>Nicolas Vaughan &lt;nicolasvaughan@proton.me&gt;<br>"
+                          + tr("GNU General Public License, version 3 or later.") + "</p>")
+
+    # --- el sonido ---
+
+    @property
+    def playing(self) -> bool:
+        return self.metronome is not None
+
+    def toggle(self) -> None:
+        if self.playing:
+            self.stop()
+        else:
+            self.start()
+
+    def start(self) -> bool:
+        metronome = self.factory(self._s)
+        try:
+            metronome.start()
+        except Exception as exc:  # noqa: BLE001 (PortAudio levanta varios tipos)
+            self.status.setText(tr("Cannot open the output: {error}", error=exc))
+            return False
+        self.metronome = metronome
+        name = getattr(metronome, "device_name", "") or tr("default output")
+        self.status.setText(f"{name} · {metronome.rate} Hz")
+        self.play_button.setText(tr("Stop"))
+        return True
+
+    def stop(self) -> None:
+        if self.metronome is not None:
+            self.metronome.stop()
+            self.metronome = None
+        self.play_button.setText(tr("Start"))
+        self.beat_view.show_tick(None, 0.0)
+        self.bar_label.setText("")
+
+    def closeEvent(self, event) -> None:
+        self.timer.stop()
+        self.stop()
+        super().closeEvent(event)
+
+    # --- la pantalla ---
+
+    def tick(self) -> None:
+        m = self.metronome
+        if m is None:
+            return
+        now = time.monotonic()
+        t = m.current(now)
+        if t is None:
+            return
+        # the glow goes from 1 down to 0 between one beat and the next
+        heard = m.heard_frame(now) or t.frame
+        beat = m.rate * 60.0 / self._s.bpm
+        start = t.frame - t.sub * beat / max(1, self._s.subdivision)
+        glow = max(0.0, 1.0 - (heard - start) / beat)
+        self.beat_view.show_tick(t, glow)
+        self.bar_label.setText(tr("bar {number}", number=t.bar + 1))
+
+
+def translate_qt(app) -> None:
+    """Qt's own words (OK, Cancel) in the language of the interface (as in py-tuner)."""
+    from PySide6.QtCore import QLibraryInfo, QLocale, QTranslator
+
+    code = interface.current()
+    if code == interface.REFERENCE:
+        return
+    QLocale.setDefault(QLocale(code))
+    translator = QTranslator(app)
+    if translator.load(f"qtbase_{code}", QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)):
+        app.installTranslator(translator)
+        app._qt_translator = translator  # (que el recolector no se lo lleve)
+
+
+def run(s: Settings, factory=Metronome) -> int:
+    app = QApplication.instance() or QApplication(sys.argv[:1])
+    app.setApplicationName("py-metronome")
+    app.setDesktopFileName("py-metronome")
+    translate_qt(app)
+    if ICON.is_file():
+        app.setWindowIcon(QIcon(str(ICON)))
+    win = Window(s, factory)
+    win.resize(460, 560)
+    win.show()
+    # (el foco, en la ventana y no en una casilla: así las flechas y el espacio llegan a ella)
+    win.centralWidget().setFocus()
+    code = app.exec()
+    # The window is deleted here, with Qt still whole: its lambdas make reference cycles, and Python destroyed
+    # it after the application, which crashed the process as it ended (as py-tuner learnt)
+    win.stop()
+    import shiboken6
+
+    shiboken6.delete(win)
+    return code

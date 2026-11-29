@@ -1,0 +1,101 @@
+"""La interfaz de terminal: las cifras grandes, las teclas, y el programa entero en una pseudoterminal."""
+
+from __future__ import annotations
+
+import json
+import os
+import pty
+import select
+import subprocess
+import sys
+import time
+
+import pytest
+
+from py_metronome import settings, tempo, tui
+from py_metronome.settings import Settings
+
+
+def test_big_digits():
+    rows = tui.big("120")
+    assert len(rows) == 5 and all(rows)
+    assert tui.big("x") == [""] * 5
+    # todas las cifras tienen su glifo
+    assert all(len(tui.big(str(n))[0]) > 0 for n in range(10))
+
+
+def test_wrap_keys():
+    halves = ("space start/stop   t tap", "b beats   q quit")
+    assert tui.wrap_keys(halves, 200) == ["space start/stop   t tap   b beats   q quit"]
+    assert tui.wrap_keys(halves, 24) == ["space start/stop   t tap", "b beats   q quit"]
+
+
+def test_box_layout_fits():
+    assert tui.box_layout(4, 80) == (tui.BOX, tui.BOX + tui.GAP)
+    for beats in range(1, 17):
+        box, cell = tui.box_layout(beats, 40)
+        assert box >= 1 and beats * cell - (cell - box) <= 40 or box == 1
+
+
+def test_sub_row():
+    assert tui.sub_row(1, 0) == ""
+    assert tui.sub_row(3, 1) == "○ ● ○"
+
+
+@pytest.mark.parametrize("key,field,before,after", [
+    ("faster", "bpm", 120, 121), ("slower10", "bpm", 120, 110), ("faster10", "bpm", 295, tempo.MAX_BPM),
+    ("slower", "bpm", tempo.MIN_BPM, tempo.MIN_BPM), ("beats+", "beats", 16, 16), ("beats-", "beats", 1, 1),
+    ("beats+", "beats", 4, 5), ("subdivision", "subdivision", 4, 1), ("accent", "accent", True, False),
+    ("sound", "sound", "click", "wood"), ("louder", "volume", 0.95, 1.0), ("softer", "volume", 0.3, 0.2),
+])
+def test_step(key, field, before, after):
+    s = Settings(**{field: before})
+    assert getattr(tui.step(s, key), field) == after
+
+
+def test_step_unknown():
+    assert tui.step(Settings(), "nothing") is None
+
+
+def read_until(fd: int, wanted: bytes, seconds: float = 10.0) -> bytes:
+    """What the terminal shows until WANTED appears (or SECONDS pass)."""
+    seen = b""
+    end = time.monotonic() + seconds
+    while time.monotonic() < end and wanted not in seen:
+        ready, _, _ = select.select([fd], [], [], 0.1)
+        if ready:
+            try:
+                seen += os.read(fd, 65536)
+            except OSError:
+                break
+    return seen
+
+
+def test_whole_program_in_a_terminal(config_home):
+    """py-metronome tui --paused in a pseudo-terminal: it draws, the keys change and save the settings, q quits.
+    (Stopped, so that no sound card is needed.)"""
+    main, child = pty.openpty()
+    env = {**os.environ, "TERM": "xterm", "LINES": "30", "COLUMNS": "90", "XDG_CONFIG_HOME": str(config_home)}
+    proc = subprocess.Popen([sys.executable, "-m", "py_metronome", "tui", "--paused", "--bpm", "100"],
+                            stdin=child, stdout=child, stderr=child, env=env, close_fds=True)
+    os.close(child)
+    try:
+        seen = read_until(main, b"Andante")
+        assert b"py-metronome" in seen and b"stopped" in seen
+        # → +1, ↑ +10, b un pulso más, s la subdivisión, a sin acento
+        for key in (b"\x1bOC", b"\x1bOA", b"b", b"s", b"a"):  # (las flechas, en el modo de teclado de curses)
+            os.write(main, key)
+            time.sleep(0.15)
+        # (curses solo vuelve a escribir lo que cambió: se busca la línea de abajo, nueva entera)
+        seen = read_until(main, b"no accent")
+        assert b"5 beats" in seen and b"Eighths" in seen
+        os.write(main, b"q")
+        proc.wait(timeout=10)
+        assert proc.returncode == 0
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+        os.close(main)
+    saved = json.loads((config_home / "py-metronome" / "settings.json").read_text())
+    assert (saved["bpm"], saved["beats"], saved["subdivision"], saved["accent"]) == (111, 5, 2, False)
+    assert settings.load().bpm == 111

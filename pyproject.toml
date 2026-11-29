@@ -1,0 +1,43 @@
+[project]
+name = "py-metronome"
+version = "0.1.0"
+description = "A metronome with accents, subdivisions and tap tempo, in a window, a terminal or a command line"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Nicolas Vaughan", email = "nicolasvaughan@proton.me" }
+]
+requires-python = ">=3.14"
+keywords = ["metronome", "tempo", "click", "practice", "music", "tap tempo"]
+classifiers = [
+    "Environment :: Console :: Curses",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: English",
+    "Natural Language :: Spanish",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio",
+]
+dependencies = [
+    "numpy>=2.3",
+    "pyside6-essentials>=6.10",
+    "sounddevice>=0.5",
+]
+
+[project.scripts]
+py-metronome = "py_metronome.app:main"
+
+[build-system]
+requires = ["uv_build>=0.10,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["tests"]
+addopts = ["--import-mode=importlib"]

@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The interface of py-metronome in Spanish: each <text> gives an English text of the
+     program (<en>) and its translation (<tr>). See src/py_metronome/interface.py.
+     tests/test_interface.py checks that every text of the program is here, and nothing else. -->
+<interface code="es" name="Spanish" native="Español">
+  <text>
+    <en>&amp;Help</en>
+    <tr>A&amp;yuda</tr>
+  </text>
+  <text>
+    <en>&amp;Metronome</en>
+    <tr>&amp;Metrónomo</tr>
+  </text>
+  <text>
+    <en>(Ctrl+C to stop)</en>
+    <tr>(Ctrl+C para terminar)</tr>
+  </text>
+  <text>
+    <en>--bars and --wav are for cli</en>
+    <tr>--bars y --wav son para cli</tr>
+  </text>
+  <text>
+    <en>--bars must be 1 or more</en>
+    <tr>--bars debe ser 1 o más</tr>
+  </text>
+  <text>
+    <en>--beats must be from 1 to {most}</en>
+    <tr>--beats debe ser de 1 a {most}</tr>
+  </text>
+  <text>
+    <en>--volume must be from 0 to 100</en>
+    <tr>--volume debe ser de 0 a 100</tr>
+  </text>
+  <text>
+    <en>0 to 100 (default 80)</en>
+    <tr>de 0 a 100 (por omisión 80)</tr>
+  </text>
+  <text>
+    <en>1 beat</en>
+    <tr>1 pulso</tr>
+  </text>
+  <text>
+    <en>A metronome with accents, subdivisions and tap tempo, in a window, in the terminal or on the command line.</en>
+    <tr>Un metrónomo con acentos, subdivisiones y tempo marcado a golpes, en una ventana, en la terminal o en la línea de órdenes.</tr>
+  </text>
+  <text>
+    <en>A metronome with accents, subdivisions and tap tempo.</en>
+    <tr>Un metrónomo con acentos, subdivisiones y tempo marcado a golpes.</tr>
+  </text>
+  <text>
+    <en>a very faint noise between the clicks, so that Bluetooth headphones do not swallow them (the default)</en>
+    <tr>un ruido muy débil entre los golpes, para que los auriculares Bluetooth no se los traguen (por omisión)</tr>
+  </text>
+  <text>
+    <en>A very faint noise between the clicks, so that headphones that fall silent in silence do not swallow them</en>
+    <tr>Un ruido muy débil entre los golpes, para que los auriculares que se apagan en el silencio no se los traguen</tr>
+  </text>
+  <text>
+    <en>About py-metronome</en>
+    <tr>Acerca de py-metronome</tr>
+  </text>
+  <text>
+    <en>accent</en>
+    <tr>acento</tr>
+  </text>
+  <text>
+    <en>Accent the first beat</en>
+    <tr>Acentuar el primer pulso</tr>
+  </text>
+  <text>
+    <en>Accent the first beat, or not</en>
+    <tr>Acentuar el primer pulso, o no</tr>
+  </text>
+  <text>
+    <en>b beats   s subdivision   a accent   k sound   +- volume   l language   q quit</en>
+    <tr>b pulsos   s subdivisión   a acento   k sonido   +- volumen   l idioma   q salir</tr>
+  </text>
+  <text>
+    <en>bar</en>
+    <tr>compás</tr>
+  </text>
+  <text>
+    <en>bar {number}</en>
+    <tr>compás {number}</tr>
+  </text>
+  <text>
+    <en>Beats in a bar</en>
+    <tr>Pulsos por compás</tr>
+  </text>
+  <text>
+    <en>beats in a bar, 1 to {most} (default 4)</en>
+    <tr>pulsos por compás, de 1 a {most} (por omisión 4)</tr>
+  </text>
+  <text>
+    <en>Beep</en>
+    <tr>Pitido</tr>
+  </text>
+  <text>
+    <en>Cannot open the output: {error}</en>
+    <tr>No se puede abrir la salida: {error}</tr>
+  </text>
+  <text>
+    <en>cannot open the output: {error}</en>
+    <tr>no se puede abrir la salida: {error}</tr>
+  </text>
+  <text>
+    <en>cli: stop after N bars</en>
+    <tr>cli: parar tras N compases</tr>
+  </text>
+  <text>
+    <en>cli: write the clicks to a WAV file instead of playing them ({bars} bars unless --bars is given)</en>
+    <tr>cli: escribir los golpes en un archivo WAV en lugar de tocarlos ({bars} compases, salvo que se dé --bars)</tr>
+  </text>
+  <text>
+    <en>Click</en>
+    <tr>Clic</tr>
+  </text>
+  <text>
+    <en>clicks in each beat: 1 (none), 2 (eighths), 3 (triplets) or 4 (sixteenths)</en>
+    <tr>golpes en cada pulso: 1 (sin subdivisión), 2 (corcheas), 3 (tresillos) o 4 (semicorcheas)</tr>
+  </text>
+  <text>
+    <en>Default output</en>
+    <tr>Salida por omisión</tr>
+  </text>
+  <text>
+    <en>default output</en>
+    <tr>salida por omisión</tr>
+  </text>
+  <text>
+    <en>Eighths</en>
+    <tr>Corcheas</tr>
+  </text>
+  <text>
+    <en>every beat the same</en>
+    <tr>todos los pulsos iguales</tr>
+  </text>
+  <text>
+    <en>Faster by 1 BPM</en>
+    <tr>1 BPM más rápido</tr>
+  </text>
+  <text>
+    <en>FILE</en>
+    <tr>ARCHIVO</tr>
+  </text>
+  <text>
+    <en>GNU General Public License, version 3 or later.</en>
+    <tr>Licencia Pública General de GNU, versión 3 o posterior.</tr>
+  </text>
+  <text>
+    <en>gui (the window, default), tui (full-screen terminal), cli (a line of text), devices (list the outputs)</en>
+    <tr>gui (la ventana, por omisión), tui (la terminal a pantalla completa), cli (una línea de texto), devices (las salidas)</tr>
+  </text>
+  <text>
+    <en>Keep Bluetooth headphones awake</en>
+    <tr>Mantener despiertos los auriculares Bluetooth</tr>
+  </text>
+  <text>
+    <en>Language</en>
+    <tr>Idioma</tr>
+  </text>
+  <text>
+    <en>Louder / softer</en>
+    <tr>Más fuerte / más suave</tr>
+  </text>
+  <text>
+    <en>no accent</en>
+    <tr>sin acento</tr>
+  </text>
+  <text>
+    <en>No output devices (is PortAudio installed?)</en>
+    <tr>No hay dispositivos de salida (¿está instalado PortAudio?)</tr>
+  </text>
+  <text>
+    <en>No subdivision</en>
+    <tr>Sin subdivisión</tr>
+  </text>
+  <text>
+    <en>One beat more / fewer in the bar</en>
+    <tr>Un pulso más / menos en el compás</tr>
+  </text>
+  <text>
+    <en>options</en>
+    <tr>opciones</tr>
+  </text>
+  <text>
+    <en>other</en>
+    <tr>otras</tr>
+  </text>
+  <text>
+    <en>Output device</en>
+    <tr>Dispositivo de salida</tr>
+  </text>
+  <text>
+    <en>output device: its number or part of its name</en>
+    <tr>dispositivo de salida: su número o parte de su nombre</tr>
+  </text>
+  <text>
+    <en>playing</en>
+    <tr>sonando</tr>
+  </text>
+  <text>
+    <en>positional arguments</en>
+    <tr>argumentos posicionales</tr>
+  </text>
+  <text>
+    <en>Quit</en>
+    <tr>Salir</tr>
+  </text>
+  <text>
+    <en>save the options given as the new settings</en>
+    <tr>guardar las opciones dadas como la nueva configuración</tr>
+  </text>
+  <text>
+    <en>Settings</en>
+    <tr>Ajustes</tr>
+  </text>
+  <text>
+    <en>Settings…</en>
+    <tr>Ajustes…</tr>
+  </text>
+  <text>
+    <en>show the version and quit</en>
+    <tr>mostrar la versión y salir</tr>
+  </text>
+  <text>
+    <en>show this help and quit</en>
+    <tr>mostrar esta ayuda y salir</tr>
+  </text>
+  <text>
+    <en>Sixteenths</en>
+    <tr>Semicorcheas</tr>
+  </text>
+  <text>
+    <en>Slower / faster by 1 BPM</en>
+    <tr>1 BPM más lento / más rápido</tr>
+  </text>
+  <text>
+    <en>Slower / faster by 10 BPM</en>
+    <tr>10 BPM más lento / más rápido</tr>
+  </text>
+  <text>
+    <en>Slower by 1 BPM</en>
+    <tr>1 BPM más lento</tr>
+  </text>
+  <text>
+    <en>Sound</en>
+    <tr>Sonido</tr>
+  </text>
+  <text>
+    <en>space start/stop   ←→ tempo ±1   ↑↓ tempo ±10   t tap</en>
+    <tr>espacio empezar/parar   ←→ tempo ±1   ↑↓ tempo ±10   t marcar</tr>
+  </text>
+  <text>
+    <en>Start</en>
+    <tr>Empezar</tr>
+  </text>
+  <text>
+    <en>Start / stop</en>
+    <tr>Empezar / parar</tr>
+  </text>
+  <text>
+    <en>Start or stop</en>
+    <tr>Empezar o parar</tr>
+  </text>
+  <text>
+    <en>Stop</en>
+    <tr>Parar</tr>
+  </text>
+  <text>
+    <en>stopped</en>
+    <tr>parado</tr>
+  </text>
+  <text>
+    <en>Subdivision</en>
+    <tr>Subdivisión</tr>
+  </text>
+  <text>
+    <en>Tap</en>
+    <tr>Marcar</tr>
+  </text>
+  <text>
+    <en>tap again</en>
+    <tr>marque otra vez</tr>
+  </text>
+  <text>
+    <en>Tap the tempo</en>
+    <tr>Marcar el tempo</tr>
+  </text>
+  <text>
+    <en>Tap the tempo (a few taps)</en>
+    <tr>Marcar el tempo (unos cuantos golpes)</tr>
+  </text>
+  <text>
+    <en>Tap with the beat a few times: the tempo is measured (T)</en>
+    <tr>Marque el pulso unas cuantas veces: se mide el tempo (T)</tr>
+  </text>
+  <text>
+    <en>tapped: {bpm} BPM</en>
+    <tr>marcado: {bpm} BPM</tr>
+  </text>
+  <text>
+    <en>the beat</en>
+    <tr>el pulso</tr>
+  </text>
+  <text>
+    <en>the first beat of the bar higher and louder (the default)</en>
+    <tr>el primer pulso del compás más agudo y más fuerte (por omisión)</tr>
+  </text>
+  <text>
+    <en>The language changes the next time the program starts.</en>
+    <tr>El idioma cambia la próxima vez que arranque el programa.</tr>
+  </text>
+  <text>
+    <en>the language of the interface (default: the system's)</en>
+    <tr>el idioma de la interfaz (por omisión, el del sistema)</tr>
+  </text>
+  <text>
+    <en>The next language of the interface</en>
+    <tr>El siguiente idioma de la interfaz</tr>
+  </text>
+  <text>
+    <en>The next sound: wood, beep, click</en>
+    <tr>El siguiente sonido: madera, pitido, clic</tr>
+  </text>
+  <text>
+    <en>The next subdivision: none, eighths, triplets, sixteenths</en>
+    <tr>La siguiente subdivisión: ninguna, corcheas, tresillos, semicorcheas</tr>
+  </text>
+  <text>
+    <en>the sound</en>
+    <tr>el sonido</tr>
+  </text>
+  <text>
+    <en>The system's</en>
+    <tr>El del sistema</tr>
+  </text>
+  <text>
+    <en>the tempo is given twice: {first} and {second}</en>
+    <tr>el tempo se da dos veces: {first} y {second}</tr>
+  </text>
+  <text>
+    <en>the tempo must be from {low} to {high} BPM, not {value}</en>
+    <tr>el tempo debe ser de {low} a {high} BPM, no {value}</tr>
+  </text>
+  <text>
+    <en>the tempo, from {low} to {high} beats per minute (default {default})</en>
+    <tr>el tempo, de {low} a {high} pulsos por minuto (por omisión {default})</tr>
+  </text>
+  <text>
+    <en>the tempo, in beats per minute (as --bpm)</en>
+    <tr>el tempo, en pulsos por minuto (como --bpm)</tr>
+  </text>
+  <text>
+    <en>the terminal cannot show the interface: {error}</en>
+    <tr>la terminal no puede mostrar la interfaz: {error}</tr>
+  </text>
+  <text>
+    <en>Triplets</en>
+    <tr>Tresillos</tr>
+  </text>
+  <text>
+    <en>true silence between the clicks</en>
+    <tr>silencio de verdad entre los golpes</tr>
+  </text>
+  <text>
+    <en>tui: start stopped, waiting for the space bar</en>
+    <tr>tui: arrancar parado, esperando la barra espaciadora</tr>
+  </text>
+  <text>
+    <en>usage: </en>
+    <tr>uso: </tr>
+  </text>
+  <text>
+    <en>Volume</en>
+    <tr>Volumen</tr>
+  </text>
+  <text>
+    <en>volume {percent} %</en>
+    <tr>volumen {percent} %</tr>
+  </text>
+  <text>
+    <en>Without a command, the window opens. Options given here override the saved settings for this session only, unless --save is given. Settings: {path}</en>
+    <tr>Sin orden, se abre la ventana. Las opciones dadas aquí pisan la configuración guardada solo en esta sesión, salvo que se dé --save. Configuración: {path}</tr>
+  </text>
+  <text>
+    <en>Wood</en>
+    <tr>Madera</tr>
+  </text>
+  <text>
+    <en>wood (the default), beep or click</en>
+    <tr>wood (madera, por omisión), beep (pitido) o click (clic)</tr>
+  </text>
+  <text>
+    <en>{count} beats</en>
+    <tr>{count} pulsos</tr>
+  </text>
+  <text>
+    <en>{path}: {bars}, {seconds} s</en>
+    <tr>{path}: {bars}, {seconds} s</tr>
+  </text>
+  <text>
+    <en>1 bar</en>
+    <tr>1 compás</tr>
+  </text>
+  <text>
+    <en>{count} bars</en>
+    <tr>{count} compases</tr>
+  </text>
+</interface>

@@ -1,0 +1,49 @@
+# py-metronome 0.1.0: descripción
+
+## Análisis
+
+py-metronome es un metrónomo. Da golpes regulares a un tempo de 20 a 300 pulsos por minuto, con compases de 1 a 16 pulsos, el primero acentuado o no, y puede subdividir cada pulso en corcheas, tresillos o semicorcheas. El tempo se cambia de uno en uno o de diez en diez, con una barra, o marcándolo a golpes. Funciona en una ventana, en la terminal a pantalla completa y en la línea de órdenes, donde además puede escribir los golpes en un archivo WAV en lugar de tocarlos.
+
+El requisito central era la regularidad: un metrónomo que se atrasa o que titubea no sirve para estudiar. Cada golpe debía caer en su muestra exacta, a cualquier tempo y durante cualquier tiempo, y los cambios (de tempo, de compás, de sonido) debían oírse sin parar la música. El pulso que muestra la pantalla debía ser el que se oye, no el que se calculó una décima de segundo antes.
+
+Los demás requisitos los fijó el autor, a partir de dos programas suyos anteriores. De py-slowdown, un reproductor que ralentiza grabaciones, venían la cuenta previa con su golpe de madera, el tempo marcado a golpes y el problema de los auriculares Bluetooth, que se apagan en el silencio y se tragan los primeros golpes. De py-tuner, un afinador, venía la idea de las tres interfaces, con las mismas opciones. Como los demás programas del autor, debía hablar español e inglés y requerir Python 3.14.
+
+## Diseño
+
+El programa se divide en capas que solo conocen las de abajo. `tempo.py` tiene los límites del tempo, sus nombres italianos y la clase `TapTempo`. `sounds.py` hace los tres sonidos (madera, pitido y clic), cada uno en tres variantes: el acento, el pulso y la subdivisión. `settings.py` guarda la configuración, la misma para las tres interfaces. `engine.py` es el motor: la clase `Clicker` hace la pista de golpes bloque a bloque, sin saber nada de la tarjeta de sonido, y la clase `Metronome` la lleva a la salida y dice qué golpe se oye en cada momento. `interface.py` traduce los textos con `tr()`, que los busca en `locale/es.xml`. Encima están `cli.py`, `tui.py` y el paquete `gui`, más `display.py`, con lo que las tres muestran igual, y `app.py`, que lee las opciones.
+
+La decisión principal fue no tocar los golpes uno por uno, con esperas entre ellos, sino hacer una pista continua de muestras que la tarjeta de sonido pide por bloques desde su propio hilo. Así el reloj es el de la tarjeta y no el del sistema operativo, que puede despertar tarde al programa. La otra fue separar la pista de la salida: `Clicker` se prueba entero sin tarjeta de sonido, y las interfaces reciben el metrónomo como un parámetro, de modo que las pruebas les dan uno falso que usa el reloj como tarjeta.
+
+## Implementación
+
+Está escrito en Python 3.14, con NumPy para los sonidos y la pista, sounddevice (y PortAudio) para la tarjeta de sonido, PySide6 para la ventana y curses, de la biblioteca estándar, para la terminal. Tiene 24 archivos de Python, unas 2750 líneas, de las cuales unas 950 son pruebas.
+
+### Los golpes, sin deriva
+
+`Clicker` lleva la posición del próximo golpe en muestras, con decimales, y le suma el período después de cada golpe; el golpe empieza en esa posición redondeada. Si se redondeara el período (a 113 BPM y 44 100 muestras por segundo son 23 415,929… muestras), el error se acumularía. Cada golpe dura 60 milisegundos y puede empezar al final de un bloque y acabar en el siguiente: se guarda la lista de los sonidos que siguen sonando, cada uno con la muestra donde empezó, y a cada bloque se suma la parte que le toca.
+
+### Los cambios mientras suena
+
+Un tempo nuevo cuenta desde el último golpe: el siguiente llega un período nuevo después, o en el acto si ese momento ya pasó. El contador de pulsos y subdivisiones se devuelve a su margen antes de cada golpe, de modo que un compás que se acorta termina enseguida. Con un límite de compases, el primer golpe que lo pasaría no suena, y su posición marca el final.
+
+### El pulso que se oye
+
+En cada bloque, PortAudio dice cuándo llegará su primera muestra al altavoz. El programa guarda ese instante con el número de la muestra y, de ahí, calcula qué muestra suena en cualquier momento, y por tanto qué golpe. Si el sistema da un retardo absurdo, se usa la latencia de la salida.
+
+### Lo que viene de py-slowdown y py-tuner
+
+De py-slowdown vienen el golpe de madera (un seno con un tercio de su octava, que se apaga en unos quince milisegundos), la mediana de los intervalos del tempo marcado y el ruido muy débil, a unos −62 dBFS, que mantiene despiertos los auriculares Bluetooth. De py-tuner vienen `interface.py`, la configuración, las opciones comunes, las cifras grandes de la terminal y `tools/test.py`. En la ventana, la barra espaciadora y las flechas se atienden solo cuando ningún control las toma; como atajos de la ventana entera les quitaban las teclas a las casillas.
+
+## Validación
+
+Hay 94 pruebas, en nueve archivos, que `tools/test.py` corre en paralelo, cada archivo en un proceso propio, en unos tres segundos. Comprueban la posición de cada golpe durante dos mil pulsos a cuatro tempos y dos frecuencias de muestreo; que la pista sea idéntica, muestra por muestra, con bloques de cualquier tamaño; el contador de compases, pulsos y subdivisiones; los cambios de tempo, compás, sonido y volumen mientras suena; el límite de compases; el ruido para los auriculares y sus niveles; el archivo WAV, y qué golpe se oye en un momento dado, con una tarjeta de sonido falsa. Una prueba abre la tarjeta de verdad, si la hay, y toca un compás a volumen cero.
+
+Otras comprueban la forma, el nivel y la altura de los sonidos, el tempo marcado a golpes, la configuración y su archivo, las opciones de la línea de órdenes y sus errores, la salida de la línea de órdenes en una terminal y en una tubería, la interfaz de terminal entera en una pseudoterminal, la ventana fuera de la pantalla (sus controles, sus teclas, los pulsos que muestra mientras suena), la traducción al español y la forma de esta documentación. Además, el programa se corrió con la tarjeta de sonido desde la línea de órdenes, y la ventana y la terminal se revisaron a ojo, en los dos idiomas.
+
+## Plataforma
+
+Fue desarrollado y probado en Fedora Linux 45. Necesita Python 3.14 o posterior, NumPy, sounddevice con la biblioteca PortAudio del sistema y, para la ventana, PySide6; la terminal y la línea de órdenes no cargan Qt. Las tres interfaces deberían funcionar también en macOS, y la ventana y la línea de órdenes en Windows (que no trae curses), pero solo se probó en Linux. No necesita internet.
+
+## Ambiente
+
+Fue desarrollado en noviembre de 2026, con uv para el entorno y pytest para las pruebas. El código está en la carpeta del proyecto, con su historia en git; todavía no hay versiones publicadas. Desde el código fuente se corre con `uv run py-metronome` (la ventana), `uv run py-metronome tui` (la terminal) o `uv run py-metronome cli` (la línea de órdenes), y las pruebas con `uv run python tools/test.py`. La configuración se guarda en `~/.config/py-metronome/settings.json`, o bajo `$XDG_CONFIG_HOME` si está definida.

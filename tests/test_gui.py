@@ -1,0 +1,168 @@
+"""La ventana, fuera de la pantalla y con un metrónomo sin tarjeta de sonido."""
+
+from __future__ import annotations
+
+import time
+
+import pytest
+from conftest import BrokenMetronome, FakeMetronome
+
+pytest.importorskip("PySide6")
+
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication
+
+from py_metronome import settings
+from py_metronome.gui import window
+from py_metronome.settings import Settings
+
+
+@pytest.fixture
+def win():
+    app = QApplication.instance() or QApplication([])
+    w = window.Window(Settings(bpm=300, keep_awake=False), FakeMetronome)
+    w.show()
+    yield w
+    w.close()
+    w.deleteLater()
+    app.processEvents()
+
+
+def wait(seconds: float) -> None:
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        QApplication.processEvents()
+        time.sleep(0.005)
+
+
+def test_controls_show_the_settings(win):
+    assert win.bpm_label.text() == "300"
+    assert "Prestissimo" in win.marking.text()
+    assert win.slider.value() == 300 and win.bpm_box.value() == 300
+    assert win.beats.value() == 4 and win.accent.isChecked()
+    assert win.play_button.text() == "Start"
+
+
+def test_changes_are_saved_and_shown(win):
+    win.bpm_box.setValue(90)
+    assert win.settings.bpm == 90 and win.slider.value() == 90 and win.bpm_label.text() == "90"
+    assert "Andante" in win.marking.text()
+    win.beats.setValue(7)
+    win.subdivision.setCurrentIndex(win.subdivision.findData(3))
+    win.accent.setChecked(False)
+    win.sound.setCurrentIndex(win.sound.findData("beep"))
+    win.volume.setValue(40)
+    saved = settings.load()
+    assert (saved.bpm, saved.beats, saved.subdivision, saved.accent, saved.sound, saved.volume) == (
+        90, 7, 3, False, "beep", 0.4)
+    assert win.volume_label.text() == "40 %"
+    assert (win.beat_view.beats, win.beat_view.subdivision, win.beat_view.accent) == (7, 3, False)
+
+
+def test_buttons_and_keys(win):
+    win.faster.click()
+    assert win.settings.bpm == 300  # ya en el máximo
+    win.slower.click()
+    assert win.settings.bpm == 299
+    central = win.centralWidget()
+    central.setFocus()
+    QTest.keyClick(central, Qt.Key.Key_Down)
+    assert win.settings.bpm == 289
+    QTest.keyClick(central, Qt.Key.Key_Left)
+    assert win.settings.bpm == 288
+
+
+def test_controls_keep_their_keys(win):
+    """The arrows and the space of the whole window do not steal those of the boxes and the check box."""
+    win.activateWindow()
+    win.bpm_box.setValue(100)
+    win.bpm_box.setFocus()
+    QTest.keyClick(win.bpm_box, Qt.Key.Key_Up)
+    assert win.settings.bpm == 101
+    win.beats.setFocus()
+    QTest.keyClick(win.beats, Qt.Key.Key_Up)
+    assert win.settings.beats == 5 and win.settings.bpm == 101
+    win.subdivision.setFocus()
+    QTest.keyClick(win.subdivision, Qt.Key.Key_Down)
+    assert win.settings.subdivision == 2 and win.settings.bpm == 101
+    win.accent.setFocus()
+    QTest.keyClick(win.accent, Qt.Key.Key_Space)
+    assert not win.settings.accent and not win.playing
+
+
+def test_play_shows_the_beats(win):
+    win.play_button.click()
+    assert win.playing and win.play_button.text() == "Stop"
+    assert "fake" in win.status.text()
+    seen = set()
+    end = time.monotonic() + 1.5
+    while time.monotonic() < end:
+        wait(0.02)
+        if win.beat_view.tick is not None:
+            seen.add(win.beat_view.tick.beat)
+            assert 0.0 <= win.beat_view.glow <= 1.0
+    assert seen == {0, 1, 2, 3}
+    assert win.bar_label.text().startswith("bar ")
+    # a change while it plays reaches the metronome
+    win.beats.setValue(3)
+    assert win.metronome.settings.beats == 3
+    win.play_button.click()
+    assert not win.playing and win.play_button.text() == "Start" and win.beat_view.tick is None
+
+
+def test_space_starts_and_stops(win):
+    central = win.centralWidget()
+    central.setFocus()
+    QTest.keyClick(central, Qt.Key.Key_Space)
+    assert win.playing
+    QTest.keyClick(central, Qt.Key.Key_T)
+    assert win.status.text() == "tap again"
+    QTest.keyClick(central, Qt.Key.Key_Space)
+    assert not win.playing
+
+
+def test_tap(win):
+    win.tap()
+    assert win.status.text() == "tap again"
+    win.tapper.times = [time.monotonic() - 1.0, time.monotonic() - 0.5]
+    win.tap()
+    assert win.settings.bpm == 120 and "120 BPM" in win.status.text()
+
+
+def test_no_output():
+    QApplication.instance() or QApplication([])
+    w = window.Window(Settings(), BrokenMetronome, save=False)
+    assert not w.start()
+    assert "Cannot open the output: no output device" in w.status.text()
+    assert not w.playing
+    w.close()
+
+
+def test_settings_dialog(win, monkeypatch):
+    monkeypatch.setattr(window.engine, "output_devices", lambda: [(4, "USB Speakers", 44100)])
+    dlg = window.SettingsDialog(win.settings, win)
+    assert dlg.device.count() == 2 and dlg.device.currentData() is None
+    dlg.device.setCurrentIndex(1)
+    dlg.keep_awake.setChecked(True)
+    dlg.language.setCurrentIndex(dlg.language.findData("es"))
+    s = dlg.apply_to(win.settings)
+    assert (s.device, s.keep_awake, s.language) == ("USB Speakers", True, "es")
+    # otra salida, mientras suena: se abre de nuevo
+    win.start()
+    before = FakeMetronome.started
+    win.apply(s)
+    assert FakeMetronome.started == before + 1 and win.playing
+    win.stop()
+
+
+def test_beat_view_paints():
+    QApplication.instance() or QApplication([])
+    view = window.BeatView()
+    view.resize(400, 120)
+    view.set_bar(5, 4, True)
+    from py_metronome.engine import Tick
+
+    view.show_tick(Tick(0, 0, 2, 1), 0.5)
+    image = view.grab()
+    assert not image.isNull()

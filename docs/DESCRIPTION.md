@@ -1,0 +1,172 @@
+How py-metronome was made
+=========================
+
+py-metronome is a metronome with accents, subdivisions and tap tempo, which
+runs in a window, in a full-screen terminal or on the command line.
+Nicolas Vaughan made it in November 2026.  It did not start from zero: two
+earlier programs of mine had already solved most of what a metronome needs
+around the clicks themselves.  py-slowdown, a player that slows down
+recordings, has a count-in before the music, with a wood click, a tapped
+tempo and a trick for Bluetooth headphones; py-tuner, a tuner, has the same
+three interfaces that I wanted here, with their options, their settings and
+their translation.  Here I explain how it was made, in five stages.
+
+py-metronome is free software, under the GNU General Public License,
+version 3 or later.  It uses NumPy (BSD licence) to make the sounds and the
+click track, sounddevice (MIT licence) with PortAudio (an MIT-style
+licence) for the sound card, and PySide6, the Qt bindings for Python, under
+the GNU Lesser General Public License, version 3, for the window; the
+terminal interface uses Python's curses module and ncurses (an MIT-style
+licence), and Python itself is under the Python Software Foundation
+License.
+
+Nicolas Vaughan is Associate Professor of Literature at the School of Arts
+and Humanities of the Universidad de los Andes, Bogotá, Colombia.
+
+1. What was taken from py-slowdown and py-tuner
+-----------------------------------------------
+
+From py-slowdown I took three things.  The first is its click: a sine at
+1760 Hz for the first beat and at 1320 Hz for the others, with a third of
+its octave on top, rising in two milliseconds and dying with a time
+constant of fifteen.  It sounds more or less like a wood block, and it is
+short enough not to blur at 300 BPM.  The subdivisions got a third, lower
+pitch (990 Hz) and a lower level, so that the beat is never lost among
+them.  The second is the tapped tempo: the median of the intervals between
+the last eight taps, not the mean, so that one uneven tap does not move
+the result, and a pause of two seconds begins a new count.  The third is
+less obvious.  Many Bluetooth headphones fall silent while they receive
+silence, and they take some tenths of a second to wake up; in py-slowdown
+they swallowed the first clicks of the count-in.  The solution there was a
+white noise, very faint (about −62 dBFS), under the whole count, a little
+stronger before the first click.  A metronome at 20 BPM has three seconds
+of silence between two clicks, so the same noise is here, and it can be
+turned off.
+
+From py-tuner I took the skeleton.  The translation (a function `tr()`
+that looks up the English text in `locale/es.xml`), the settings in a JSON
+file where a wrong value goes back to its default without an error, the
+options shared by the window, the terminal and the command line, which
+override the saved settings only for that session, the help in the
+language of the interface, the five-row digits of the terminal, and the
+program that runs the tests in parallel.  All of this was copied and then
+adapted; nothing of it had to be designed again.
+
+2. The click track
+------------------
+
+The heart of a metronome is where each click falls, and here the easy way
+is the wrong one.  A program that sleeps 60/BPM seconds between two clicks
+depends on the operating system to wake it up in time, and every late
+awakening is heard.  So the clicks are not played one by one: the program
+makes a continuous track of samples, and the sound card asks for it in
+blocks, from a thread of its own.  The `Clicker` class makes those blocks.
+It keeps the position of the next click in samples, as a number with
+decimals, and adds the period to it after each click; the click itself
+starts at that position rounded.  At 113 BPM and 44100 samples a second
+the period is 23415.929... samples, and if it were rounded each time, the
+error would pile up and the metronome would drift.  A test plays two
+thousand beats at several tempos, and every click is on the sample of
+lead + n·period, rounded.
+
+A click is 60 milliseconds long, and it can begin at the end of one block
+and end in the next.  The `Clicker` keeps a list of the sounds still
+playing, each with the sample where it began, and adds to each block the
+part of each one that falls in it.  Another test makes the same three
+seconds in one block and in blocks of random size, from one sample to
+nine hundred, and both come out equal, sample by sample.
+
+3. Changes while it plays
+-------------------------
+
+Every change is heard from the next click, without stopping.  For the
+sound and the volume this is simple.  The tempo was not: the position of
+the next click was already computed with the old period.  My first
+version scaled the time left; it was wrong, and it was also not what a
+musician expects.  Now a new tempo counts from the last click: the next
+one comes a new period after it, or at once, if that moment has already
+passed (from 30 to 120 BPM, for example, when the slow beat is half way).
+
+The bar had a similar problem, which a test found.  The counter of the
+beat was advanced after each click, and if the bar was shortened from
+eight beats to three while the sixth was sounding, the next click was
+the seventh of a bar of three.  Now the counter is put back in its range
+before each click, so a bar that is shortened ends at once and the next
+click is the first of a new bar.  With a limit of bars (`--bars`), the
+first click that would be over the limit is not played, and its position
+says where the track ends.
+
+To show the beat that is heard, and not the one that was computed, the
+program must know the delay of the sound card.  In each block, PortAudio
+says when its first sample will reach the speaker
+(`outputBufferDacTime`); the program keeps that time with the number of
+that sample, and from them it computes which sample sounds at any moment,
+and so which click.  Some systems give zero or nonsense there; then the
+latency of the output is used.
+
+4. Three interfaces
+-------------------
+
+The command line prints the bar and the beat on one line, rewritten, in a
+terminal (`bar   12   ○ ● ○ ○`), or a line for each beat in a pipe
+(`12.2`), which a script can read.  It can also write the clicks to a WAV
+file without playing them, for practice with a recording or in a digital
+audio workstation: then there is no noise and no silence at the
+beginning, and the file starts on the first click.
+
+The terminal interface, with curses, shows the tempo in big digits, the
+Italian marking under it, and one box for each beat, the accent in another
+colour, the one heard filled.  The keys change everything, and each
+change is saved.  Two small problems came up.  Each row of the big digits
+was centred by its own length, and the digits came out displaced; the
+block is now centred as a whole.  And the key help is cut into lines only
+at three spaces, as in py-tuner, so that no key is separated from what it
+does; a test checks that the Spanish translation keeps those three spaces.
+
+The window, with PySide6, has the tempo in big type, a slider, − and +
+buttons and a box, the beats as circles, the one heard lighting up and
+fading through the beat, and the subdivisions as small dots under them.
+My first version had the space bar and the arrows as shortcuts of the
+whole window.  The tests showed that they took the keys away from the
+controls: Up in the box of the beats changed the tempo by ten, and Space on
+the check box of the accent started the metronome.  Now these keys are
+handled only when no control takes them, and the start and tap buttons
+never take the focus.  As py-tuner learnt, the window is deleted while Qt
+is still whole, so that the process does not crash as it ends.
+
+5. In Spanish
+-------------
+
+Every text of the interface is written in English in the code and
+translated in `locale/es.xml`; the language is the system's, or the one
+chosen with `--language`, in the window's settings or with `l` in the
+terminal.  The help of the options and argparse's own words ("usage:",
+"options") are translated too, and in Spanish the decimals are written
+with a comma.  The Italian names of the tempo are the same in both
+languages.  A test reads every call to `tr()` in the code and checks that
+the Spanish file has each text, with the same parts in braces, and
+nothing else.
+
+Testing
+-------
+
+There are 94 tests, in nine files, which `tools/test.py` runs in parallel,
+each file in a process of its own, in about three seconds.  They check the
+position of every click over two thousand beats at four tempos and two
+sample rates, the same track whatever the size of the blocks, the counter
+of bars, beats and subdivisions, the changes of tempo, bar, sound and
+volume while it plays, the limit of bars, the keep-awake noise and its
+levels, the WAV file, and which click is heard at a given moment, with a
+fake sound card.  One test opens the real sound card, when there is one,
+and plays a bar at volume zero.  They check the shape, level and pitch of
+the sounds, the tapped tempo, the settings and their file, the options of
+the command line and their errors, the output of the command line in a
+terminal and in a pipe, the keys of the terminal interface, the whole
+terminal interface in a pseudo-terminal, the window off the screen (its
+controls, its keys, the beats it shows while it plays), the Spanish
+translation, and the form of this documentation.
+
+Besides the tests, the program was run through the sound card from the
+command line, and the window and the terminal were looked at, in English
+and in Spanish.  py-metronome has 24 files of Python, with about 2750
+lines, of which about 950 are tests.

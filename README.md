@@ -1,0 +1,136 @@
+py-metronome
+============
+
+*Leer en español: [README_es.md](README_es.md).*
+
+A metronome with accents, subdivisions and tap tempo. It runs in a window,
+in a full-screen terminal or as a single line on the command line, in
+English or Spanish, and it can also write its clicks to a WAV file.
+
+Each click falls on its exact sample: the position of the next one is kept
+in samples with decimals, so that no rounding error piles up, at any tempo
+and however the sound card asks for its blocks. After two thousand beats at
+113 BPM the last click is still on the sample where it should be.
+
+
+What it does
+------------
+
+- Tempo from 20 to 300 BPM, by one or by ten, with a slider, or tapped
+  with the beat a few times. The Italian marking of the tempo (Largo,
+  Andante, Allegro...) is shown beside it.
+- From 1 to 16 beats in a bar, the first one accented (higher and louder)
+  or not.
+- Subdivisions of the beat: eighths, triplets or sixteenths, with a softer
+  click of their own.
+- Three sounds: wood, beep and click.
+- Every change is heard from the next click, without stopping; a new tempo
+  counts from the last click.
+- The beat heard is shown when it is heard: the delay of the sound card is
+  taken into account.
+- A very faint noise between the clicks keeps Bluetooth headphones awake,
+  which otherwise fall silent and swallow the first clicks (it can be
+  turned off).
+- `py-metronome cli --wav clicks.wav` writes the clicks to a file instead
+  of playing them.
+
+
+Running it
+----------
+
+py-metronome needs Python 3.14 or later and PortAudio from the system
+(`sudo dnf install portaudio`, `sudo apt install libportaudio2`). From the
+source, with [uv](https://docs.astral.sh/uv/):
+
+    uv run py-metronome                  # the window
+    uv run py-metronome tui              # the full-screen terminal
+    uv run py-metronome cli 90           # a line of text, at 90 BPM
+    uv run py-metronome cli --bars 4     # four bars, then stop
+    uv run py-metronome cli --wav clicks.wav --bars 16 --bpm 100 -s 2
+    uv run py-metronome devices          # the outputs
+    uv run py-metronome --help
+
+The options are the same for the three modes: `--bpm` (or the number after
+the mode), `--beats`, `--subdivision` (1 to 4), `--accent` and
+`--no-accent`, `--sound`, `--volume` (0 to 100), `--device`,
+`--no-keep-awake` and `--language`. They change the settings for this time
+only, unless `--save` is given.
+
+
+The window
+-----------
+
+![The window](docs/img/gui_en.png)
+
+The tempo is changed with the slider, the − and + buttons or the box, and
+with the arrow keys (← and → by one, ↓ and ↑ by ten) when no box has the
+focus. Space starts and stops, and T taps the tempo. The output device,
+the keep-awake noise and the language are in *Metronome → Settings*.
+
+
+The terminal
+------------
+
+    py-metronome tui
+
+It starts playing at once (`--paused` waits for the space bar). The keys:
+
+| Key | What it does |
+|---|---|
+| Space | Start or stop |
+| ← / → | Slower / faster by 1 BPM |
+| ↓ / ↑ | Slower / faster by 10 BPM |
+| t | Tap the tempo (a few taps) |
+| b / B | One beat more / fewer in the bar |
+| s | The next subdivision: none, eighths, triplets, sixteenths |
+| a | Accent the first beat, or not |
+| k | The next sound: wood, beep, click |
+| + / - | Louder / softer |
+| l | The next language of the interface |
+| q | Quit |
+
+
+The command line
+----------------
+
+In a terminal, the bar and the beat heard are rewritten on one line
+(`bar   12   ○ ● ○ ○`); in a pipe, one line comes out for each beat
+(`12.2`). It plays until Ctrl+C, or for the bars of `--bars`. With `--wav
+FILE` nothing sounds: the clicks of `--bars` bars (eight if not given) are
+written to FILE, a 16-bit mono WAV file, which begins on the first click.
+
+
+Settings
+--------
+
+The window and the terminal save every change at once, in
+`~/.config/py-metronome/settings.json` (under `$XDG_CONFIG_HOME` if it is
+set). A value that is missing or wrong in that file goes back to its
+default, without an error.
+
+
+Tests
+-----
+
+    uv run python tools/test.py
+
+runs each test file in a process of its own, as many at once as there are
+processors (`uv run pytest` runs them one after another).
+
+
+Documentation
+-------------
+
+- [How py-metronome was made](docs/DESCRIPTION.md), and its description in
+  Spanish, [DESCRIPCIÓN_es.md](docs/DESCRIPCI%C3%93N_es.md).
+- [The open-source software it uses](docs/THIRD-PARTY.md).
+- [The changes of each version](CHANGELOG.md).
+
+
+Licence
+-------
+
+py-metronome is free software, under the GNU General Public License,
+version 3 or later (GPL-3.0-or-later); see [LICENSE](LICENSE).
+
+Nicolas Vaughan <nicolasvaughan@proton.me>
