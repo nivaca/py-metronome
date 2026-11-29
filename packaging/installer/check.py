@@ -21,9 +21,10 @@ import PySide6
 
 from py_metronome import __version__, app, engine
 
-# PortAudio: the one in sounddevice's wheel, not one of the system (on Linux there is none in the wheel)
-sounddevice = engine.sounddevice()
+# PortAudio: on Windows and macOS, the one in sounddevice's wheel, not one of the system. (On Linux it is the
+# system's, and starting it may need a sound server that a machine of GitHub lacks: it isn't loaded here.)
 if sys.platform in ("win32", "darwin"):
+    sounddevice = engine.sounddevice()
     assert "_sounddevice_data" in sounddevice._libname, f"PortAudio from outside the package: {sounddevice._libname}"
 
 # Un compás en un WAV, como py-metronome cli --wav (sin sonido)
@@ -52,7 +53,9 @@ window.close()
 import shiboken6
 
 shiboken6.delete(window)
+# (PortAudio solo donde se cargó: véase arriba)
+portaudio = sounddevice.get_portaudio_version()[1] if sys.platform in ("win32", "darwin") else "the system's PortAudio"
 print(f"py-metronome {__version__}: NumPy {numpy.__version__}, PySide6 {PySide6.__version__}, "
-      f"{sounddevice.get_portaudio_version()[1]}; Python {sys.version.split()[0]}: "
+      f"{portaudio}; Python {sys.version.split()[0]}: "
       f"a bar written to a WAV file, the terminal module loaded, the window made")
 config.cleanup()
