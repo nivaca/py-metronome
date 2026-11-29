@@ -11,7 +11,7 @@
 
 Name:           py-metronome
 Version:        0.1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        A metronome with accents, subdivisions, tap tempo and animations
 
 License:        GPL-3.0-or-later
@@ -90,6 +90,10 @@ export HOME="$PWD/check-home"
 %lang(es) %{_mandir}/es/man1/py-metronome.1*
 
 %changelog
+* Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.0-2
+- Keywords of the menu entry without the generic name, which the
+  desktop-file-validate of Rawhide warns about
+
 * Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.0-1
 - First package: the window, the terminal interface and the command line,
   in English or Spanish
