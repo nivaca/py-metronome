@@ -200,7 +200,7 @@ session only, unless \texttt{-{}-save} is added (section~\ref{sec:files}).
   Stop while it plays); Tap measures a tempo tapped with the beat
   (section~\ref{sec:tap}).
 \item[The bar and the sound] the beats in a bar, the subdivision, the
-  accent, the sound and the volume (sections~\ref{sec:bar}
+  accent, the sound, the volume and its boost (sections~\ref{sec:bar}
   and~\ref{sec:sounds}).
 \item[The status bar] the output in use and its sample rate, or what went
   wrong.
@@ -221,6 +221,7 @@ Key & What it does\\
 \key{← / →} & Slower / faster by 1 BPM \\
 \key{Page Down / Page Up} & Slower / faster by 10 BPM \\
 \key{↓ / ↑} & Softer / louder, by a tenth of the volume \\
+\key{V} & The volume boost, on or off \\
 \key{T} & Tap the tempo \\
 \key{Ctrl+Q} & Quit \\
 \bottomrule
@@ -276,7 +277,7 @@ The accent makes the first beat of each bar higher and louder. Without it,
 every beat sounds the same, which helps to practise music whose bars are
 not counted from the strong beat, or to hear the beat alone.
 
-\shot{waltz_en}{0.6}{A slow waltz: three beats with triplets, without accent, in the woodblock sound}
+\shot{waltz_en}{0.6}{A slow waltz: three beats with triplets, without accent, in the woodblock sound; boosted, the volume in red}
 
 \noindent A bar that is shortened while it plays ends at once: the next
 click is the first of a new bar.
@@ -315,6 +316,19 @@ the beat, and the subdivision (the lowest and softest).
 The volume goes from 0 to 100\,\% (80 unless changed). Every click lasts
 60 milliseconds, so the sounds do not blur even at 300~BPM with sixteenths.
 
+\index{boost}\index{volume!boost}%
+At 100\,\%, the accent already reaches the loudest sound the card can
+play. When even that is not enough, over a drum kit or a brass section for
+instance, \menu{Boost}, beside the volume (or the key \key{V}), multiplies
+the clicks by 1.8; the volume keeps its number. \menu{Metronome\then
+Settings\elipsis} changes that factor: \(\times\)1.2, 1.5, 1.8, 2, 2.5
+or 3. The beginning of a click is its loudest part, and what would go above
+the loudest sound is cut off there: the click comes out louder, but harder
+and a little distorted. Where this happens to the loudest click, the
+accent, the number of the volume turns red (with \(\times\)1.8, from
+56\,\% up); below that, the boost only makes the clicks louder. The boost
+also applies to the WAV files of section~\ref{sec:cli}.
+
 \section{Settings}
 \label{sec:settings}
 
@@ -333,6 +347,8 @@ The volume goes from 0 to 100\,\% (80 unless changed). Every click lasts
   every click. With this setting, a white noise too faint to be noticed
   (about $-62$~dBFS) plays between the clicks and keeps them awake. Turn it
   off for true silence between the clicks.
+\item[Volume boost] how much \menu{Boost} multiplies the clicks
+  (section~\ref{sec:sounds}).
 \item[Language] the language of the interface, or the system's; it is used
   from the next time the program starts.
 \end{description}
@@ -372,6 +388,7 @@ Key & What it does\\
 \key{a} & Accent the first beat, or not \\
 \key{k} & The next sound: wood, woodblock, beep, click \\
 \key{+ / -} & Louder / softer, as \key{↑ / ↓} \\
+\key{v} & The volume boost, on or off \\
 \key{l} & The next language of the interface \\
 \key{q} & Quit \\
 \bottomrule
@@ -398,7 +415,7 @@ bar   12   ○ ● ○ ○   96 BPM   80 %
 \index{keys!command line}%
 \noindent The same keys as in the window change it while it plays:
 \key{←} and \key{→} the tempo by one, \key{PgDn} and \key{PgUp} by ten,
-\key{↓} and \key{↑} the volume; \key{q} stops. These changes last only for
+\key{↓} and \key{↑} the volume, \key{v} the boost; \key{q} stops. These changes last only for
 that run, as the options do, and are not saved.
 
 \index{pipe}%
@@ -438,6 +455,8 @@ Option & What it does\\
 \texttt{-{}-accent}, \texttt{-{}-no-accent} & the first beat higher and louder, or every beat the same\\
 \texttt{-{}-sound} & \texttt{wood}, \texttt{woodblock}, \texttt{beep} or \texttt{click}\\
 \texttt{-v}, \texttt{-{}-volume PERCENT} & 0 to 100\\
+\texttt{-{}-boost}, \texttt{-{}-no-boost} & the volume boost, or none\\
+\texttt{-{}-boost-factor F} & how much the boost multiplies the clicks: 1.2, 1.5, 1.8, 2, 2.5 or 3\\
 \texttt{-d}, \texttt{-{}-device DEV} & the output, by its number (\texttt{py-metronome devices}) or part of its name\\
 \texttt{-{}-keep-awake}, \texttt{-{}-no-keep-awake} & the faint noise for Bluetooth headphones, or true silence\\
 \texttt{-{}-bars N} & \texttt{cli}: stop after N bars\\
@@ -496,6 +515,9 @@ defaults.
 \item[The first part of each click is lost] Bluetooth headphones are
   falling asleep between the clicks: turn on \menu{Keep Bluetooth
   headphones awake}.
+\item[The clicks sound hard or crackle] the boost is cutting them off
+  (the volume's number is red): lower the volume, or choose a smaller
+  factor in \menu{Settings}.
 \item[The keys do nothing in the window] a box has the focus and takes
   them; click on an empty part of the window.
 \item[The light comes before the sound] the headphones add a delay of their

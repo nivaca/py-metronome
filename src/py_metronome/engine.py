@@ -117,7 +117,8 @@ class Clicker:
                 break
             tick = Tick(at, self._bar, self._beat, self._sub)
             self.ticks.append(tick)
-            sample = self._bank[self.kind(tick.beat, tick.sub)] * np.float32(s.volume)
+            # (con el refuerzo puede pasar de 1: lo que sobra se recorta al final del bloque)
+            sample = self._bank[self.kind(tick.beat, tick.sub)] * np.float32(s.gain())
             self._voices.append((sample, at))
             self._last = self._next
             self._next += self.period()

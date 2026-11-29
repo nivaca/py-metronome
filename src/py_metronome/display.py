@@ -6,7 +6,7 @@ from dataclasses import replace
 
 from . import settings as settings_mod
 from . import sounds, tempo
-from .interface import tr
+from .interface import number, tr
 from .settings import Settings
 
 # Los textos de las listas, en inglés (las claves de su traducción)
@@ -33,7 +33,25 @@ def summary(s: Settings) -> str:
         parts.append(tr(SUBDIVISION_LABELS[s.subdivision]).lower())
     if not s.accent:
         parts.append(tr("no accent"))
+    if s.boost:
+        parts.append(boost_text(s))
     return ", ".join(parts)
+
+
+def boost_text(s: Settings) -> str:
+    """The boost as it is shown: "boost ×1.8"."""
+    return tr("boost ×{factor}", factor=factor_text(s.boost_factor))
+
+
+def volume_text(s: Settings) -> str:
+    """The volume, with the boost if it is on: "80 %", "80 % ×1.8"."""
+    text = f"{round(s.volume * 100)} %"
+    return f"{text} ×{factor_text(s.boost_factor)}" if s.boost else text
+
+
+def factor_text(factor: float) -> str:
+    """A factor of the boost as the language writes it: "1.8" (or "1,8"), "2"."""
+    return number(f"{factor:g}")
 
 
 def beat_row(beats: int, current: int | None) -> str:
@@ -63,6 +81,8 @@ def step(s: Settings, key: str) -> Settings | None:
         return replace(s, accent=not s.accent)
     if key == "sound":
         return replace(s, sound=sounds.SOUNDS[(sounds.SOUNDS.index(s.sound) + 1) % len(sounds.SOUNDS)])
+    if key == "boost":
+        return replace(s, boost=not s.boost)
     if key in ("louder", "softer"):
         # in steps of a tenth, kept within 0..1
         volume = round(s.volume + (0.1 if key == "louder" else -0.1), 2)

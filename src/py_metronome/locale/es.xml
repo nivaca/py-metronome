@@ -72,8 +72,8 @@
     <tr>Acentuar el primer pulso, o no</tr>
   </text>
   <text>
-    <en>b beats   s subdivision   a accent   k sound   l language   q quit</en>
-    <tr>b pulsos   s subdivisión   a acento   k sonido   l idioma   q salir</tr>
+    <en>b beats   s subdivision   a accent   k sound   v boost   l language   q quit</en>
+    <tr>b pulsos   s subdivisión   a acento   k sonido   v refuerzo   l idioma   q salir</tr>
   </text>
   <text>
     <en>bar</en>
@@ -168,8 +168,8 @@
     <tr>Más suave / más fuerte</tr>
   </text>
   <text>
-    <en>(←→ tempo, PgDn/PgUp ±10, ↓↑ volume, q or Ctrl+C to stop)</en>
-    <tr>(←→ tempo, AvPág/RePág ±10, ↓↑ volumen, q o Ctrl+C para terminar)</tr>
+    <en>(←→ tempo, PgDn/PgUp ±10, ↓↑ volume, v boost, q or Ctrl+C to stop)</en>
+    <tr>(←→ tempo, AvPág/RePág ±10, ↓↑ volumen, v refuerzo, q o Ctrl+C para terminar)</tr>
   </text>
   <text>
     <en>no accent</en>
@@ -418,5 +418,57 @@
   <text>
     <en>{count} bars</en>
     <tr>{count} compases</tr>
+  </text>
+  <text>
+    <en>the volume boost: the clicks louder, times the factor of --boost-factor (they may distort)</en>
+    <tr>el refuerzo del volumen: los golpes más fuertes, por el factor de --boost-factor (pueden distorsionar)</tr>
+  </text>
+  <text>
+    <en>no volume boost (the default)</en>
+    <tr>sin refuerzo del volumen (por omisión)</tr>
+  </text>
+  <text>
+    <en>how much the boost multiplies the clicks: {factors} (default {default})</en>
+    <tr>por cuánto multiplica el refuerzo los golpes: {factors} (por omisión {default})</tr>
+  </text>
+  <text>
+    <en>FACTOR</en>
+    <tr>FACTOR</tr>
+  </text>
+  <text>
+    <en>The volume boost, on or off</en>
+    <tr>El refuerzo del volumen, encendido o apagado</tr>
+  </text>
+  <text>
+    <en>boost ×{factor}</en>
+    <tr>refuerzo ×{factor}</tr>
+  </text>
+  <text>
+    <en>How much Boost, beside the volume, multiplies the clicks</en>
+    <tr>Por cuánto multiplica los golpes el Refuerzo, junto al volumen</tr>
+  </text>
+  <text>
+    <en>Volume boost</en>
+    <tr>Refuerzo del volumen</tr>
+  </text>
+  <text>
+    <en>Boost</en>
+    <tr>Refuerzo</tr>
+  </text>
+  <text>
+    <en>Volume boost: the clicks times {factor}, louder (they may distort); the volume keeps its number. Settings changes how much (V)</en>
+    <tr>Refuerzo del volumen: los golpes por {factor}, más fuertes (pueden distorsionar); el volumen conserva su número. En Ajustes se cambia cuánto (V)</tr>
+  </text>
+  <text>
+    <en>Volume: {percent} %</en>
+    <tr>Volumen: {percent} %</tr>
+  </text>
+  <text>
+    <en>(boosted: the clicks times {factor})</en>
+    <tr>(reforzado: los golpes por {factor})</tr>
+  </text>
+  <text>
+    <en>(the loudest clicks are cut off: they may distort)</en>
+    <tr>(los golpes más fuertes se recortan: pueden distorsionar)</tr>
   </text>
 </interface>

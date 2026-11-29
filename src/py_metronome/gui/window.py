@@ -112,7 +112,7 @@ class BeatView(QWidget):
 
 
 class SettingsDialog(QDialog):
-    """The less frequent settings: the output, the keep-awake noise and the language."""
+    """The less frequent settings: the output, the keep-awake noise, the volume boost and the language."""
 
     def __init__(self, s: Settings, parent=None) -> None:
         super().__init__(parent)
@@ -129,6 +129,13 @@ class SettingsDialog(QDialog):
                                       "silent in silence do not swallow them"))
         self.keep_awake.setChecked(s.keep_awake)
         form.addRow("", self.keep_awake)
+        # Por cuánto multiplica el refuerzo (la casilla Refuerzo, junto al volumen, lo enciende)
+        self.boost_factor = QComboBox()
+        for factor in settings_mod.BOOSTS:
+            self.boost_factor.addItem(f"×{display.factor_text(factor)}", factor)
+        self.boost_factor.setCurrentIndex(max(0, self.boost_factor.findData(s.boost_factor)))
+        self.boost_factor.setToolTip(tr("How much Boost, beside the volume, multiplies the clicks"))
+        form.addRow(tr("Volume boost"), self.boost_factor)
         self.language = QComboBox()
         self.language.addItem(tr("The system's"), "")
         for code, name in interface.names().items():
@@ -145,6 +152,7 @@ class SettingsDialog(QDialog):
 
     def apply_to(self, s: Settings) -> Settings:
         return replace(s, device=self.device.currentData(), keep_awake=self.keep_awake.isChecked(),
+                       boost_factor=self.boost_factor.currentData(),
                        language=self.language.currentData()).validated()
 
 
@@ -257,8 +265,13 @@ class Window(QMainWindow):
         self.volume.valueChanged.connect(lambda v: self.change(volume=v / 100))
         self.volume_label = QLabel()
         self.volume_label.setMinimumWidth(48)
+        # El refuerzo: los golpes por el factor de los ajustes; la barra conserva su número
+        self.boost = QCheckBox(tr("Boost"))
+        self.boost.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.boost.toggled.connect(lambda on: self.change(boost=on))
         volume_row.addWidget(self.volume, 1)
         volume_row.addWidget(self.volume_label)
+        volume_row.addWidget(self.boost)
         form.addRow(tr("Volume"), volume_row)
         layout.addLayout(form)
 
@@ -292,10 +305,12 @@ class Window(QMainWindow):
         help_menu.addAction(about)
 
     def keyPressEvent(self, event) -> None:
-        """The keys that no control took: Space, T, the arrows and Page Up / Page Down."""
+        """The keys that no control took: Space, T, V, the arrows and Page Up / Page Down."""
         key = event.key()
         if key == Qt.Key.Key_Space and not event.isAutoRepeat():
             self.toggle()
+        elif key == Qt.Key.Key_V and not event.isAutoRepeat():
+            self.change(boost=not self._s.boost)
         elif key == Qt.Key.Key_T and not event.isAutoRepeat():
             self.tap()
         elif key in STEPS:
@@ -317,10 +332,27 @@ class Window(QMainWindow):
             self.sound.setCurrentIndex(self.sound.findData(s.sound))
             self.volume.setValue(round(s.volume * 100))
             self.volume_label.setText(f"{round(s.volume * 100)} %")
+            self.boost.setChecked(s.boost)
+            self.show_boost(s)
             self.beat_view.set_bar(s.beats, s.subdivision, s.accent)
         finally:
             self._loading = False
         self.play_button.setText(tr("Stop") if self.playing else tr("Start"))
+
+    def show_boost(self, s: Settings) -> None:
+        """The tooltips of the volume and of Boost; where the boost makes the clicks distort, the volume's number
+        in red (as in py-slowdown)."""
+        factor = display.factor_text(s.boost_factor)
+        self.boost.setToolTip(tr("Volume boost: the clicks times {factor}, louder (they may distort); the volume "
+                                 "keeps its number. Settings changes how much (V)", factor=factor))
+        tip = tr("Volume: {percent} %", percent=round(s.volume * 100))
+        if s.boost:
+            tip += " " + tr("(boosted: the clicks times {factor})", factor=factor)
+        if s.distorts():
+            tip += " " + tr("(the loudest clicks are cut off: they may distort)")
+        self.volume_label.setStyleSheet("color: #d03030; font-weight: bold;" if s.distorts() else "")
+        self.volume.setToolTip(tip)
+        self.volume_label.setToolTip(tip)
 
     # --- los cambios ---
 

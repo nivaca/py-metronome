@@ -16,7 +16,7 @@ La decisión principal fue no tocar los golpes uno por uno, con esperas entre el
 
 ## Implementación
 
-Está escrito en Python 3.14, con NumPy para los sonidos y la pista, sounddevice (y PortAudio) para la tarjeta de sonido, PySide6 para la ventana y curses, de la biblioteca estándar, para la terminal. Tiene 26 archivos de Python, unas 3300 líneas, de las cuales unas 1060 son pruebas, y dos manuales de usuario en LaTeX.
+Está escrito en Python 3.14, con NumPy para los sonidos y la pista, sounddevice (y PortAudio) para la tarjeta de sonido, PySide6 para la ventana y curses, de la biblioteca estándar, para la terminal. Tiene 26 archivos de Python, unas 3500 líneas, de las cuales unas 1130 son pruebas, y dos manuales de usuario en LaTeX.
 
 ### Los golpes, sin deriva
 
@@ -42,9 +42,13 @@ El golpe de madera es una nota con su octava, y por eso se oye como nota. La caj
 
 ← y → cambian el tempo, ↓ y ↑ el volumen, Av Pág y Re Pág el tempo de diez en diez; una sola función, `display.step`, dice qué hace cada tecla. La línea de órdenes las lee solo si su entrada y su salida son una terminal, en modo cbreak (sin eco, con Ctrl+C vivo), y sus cambios no se guardan.
 
+### El refuerzo del volumen
+
+Como en py-slowdown, una casilla, Refuerzo, junto al volumen, multiplica los golpes por un factor de los ajustes (×1,2 a ×3; 1,8 si no se cambia), y el volumen conserva su número; en la terminal y en la línea de órdenes lo cambia la v. Lo que pasa del máximo se recorta. Como el programa hace sus propios sonidos, sabe cuándo pasa eso: el acento se recorta cuando el volumen por el factor pasa de 1, y desde ahí el número del volumen se pone en rojo.
+
 ## Validación
 
-Hay 108 pruebas, en nueve archivos, que `tools/test.py` corre en paralelo, cada archivo en un proceso propio, en unos tres segundos. Comprueban la posición de cada golpe durante dos mil pulsos a cuatro tempos y dos frecuencias de muestreo; que la pista sea idéntica, muestra por muestra, con bloques de cualquier tamaño; el contador de compases, pulsos y subdivisiones; los cambios de tempo, compás, sonido y volumen mientras suena; el límite de compases; el ruido para los auriculares y sus niveles; el archivo WAV, y qué golpe se oye en un momento dado, con una tarjeta de sonido falsa. Una prueba abre la tarjeta de verdad, si la hay, y toca un compás a volumen cero.
+Hay 114 pruebas, en nueve archivos, que `tools/test.py` corre en paralelo, cada archivo en un proceso propio, en unos tres segundos. Comprueban la posición de cada golpe durante dos mil pulsos a cuatro tempos y dos frecuencias de muestreo; que la pista sea idéntica, muestra por muestra, con bloques de cualquier tamaño; el contador de compases, pulsos y subdivisiones; los cambios de tempo, compás, sonido y volumen mientras suena; el límite de compases; el refuerzo del volumen y dónde recorta los golpes; el ruido para los auriculares y sus niveles; el archivo WAV, y qué golpe se oye en un momento dado, con una tarjeta de sonido falsa. Una prueba abre la tarjeta de verdad, si la hay, y toca un compás a volumen cero.
 
 Otras comprueban la forma, el nivel y la altura de los sonidos, el tempo marcado a golpes, la configuración y su archivo, las opciones de la línea de órdenes y sus errores, la salida de la línea de órdenes en una terminal y en una tubería, la interfaz de terminal entera en una pseudoterminal, la ventana fuera de la pantalla (sus controles, sus teclas, los pulsos que muestra mientras suena), la traducción al español, la forma de esta documentación y los manuales (su versión, sus imágenes, sus teclas y sus sonidos). Además, el programa se corrió con la tarjeta de sonido desde la línea de órdenes, y la ventana y la terminal se revisaron a ojo, en los dos idiomas; las teclas de la línea de órdenes se probaron en una pseudoterminal con la tarjeta de verdad.
 

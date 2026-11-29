@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from dataclasses import asdict
 
+import pytest
+
 from py_metronome import settings
 from py_metronome.settings import Settings
 
@@ -44,3 +46,14 @@ def test_missing_broken_and_foreign_files(config_home):
     # unknown keys are ignored, bad values replaced, good ones kept
     where.write_text(json.dumps({"bpm": 90, "colour": "red", "beats": 99}), encoding="utf-8")
     assert asdict(settings.load()) == {**asdict(Settings()), "bpm": 90}
+
+
+def test_boost():
+    """El refuerzo multiplica el volumen por su factor; un factor que no es de BOOSTS vuelve al de siempre."""
+    s = Settings(volume=0.5, boost=True, boost_factor=1.5)
+    assert s.gain() == 0.75 and not s.distorts()
+    assert Settings(volume=0.8, boost=True).gain() == pytest.approx(1.44) and Settings(volume=0.8, boost=True).distorts()
+    assert Settings(volume=0.8, boost_factor=3.0).gain() == 0.8  # apagado, el factor no cuenta
+    assert Settings(boost_factor=1.7).validated().boost_factor == settings.BOOST
+    assert Settings(boost_factor=2).validated().boost_factor == 2.0
+    assert Settings(boost="yes").validated().boost is False

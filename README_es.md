@@ -25,6 +25,10 @@ Qué hace
 - Subdivisiones del pulso: corcheas, tresillos o semicorcheas, con un
   golpe propio, más suave.
 - Cuatro sonidos: madera, caja china, pitido y clic.
+- Un refuerzo del volumen, para tocar junto a un instrumento fuerte: los
+  golpes más fuertes por un factor de ×1,2 a ×3 (×1,8 si no se cambia), y
+  el volumen conserva su número. Donde los golpes más fuertes se recortan,
+  el volumen se pone en rojo.
 - Cada cambio se oye desde el golpe siguiente, sin parar; un tempo nuevo
   cuenta desde el último golpe.
 - El pulso se muestra cuando se oye: se tiene en cuenta el retardo de la
@@ -53,7 +57,8 @@ código fuente, con [uv](https://docs.astral.sh/uv/):
 
 Las opciones son las mismas en los tres modos: `--bpm` (o el número tras
 el modo), `--beats`, `--subdivision` (de 1 a 4), `--accent` y
-`--no-accent`, `--sound`, `--volume` (de 0 a 100), `--device`,
+`--no-accent`, `--sound`, `--volume` (de 0 a 100), `--boost` y
+`--boost-factor`, `--device`,
 `--no-keep-awake` y `--language`. Cambian la configuración solo por esta
 vez, salvo que se dé `--save`.
 
@@ -65,9 +70,11 @@ La ventana
 
 El tempo se cambia con la barra, con los botones − y + o con la casilla, y
 con las teclas cuando ninguna casilla tiene el foco: ← y → de uno en uno,
-Av Pág y Re Pág de diez en diez. ↓ y ↑ cambian el volumen en una décima.
-La barra espaciadora empieza y para, y la T marca el tempo. El dispositivo de salida, el ruido para los auriculares y
-el idioma están en *Metrónomo → Ajustes*.
+Av Pág y Re Pág de diez en diez. ↓ y ↑ cambian el volumen en una décima,
+y *Refuerzo* (o la V) hace más fuertes los golpes. La barra espaciadora
+empieza y para, y la T marca el tempo. El dispositivo de salida, el ruido
+para los auriculares, cuánto multiplica los golpes el *Refuerzo* y el
+idioma están en *Metrónomo → Ajustes*.
 
 
 La terminal
@@ -90,6 +97,7 @@ teclas:
 | a | Acentuar el primer pulso, o no |
 | k | El siguiente sonido: madera, caja china, pitido, clic |
 | + / - | Más fuerte / más suave, como ↑ / ↓ |
+| v | El refuerzo del volumen, encendido o apagado |
 | l | El siguiente idioma de la interfaz |
 | q | Salir |
 
@@ -100,7 +108,7 @@ La línea de órdenes
 En una terminal, el compás y el pulso que suena se reescriben en una línea
 con el tempo y el volumen (`compás   12   ○ ● ○ ○   120 BPM   80 %`), y las
 mismas teclas los cambian mientras suena: ← y → el tempo de uno en uno, Av
-Pág y Re Pág de diez en diez, ↓ y ↑ el volumen; q termina. Esos cambios
+Pág y Re Pág de diez en diez, ↓ y ↑ el volumen, v el refuerzo; q termina. Esos cambios
 valen solo por esa vez. En una tubería sale una línea por pulso (`12.2`).
 Suena hasta Ctrl+C, o durante los compases de `--bars`. Con
 `--wav ARCHIVO` no suena nada: los golpes de `--bars` compases (ocho, si no

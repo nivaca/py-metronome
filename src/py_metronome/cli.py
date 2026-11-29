@@ -2,7 +2,8 @@
 
 En una terminal, el compás y el pulso que suena se reescriben en su propia
 línea, con el tempo y el volumen, y las flechas los cambian mientras suena
-(← → el tempo, ↑ ↓ el volumen, Re Pág y Av Pág el tempo de diez en diez),
+(← → el tempo, ↑ ↓ el volumen, Re Pág y Av Pág el tempo de diez en diez,
+v el refuerzo del volumen),
 solo por esa vez; en una tubería sale una línea por pulso ("3.2"). Con
 --bars se para tras esos compases; con --wav no suena nada: los golpes se
 escriben en el archivo.
@@ -36,14 +37,14 @@ SEQUENCES = {
     b"\x1b[C": "faster", b"\x1bOC": "faster", b"\x1b[D": "slower", b"\x1bOD": "slower",
     b"\x1b[A": "louder", b"\x1bOA": "louder", b"\x1b[B": "softer", b"\x1bOB": "softer",
     b"\x1b[5~": "faster10", b"\x1b[6~": "slower10",
-    b"+": "louder", b"=": "louder", b"-": "softer", b"q": "quit", b"Q": "quit",
+    b"+": "louder", b"=": "louder", b"-": "softer", b"v": "boost", b"q": "quit", b"Q": "quit",
 }
 
 
 def line(tick: Tick, s: Settings) -> str:
     """The line of the terminal for TICK: the bar, the beats, the tempo and the volume."""
     return (f"{tr('bar')} {tick.bar + 1:>4}   {display.beat_row(s.beats, tick.beat)}   "
-            f"{s.bpm} BPM   {round(s.volume * 100)} %")
+            f"{s.bpm} BPM   {display.volume_text(s)}")
 
 
 def parse_keys(data: bytes) -> list[str]:
@@ -117,7 +118,7 @@ def run(s: Settings, bars: int | None = None, out=None, factory=Metronome, keys=
     if keys is None and tty and sys.stdin.isatty():
         keys = Keys(sys.stdin.fileno())
     # In a pipe there are no keys: then the line says only how to stop
-    hint = tr("(←→ tempo, PgDn/PgUp ±10, ↓↑ volume, q or Ctrl+C to stop)") if keys else tr("(Ctrl+C to stop)")
+    hint = tr("(←→ tempo, PgDn/PgUp ±10, ↓↑ volume, v boost, q or Ctrl+C to stop)") if keys else tr("(Ctrl+C to stop)")
     print(display.summary(s) + "  " + hint, file=out, flush=True)
     metronome = factory(s, bars=bars)
     try:

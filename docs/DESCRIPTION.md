@@ -9,7 +9,7 @@ around the clicks themselves.  py-slowdown, a player that slows down
 recordings, has a count-in before the music, with a wood click, a tapped
 tempo and a trick for Bluetooth headphones; py-tuner, a tuner, has the same
 three interfaces that I wanted here, with their options, their settings and
-their translation.  Here I explain how it was made, in eight stages.
+their translation.  Here I explain how it was made, in nine stages.
 
 py-metronome is free software, under the GNU General Public License,
 version 3 or later.  It uses NumPy (BSD licence) to make the sounds and the
@@ -197,16 +197,33 @@ that each manual has the version of the program, that its pictures exist
 in its language, and that it names every key of the terminal and every
 sound.
 
+9. A volume boost
+-----------------
+
+At 100% the accent already reaches the loudest sample the card can play,
+and over a drum kit that may not be enough.  py-slowdown has a boost for
+quiet recordings, and I gave the metronome the same one: a check box,
+Boost, beside the volume, which multiplies the clicks by a factor chosen
+in the settings (×1.2, 1.5, 1.8, 2, 2.5 or 3; 1.8 unless changed), while
+the volume keeps its number.  The terminal and the command line toggle it
+with v, and the options `--boost` and `--boost-factor` give it from the
+start.  What passes full scale is cut off, as in py-slowdown, so a
+boosted click is louder but harder.  For a sound made by the program this
+can be said exactly: the accent is cut off when the volume times the
+factor passes 1, so the volume's number turns red from there (from 56%
+with ×1.8), in the window and in the terminal.  Below that point the
+boost only makes the clicks louder.
+
 Testing
 -------
 
-There are 108 tests, in nine files, which `tools/test.py` runs in parallel,
+There are 114 tests, in nine files, which `tools/test.py` runs in parallel,
 each file in a process of its own, in about three seconds.  They check the
 position of every click over two thousand beats at four tempos and two
 sample rates, the same track whatever the size of the blocks, the counter
 of bars, beats and subdivisions, the changes of tempo, bar, sound and
-volume while it plays, the limit of bars, the keep-awake noise and its
-levels, the WAV file, and which click is heard at a given moment, with a
+volume while it plays, the limit of bars, the volume boost and where it cuts
+the clicks off, the keep-awake noise and its levels, the WAV file, and which click is heard at a given moment, with a
 fake sound card.  One test opens the real sound card, when there is one,
 and plays a bar at volume zero.  They check the shape, level and pitch of
 the sounds, the tapped tempo, the settings and their file, the options of
@@ -221,5 +238,5 @@ Besides the tests, the program was run through the sound card from the
 command line, and the window and the terminal were looked at, in English
 and in Spanish.  The keys of the command line were also tried in a
 pseudo-terminal with the real sound card.  py-metronome has 26 files of
-Python, with about 3300 lines, of which about 1060 are tests, and two
+Python, with about 3500 lines, of which about 1130 are tests, and two
 user manuals in LaTeX.

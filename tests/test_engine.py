@@ -217,3 +217,12 @@ def test_real_output_if_there_is_one():
     finally:
         m.stop()
     assert not m.running
+
+
+def test_boost_louder_and_cut_off():
+    """With the boost, the clicks are louder by its factor, and what passes full scale is cut off."""
+    quiet = Clicker(Settings(volume=0.5, keep_awake=False), RATE, lead=0.0).bars(1)
+    boosted = Clicker(Settings(volume=0.5, boost=True, boost_factor=1.5, keep_awake=False), RATE, lead=0.0).bars(1)
+    assert np.max(np.abs(boosted)) == pytest.approx(1.5 * np.max(np.abs(quiet)), rel=1e-4)
+    loud = Clicker(Settings(volume=1.0, boost=True, boost_factor=3.0, keep_awake=False), RATE, lead=0.0).bars(1)
+    assert np.max(np.abs(loud)) == pytest.approx(1.0)

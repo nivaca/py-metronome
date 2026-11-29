@@ -61,6 +61,15 @@ def parser() -> argparse.ArgumentParser:
     g = p.add_argument_group(tr("the sound"))
     g.add_argument("--sound", choices=sounds.SOUNDS, help=tr("wood (the default), woodblock, beep or click"))
     g.add_argument("-v", "--volume", type=int, metavar="PERCENT", help=tr("0 to 100 (default 80)"))
+    g.add_argument("--boost", dest="boost", action="store_const", const=True,
+                   help=tr("the volume boost: the clicks louder, times the factor of --boost-factor (they may "
+                           "distort)"))
+    g.add_argument("--no-boost", dest="boost", action="store_const", const=False,
+                   help=tr("no volume boost (the default)"))
+    g.add_argument("--boost-factor", type=float, choices=settings_mod.BOOSTS, metavar=tr("FACTOR"),
+                   help=tr("how much the boost multiplies the clicks: {factors} (default {default})",
+                           factors=", ".join(f"{f:g}" for f in settings_mod.BOOSTS),
+                           default=f"{settings_mod.BOOST:g}"))
     g.add_argument("-d", "--device", metavar="DEV", help=tr("output device: its number or part of its name"))
     g.add_argument("--keep-awake", dest="keep_awake", action="store_const", const=True,
                    help=tr("a very faint noise between the clicks, so that Bluetooth headphones do not swallow "
@@ -101,7 +110,7 @@ def apply(args: argparse.Namespace, base: Settings) -> Settings:
     if args.bars is not None and args.bars < 1:
         raise ValueError(tr("--bars must be 1 or more"))
     # las demás, tal como vienen (argparse ya las revisó)
-    for name in ("subdivision", "accent", "sound", "device", "keep_awake", "language"):
+    for name in ("subdivision", "accent", "sound", "boost", "boost_factor", "device", "keep_awake", "language"):
         value = getattr(args, name)
         if value is not None:
             setattr(s, name, value)

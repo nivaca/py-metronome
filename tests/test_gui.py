@@ -178,3 +178,25 @@ def test_beat_view_paints():
     view.show_tick(Tick(0, 0, 2, 1), 0.5)
     image = view.grab()
     assert not image.isNull()
+
+
+def test_boost(win):
+    """Boost multiplies the clicks and keeps the volume's number; V does the same; where the clicks are cut off,
+    the number is red. Settings changes the factor."""
+    win.change(volume=0.5)
+    win.boost.setChecked(True)
+    assert win.settings.boost and win.settings.gain() == pytest.approx(0.9)
+    assert win.volume.value() == 50
+    assert "times 1.8" in win.boost.toolTip()
+    assert "#d03030" not in win.volume_label.styleSheet()
+    win.change(volume=0.8)
+    assert "#d03030" in win.volume_label.styleSheet() and "cut off" in win.volume.toolTip()
+    central = win.centralWidget()
+    central.setFocus()
+    QTest.keyClick(central, Qt.Key.Key_V)
+    assert not win.settings.boost and not win.boost.isChecked() and win.volume_label.styleSheet() == ""
+    dlg = window.SettingsDialog(win.settings, win)
+    assert dlg.boost_factor.currentData() == 1.8
+    dlg.boost_factor.setCurrentIndex(dlg.boost_factor.findData(2.5))
+    win.apply(dlg.apply_to(win.settings))
+    assert win.settings.boost_factor == 2.5 and "times 2.5" in win.boost.toolTip()

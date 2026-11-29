@@ -23,7 +23,7 @@ from .settings import Settings
 
 # La ayuda de las teclas (en inglés: las claves de su traducción)
 KEYS = ("space start/stop   ←→ tempo ±1   PgDn/PgUp tempo ±10   ↓↑ volume   t tap",
-        "b beats   s subdivision   a accent   k sound   l language   q quit")
+        "b beats   s subdivision   a accent   k sound   v boost   l language   q quit")
 
 # The keys, one per row, for the README and the manual page (in English: the keys of their translation)
 KEY_ROWS = (
@@ -37,6 +37,7 @@ KEY_ROWS = (
     ("a", "Accent the first beat, or not"),
     ("k", "The next sound: wood, woodblock, beep, click"),
     ("+ / -", "Louder / softer, as ↑ / ↓"),
+    ("v", "The volume boost, on or off"),
     ("l", "The next language of the interface"),
     ("q", "Quit"),
 )
@@ -108,7 +109,7 @@ KEYMAP = {
     curses.KEY_LEFT: "slower", curses.KEY_RIGHT: "faster", curses.KEY_DOWN: "softer", curses.KEY_UP: "louder",
     curses.KEY_NPAGE: "slower10", curses.KEY_PPAGE: "faster10",
     ord("b"): "beats+", ord("B"): "beats-", ord("s"): "subdivision", ord("a"): "accent", ord("k"): "sound",
-    ord("+"): "louder", ord("="): "louder", ord("-"): "softer",
+    ord("+"): "louder", ord("="): "louder", ord("-"): "softer", ord("v"): "boost",
 }
 
 
@@ -130,6 +131,8 @@ class App:
             curses.init_pair(1, curses.COLOR_YELLOW, -1)
             curses.init_pair(2, curses.COLOR_GREEN, -1)
             curses.init_pair(3, curses.COLOR_CYAN, -1)
+            # (el volumen, en rojo, cuando el refuerzo lo lleva a distorsionar)
+            curses.init_pair(4, curses.COLOR_RED, -1)
 
     @property
     def playing(self) -> bool:
@@ -239,9 +242,15 @@ class App:
             self.centre(y, f"{tr('bar')} {tick.bar + 1}")
         y += 2
         extra = [display.beats_text(s.beats), tr(display.SUBDIVISION_LABELS[s.subdivision]),
-                 tr("accent") if s.accent else tr("no accent"), tr(display.SOUND_LABELS[s.sound]),
-                 tr("volume {percent} %", percent=round(s.volume * 100))]
-        self.centre(y, "  ·  ".join(extra))
+                 tr("accent") if s.accent else tr("no accent"), tr(display.SOUND_LABELS[s.sound])]
+        volume = tr("volume {percent} %", percent=round(s.volume * 100))
+        if s.boost:
+            volume += f" ×{display.factor_text(s.boost_factor)}"
+        # La línea, centrada entera; el volumen, en rojo si el refuerzo lo hace distorsionar
+        head = "  ·  ".join(extra) + "  ·  "
+        x = max(0, (w - len(head) - len(volume)) // 2)
+        self.put(y, x, head)
+        self.put(y, x + len(head), volume, self.pair(4) | curses.A_BOLD if s.distorts() else 0)
         y += 2
         if self.message:
             self.centre(y, self.message, self.pair(1))

@@ -209,7 +209,7 @@ por esa sesión, salvo que se añada \texttt{-{}-save}
   (mientras suena, el botón dice Parar); Marcar mide un tempo marcado a
   golpes con el pulso (sección~\ref{sec:tap}).
 \item[El compás y el sonido] los pulsos por compás, la subdivisión, el
-  acento, el sonido y el volumen (secciones~\ref{sec:bar}
+  acento, el sonido, el volumen y su refuerzo (secciones~\ref{sec:bar}
   y~\ref{sec:sounds}).
 \item[La barra de estado] la salida en uso y su frecuencia de muestreo, o
   lo que salió mal.
@@ -231,6 +231,7 @@ Tecla & Qué hace\\
 \key{← / →} & 1 BPM más lento / más rápido \\
 \key{Av Pág / Re Pág} & 10 BPM más lento / más rápido \\
 \key{↓ / ↑} & Más suave / más fuerte, en una décima del volumen \\
+\key{V} & El refuerzo del volumen, encendido o apagado \\
 \key{T} & Marcar el tempo \\
 \key{Ctrl+Q} & Salir \\
 \bottomrule
@@ -288,7 +289,7 @@ El acento hace más agudo y más fuerte el primer pulso de cada compás. Sin
 él, todos los pulsos suenan igual, lo que ayuda a estudiar música cuyos
 compases no se cuentan desde el tiempo fuerte, o a oír el pulso solo.
 
-\shot{waltz_es}{0.6}{Un vals lento: tres pulsos con tresillos, sin acento, con el sonido de caja china}
+\shot{waltz_es}{0.6}{Un vals lento: tres pulsos con tresillos, sin acento, con el sonido de caja china; con refuerzo, el volumen en rojo}
 
 \noindent Un compás que se acorta mientras suena termina en el acto: el
 golpe siguiente es el primero de un compás nuevo.
@@ -329,6 +330,20 @@ El volumen va de 0 a 100\,\% (80 si no se cambia). Cada golpe dura 60
 milisegundos, así que los sonidos no se emborronan ni a 300~BPM con
 semicorcheas.
 
+\index{refuerzo}\index{volumen!refuerzo}%
+Al 100\,\%, el acento llega ya al sonido más fuerte que la tarjeta puede
+dar. Cuando ni eso basta, junto a una batería o a unos metales, por
+ejemplo, \menu{Refuerzo}, al lado del volumen (o la tecla \key{V}),
+multiplica los golpes por 1,8; el volumen conserva su número.
+\menu{Metrónomo\then Ajustes\elipsis} cambia ese factor: \(\times\)1,2,
+1,5, 1,8, 2, 2,5 o 3. El comienzo de un golpe es su parte más fuerte, y lo
+que pasaría del sonido más fuerte se recorta ahí: el golpe sale más
+fuerte, pero más duro y algo distorsionado. Cuando eso le pasa al golpe
+más fuerte, el acento, el número del volumen se pone en rojo (con
+\(\times\)1,8, desde el 56\,\%); por debajo, el refuerzo solo hace más
+fuertes los golpes. El refuerzo vale también para los archivos WAV de la
+sección~\ref{sec:cli}.
+
 \section{Ajustes}
 \label{sec:settings}
 
@@ -349,6 +364,8 @@ menos:
   ruido blanco demasiado débil para notarse (unos $-62$~dBFS), que los
   mantiene despiertos. Desactívelo para tener silencio de verdad entre los
   golpes.
+\item[Refuerzo del volumen] por cuánto multiplica los golpes el
+  \menu{Refuerzo} (sección~\ref{sec:sounds}).
 \item[Idioma] el idioma de la interfaz, o el del sistema; vale desde la
   próxima vez que arranque el programa.
 \end{description}
@@ -387,6 +404,7 @@ Tecla & Qué hace\\
 \key{a} & Acentuar el primer pulso, o no \\
 \key{k} & El siguiente sonido: madera, caja china, pitido, clic \\
 \key{+ / -} & Más fuerte / más suave, como \key{↑ / ↓} \\
+\key{v} & El refuerzo del volumen, encendido o apagado \\
 \key{l} & El siguiente idioma de la interfaz \\
 \key{q} & Salir \\
 \bottomrule
@@ -413,7 +431,7 @@ compás   12   ○ ● ○ ○   96 BPM   80 %
 \index{teclas!línea de órdenes}%
 \noindent Las mismas teclas de la ventana lo cambian mientras suena:
 \key{←} y \key{→} el tempo de uno en uno, \key{AvPág} y \key{RePág} de diez
-en diez, \key{↓} y \key{↑} el volumen; \key{q} termina. Esos cambios valen
+en diez, \key{↓} y \key{↑} el volumen, \key{v} el refuerzo; \key{q} termina. Esos cambios valen
 solo por esa vez, como las opciones, y no se guardan.
 
 \index{tubería}%
@@ -455,6 +473,8 @@ Opción & Qué hace\\
 \texttt{-{}-accent}, \texttt{-{}-no-accent} & el primer pulso más agudo y más fuerte, o todos iguales\\
 \texttt{-{}-sound} & \texttt{wood} (madera), \texttt{woodblock} (caja china), \texttt{beep} (pitido) o \texttt{click} (clic)\\
 \texttt{-v}, \texttt{-{}-volume PORCENTAJE} & de 0 a 100\\
+\texttt{-{}-boost}, \texttt{-{}-no-boost} & el refuerzo del volumen, o ninguno\\
+\texttt{-{}-boost-factor F} & por cuánto multiplica el refuerzo los golpes: 1.2, 1.5, 1.8, 2, 2.5 o 3 (con punto)\\
 \texttt{-d}, \texttt{-{}-device DISP} & la salida, por su número (\texttt{py-metronome devices}) o por parte de su nombre\\
 \texttt{-{}-keep-awake}, \texttt{-{}-no-keep-awake} & el ruido débil para los auriculares Bluetooth, o silencio de verdad\\
 \texttt{-{}-bars N} & \texttt{cli}: parar tras N compases\\
@@ -514,6 +534,9 @@ todos los valores de fábrica.
 \item[Se pierde el comienzo de cada golpe] los auriculares Bluetooth se
   duermen entre los golpes: active \menu{Mantener despiertos los
   auriculares Bluetooth}.
+\item[Los golpes suenan duros o crepitan] el refuerzo los está recortando
+  (el número del volumen está en rojo): baje el volumen, o elija un factor
+  menor en \menu{Ajustes}.
 \item[Las teclas no hacen nada en la ventana] una casilla tiene el foco y
   se las queda; haga clic en una parte vacía de la ventana.
 \item[La luz llega antes que el sonido] los auriculares añaden un retraso

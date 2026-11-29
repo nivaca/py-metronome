@@ -4,8 +4,8 @@
     uv run python tools/manual_images.py
 
 Escribe docs/img/gui_IDIOMA.png (la del README) y docs/img/manual/NOMBRE_IDIOMA.png: la ventana mientras suena, en
-4/4 con corcheas y en 3/4 con tresillos y sin acento, y el diálogo de ajustes; y, con tools/terminal_images.py,
-docs/img/tui_IDIOMA.png y docs/img/cli_IDIOMA.png. El pulso que se ve es fijo (no hace falta sonido), las ventanas se
+4/4 con corcheas y en 3/4 con tresillos, sin acento y con refuerzo, y el diálogo de ajustes; y, con
+tools/terminal_images.py, docs/img/tui_IDIOMA.png y docs/img/cli_IDIOMA.png. El pulso que se ve es fijo (no hace falta sonido), las ventanas se
 dibujan fuera de la pantalla, y la configuración del usuario no se lee ni se escribe (XDG_CONFIG_HOME apunta a una
 carpeta temporal). (Como en py-tuner.)
 """
@@ -75,8 +75,9 @@ def main() -> int:
         common = Settings(bpm=96, beats=4, subdivision=2, language=lang)
         shot(ROOT / "docs" / "img" / f"gui_{lang}.png", common, Tick(0, 11, 1, 1), 0.55)
         shot(OUT / f"window_{lang}.png", common, Tick(0, 11, 1, 1), 0.55)
-        # Un vals lento, con tresillos y sin acento, en la caja china: el primer pulso, recién golpeado
-        waltz = Settings(bpm=72, beats=3, subdivision=3, accent=False, sound="woodblock", volume=0.6,
+        # Un vals lento, con tresillos y sin acento, en la caja china y con refuerzo (el volumen, en rojo): el
+        # primer pulso, recién golpeado
+        waltz = Settings(bpm=72, beats=3, subdivision=3, accent=False, sound="woodblock", volume=0.6, boost=True,
                          language=lang)
         shot(OUT / f"waltz_{lang}.png", waltz, Tick(0, 4, 0, 0), 0.95)
         dlg = window.SettingsDialog(common)

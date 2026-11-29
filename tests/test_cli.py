@@ -159,3 +159,21 @@ def test_q_stops():
     out = Tty()
     assert cli.run(Settings(bpm=60), out=out, factory=FakeMetronome, keys=Typed([], ["quit"])) == 0
     assert out.getvalue().endswith("\n")
+
+
+def test_boost_options(capsys):
+    args = app.parser().parse_args(["cli", "--boost", "--boost-factor", "2.5"])
+    s = app.apply(args, Settings())
+    assert (s.boost, s.boost_factor) == (True, 2.5)
+    assert app.apply(app.parser().parse_args(["cli", "--no-boost"]), Settings(boost=True)).boost is False
+    with pytest.raises(SystemExit):
+        app.parser().parse_args(["cli", "--boost-factor", "1.7"])
+
+
+def test_v_toggles_boost():
+    assert cli.parse_keys(b"v") == ["boost"]
+    out = Tty()
+    s = Settings(bpm=200, beats=2, volume=0.8)
+    assert cli.run(s, bars=2, out=out, factory=FakeMetronome, keys=Typed(["boost"])) == 0
+    # el volumen con su refuerzo, en la línea
+    assert "200 BPM   80 % ×1.8" in out.getvalue()

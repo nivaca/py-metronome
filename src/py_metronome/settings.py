@@ -18,6 +18,9 @@ from . import interface, sounds, tempo
 MAX_BEATS = 16
 # Subdivisions of the beat: 1 none, 2 eighths, 3 triplets, 4 sixteenths
 SUBDIVISIONS = (1, 2, 3, 4)
+# Por cuánto puede multiplicar el sonido el refuerzo del volumen, y el de siempre (como en py-slowdown)
+BOOSTS = (1.2, 1.5, 1.8, 2.0, 2.5, 3.0)
+BOOST = 1.8
 
 
 @dataclass
@@ -28,6 +31,8 @@ class Settings:
     clicks in each beat (1 to 4). accent: the first beat of the bar louder
     and higher. sound: wood, woodblock, beep or click. volume: 0 to 1. device: the
     output device (its number or part of its name; None: the default).
+    boost: the volume boost on; boost_factor: how much it multiplies the
+    sound (one of BOOSTS), the volume keeping its number.
     keep_awake: a very faint noise between the clicks, so that Bluetooth
     headphones do not fall asleep and swallow them. language: of the
     interface ("en", "es"; "" follows the system's).
@@ -39,6 +44,8 @@ class Settings:
     accent: bool = True
     sound: str = "wood"
     volume: float = 0.8
+    boost: bool = False
+    boost_factor: float = BOOST
     device: str | None = None
     keep_awake: bool = True
     language: str = ""
@@ -59,6 +66,8 @@ class Settings:
             "accent": lambda v: isinstance(v, bool),
             "sound": lambda v: v in sounds.SOUNDS,
             "volume": lambda v: not isinstance(v, bool) and 0.0 <= float(v) <= 1.0,
+            "boost": lambda v: isinstance(v, bool),
+            "boost_factor": lambda v: not isinstance(v, bool) and float(v) in BOOSTS,
             "device": lambda v: v is None or isinstance(v, str),
             "keep_awake": lambda v: isinstance(v, bool),
             "language": lambda v: v == "" or v in interface.names(),
@@ -71,7 +80,17 @@ class Settings:
             if not ok:
                 setattr(out, f.name, getattr(good, f.name))
         out.volume = round(float(out.volume), 2)
+        out.boost_factor = float(out.boost_factor)
         return out
+
+    def gain(self) -> float:
+        """What the clicks are multiplied by: the volume, times the boost if it is on."""
+        return self.volume * (self.boost_factor if self.boost else 1.0)
+
+    def distorts(self) -> bool:
+        """Whether the boost takes the loudest click (the accent, at full level) above what the card can play,
+        where it is cut off."""
+        return self.gain() > 1.0
 
 
 def path() -> Path:

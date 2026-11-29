@@ -24,6 +24,9 @@ What it does
 - Subdivisions of the beat: eighths, triplets or sixteenths, with a softer
   click of their own.
 - Four sounds: wood, woodblock, beep and click.
+- A volume boost, for playing over a loud instrument: the clicks louder by
+  a factor from ×1.2 to ×3 (×1.8 unless changed), the volume keeping its
+  number. Where the loudest clicks are cut off, the volume turns red.
 - Every change is heard from the next click, without stopping; a new tempo
   counts from the last click.
 - The beat heard is shown when it is heard: the delay of the sound card is
@@ -52,7 +55,8 @@ source, with [uv](https://docs.astral.sh/uv/):
 
 The options are the same for the three modes: `--bpm` (or the number after
 the mode), `--beats`, `--subdivision` (1 to 4), `--accent` and
-`--no-accent`, `--sound`, `--volume` (0 to 100), `--device`,
+`--no-accent`, `--sound`, `--volume` (0 to 100), `--boost` and
+`--boost-factor`, `--device`,
 `--no-keep-awake` and `--language`. They change the settings for this time
 only, unless `--save` is given.
 
@@ -64,9 +68,10 @@ The window
 
 The tempo is changed with the slider, the − and + buttons or the box, and
 with the keys when no box has the focus: ← and → by one, Page Down and
-Page Up by ten. ↓ and ↑ change the volume by a tenth. Space starts and
-stops, and T taps the tempo. The output device,
-the keep-awake noise and the language are in *Metronome → Settings*.
+Page Up by ten. ↓ and ↑ change the volume by a tenth, and *Boost* (or V)
+makes the clicks louder. Space starts and stops, and T taps the tempo. The
+output device, the keep-awake noise, how much *Boost* multiplies the clicks
+and the language are in *Metronome → Settings*.
 
 
 The terminal
@@ -88,6 +93,7 @@ It starts playing at once (`--paused` waits for the space bar). The keys:
 | a | Accent the first beat, or not |
 | k | The next sound: wood, woodblock, beep, click |
 | + / - | Louder / softer, as ↑ / ↓ |
+| v | The volume boost, on or off |
 | l | The next language of the interface |
 | q | Quit |
 
@@ -98,7 +104,7 @@ The command line
 In a terminal, the bar and the beat heard are rewritten on one line
 with the tempo and the volume (`bar   12   ○ ● ○ ○   120 BPM   80 %`), and
 the same keys change them while it plays: ← and → the tempo by one, Page
-Down and Page Up by ten, ↓ and ↑ the volume; q stops. These changes last
+Down and Page Up by ten, ↓ and ↑ the volume, v the boost; q stops. These changes last
 only for that run. In a pipe, one line comes out for each beat (`12.2`).
 It plays until Ctrl+C, or for the bars of `--bars`. With `--wav
 FILE` nothing sounds: the clicks of `--bars` bars (eight if not given) are

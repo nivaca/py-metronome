@@ -109,3 +109,8 @@ def test_whole_program_in_a_terminal(config_home):
     assert (saved["bpm"], saved["beats"], saved["subdivision"], saved["accent"]) == (111, 5, 2, False)
     assert saved["volume"] == 0.9
     assert settings.load().bpm == 111
+
+
+def test_v_is_boost():
+    assert tui.KEYMAP[ord("v")] == "boost"
+    assert tui.step(Settings(), "boost").boost is True
