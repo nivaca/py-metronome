@@ -9,7 +9,7 @@ around the clicks themselves.  py-slowdown, a player that slows down
 recordings, has a count-in before the music, with a wood click, a tapped
 tempo and a trick for Bluetooth headphones; py-tuner, a tuner, has the same
 three interfaces that I wanted here, with their options, their settings and
-their translation.  Here I explain how it was made, in ten stages.
+their translation.  Here I explain how it was made, in eleven stages.
 
 py-metronome is free software, under the GNU General Public License,
 version 3 or later.  It uses NumPy (BSD licence) to make the sounds and the
@@ -244,10 +244,30 @@ animation is a setting of its own, the pendulum or none (`--animation`,
 P in the window, p in the terminal, and a menu in the window), so that
 others can be added beside it.
 
+11. More animations
+-------------------
+
+Even with a thicker rod, the pendulum in the terminal was not good:
+a slanted line cannot be drawn smoothly in cells of text.  So the terminal
+got animations that suit it, and the window got them too.  The sweep is
+the pendulum seen from above, a marker sliding along a track: it moves by
+half cells, a full block on one cell or the right half of one and the
+left half of the next, which is smooth enough at any tempo.  The bouncing
+ball hops from beat to beat, along a parabola, and lands on the next beat
+as it sounds; after the last beat it jumps back to the first, which shows
+where the bar begins.  In the terminal it is two half blocks, about round,
+and moves by half rows over the boxes, which go down two rows to make
+room; in the window its arc is as high as about half the hop, so that a
+short hop is a low one.
+
+The window and the terminal now keep an animation each (the pendulum and
+the sweep unless changed), since what looks best is not the same in both,
+and `--animation` sets that of the interface opened.
+
 Testing
 -------
 
-There are 119 tests, in nine files, which `tools/test.py` runs in
+There are 128 tests, in nine files, which `tools/test.py` runs in
 parallel, each file in a process of its own, in about three seconds. They
 check the position of every click over two thousand beats at four tempos
 and two sample rates, the same track whatever the size of the blocks, the
@@ -259,8 +279,9 @@ a fake sound card. One test opens the real sound card, when there is one,
 and plays a bar at volume zero. They check the shape, level and pitch of
 the sounds, the tapped tempo, the settings and their file, the options of
 the command line and their errors, the output of the command line in a
-terminal and in a pipe, the keys of the terminal interface, its pendulum
-and the swing of the pendulum from beat to beat, the whole terminal
+terminal and in a pipe, the keys of the terminal interface, its pendulum,
+sweep and ball, each animation drawn in a pseudo-terminal, the swing of
+the pendulum from beat to beat and the hop of the ball, the whole terminal
 interface in a pseudo-terminal, the window off the screen (its controls,
 its keys, the beats it shows while it plays), the Spanish translation, the
 form of this documentation, and the manuals: their version, their
@@ -270,5 +291,5 @@ Besides the tests, the program was run through the sound card from the
 command line, and the window and the terminal were looked at, in English
 and in Spanish.  The keys of the command line were also tried in a
 pseudo-terminal with the real sound card.  py-metronome has 26 files of
-Python, with about 3750 lines, of which about 1200 are tests, and two
+Python, with about 4050 lines, of which about 1280 are tests, and two
 user manuals in LaTeX.

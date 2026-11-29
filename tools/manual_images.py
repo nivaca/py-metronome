@@ -4,7 +4,8 @@
     uv run python tools/manual_images.py
 
 Escribe docs/img/gui_IDIOMA.png (la del README) y docs/img/manual/NOMBRE_IDIOMA.png: la ventana mientras suena, en
-4/4 con corcheas y en 3/4 con tresillos, sin acento y con refuerzo, y el diálogo de ajustes; y, con
+4/4 con corcheas (con el péndulo y con el barrido) y en 3/4 con tresillos, sin acento, con refuerzo y con la
+pelota, y el diálogo de ajustes; y, con
 tools/terminal_images.py, docs/img/tui_IDIOMA.png y docs/img/cli_IDIOMA.png. El pulso que se ve es fijo (no hace falta sonido), las ventanas se
 dibujan fuera de la pantalla, y la configuración del usuario no se lee ni se escribe (XDG_CONFIG_HOME apunta a una
 carpeta temporal). (Como en py-tuner.)
@@ -15,14 +16,15 @@ from __future__ import annotations
 import os
 import sys
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 OUT = ROOT / "docs" / "img" / "manual"
-# el tamaño con que se abre la ventana con el péndulo (window.run)
-SIZE = (460, 720)
+# el ancho con que se abre la ventana (window.run; la altura depende de la animación)
+SIZE = (460,)
 
 
 def main() -> int:
@@ -58,7 +60,7 @@ def main() -> int:
     def shot(path: Path, s: Settings, tick: Tick, glow: float) -> None:
         """The window as it looks while it plays, with TICK heard and its circle at GLOW."""
         win = window.Window(s, save=False)
-        win.resize(*SIZE)
+        win.resize(SIZE[0], window.WINDOW_HEIGHTS.get(s.animation, 560))
         # (sin su reloj: sin sonido detrás, borraría el pulso que se pone aquí)
         win.timer.stop()
         win.show()
@@ -66,7 +68,9 @@ def main() -> int:
         # (el péndulo: un pulso antes, para que el brazo vaya hacia el lado del pulso que suena)
         if tick.beat:
             win.pendulum.show_position(Tick(0, tick.bar, tick.beat - 1, 0), 0.0)
+            win.sweep.show_position(Tick(0, tick.bar, tick.beat - 1, 0), 0.0)
         win.pendulum.show_position(tick, 1.0 - glow)
+        win.sweep.show_position(tick, 1.0 - glow)
         win.bar_label.setText(tr("bar {number}", number=tick.bar + 1))
         win.play_button.setText(tr("Stop"))
         win.status.setText("pipewire · 48000 Hz")
@@ -79,11 +83,13 @@ def main() -> int:
         common = Settings(bpm=96, beats=4, subdivision=2, language=lang)
         shot(ROOT / "docs" / "img" / f"gui_{lang}.png", common, Tick(0, 11, 1, 1), 0.55)
         shot(OUT / f"window_{lang}.png", common, Tick(0, 11, 1, 1), 0.55)
-        # Un vals lento, con tresillos y sin acento, en la caja china y con refuerzo (el volumen, en rojo): el
-        # primer pulso, recién golpeado
+        # Un vals lento, con tresillos y sin acento, en la caja china y con refuerzo (el volumen, en rojo), y la
+        # pelota a media altura, del primer pulso al segundo
         waltz = Settings(bpm=72, beats=3, subdivision=3, accent=False, sound="woodblock", volume=0.6, boost=True,
-                         language=lang)
-        shot(OUT / f"waltz_{lang}.png", waltz, Tick(0, 4, 0, 0), 0.95)
+                         animation="ball", language=lang)
+        shot(OUT / f"waltz_{lang}.png", waltz, Tick(0, 4, 0, 1), 0.6)
+        # el barrido, a 4/4: el marcador va del segundo pulso al tercero
+        shot(OUT / f"sweep_{lang}.png", replace(common, animation="sweep"), Tick(0, 11, 1, 1), 0.3)
         dlg = window.SettingsDialog(common)
         dlg.show()
         save(dlg, OUT / f"settings_{lang}.png")

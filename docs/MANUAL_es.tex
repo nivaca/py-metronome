@@ -199,8 +199,8 @@ por esa sesión, salvo que se añada \texttt{-{}-save}
 \item[Los mandos del tempo] la barra, los botones $-$ y $+$ (un pulso por
   minuto más lento o más rápido) y la casilla, donde puede escribirse un
   tempo.
-\item[El péndulo] una varilla que llega a un lado en cada pulso que se
-  oye (sección~\ref{sec:pendulum}).
+\item[La animación] el péndulo (aquí), el barrido o ninguna; la pelota
+  salta sobre los círculos (sección~\ref{sec:pendulum}).
 \item[Los pulsos] un círculo por cada pulso del compás, el acentuado en
   naranja y los demás en azul. El pulso que suena se enciende y se va
   apagando a lo largo del pulso, para que el ojo pueda seguirlo. Debajo, un
@@ -234,7 +234,7 @@ Tecla & Qué hace\\
 \key{Av Pág / Re Pág} & 10 BPM más lento / más rápido \\
 \key{↓ / ↑} & Más suave / más fuerte, en una décima del volumen \\
 \key{V} & El refuerzo del volumen, encendido o apagado \\
-\key{P} & La siguiente animación: el péndulo, o ninguna \\
+\key{P} & La siguiente animación: péndulo, pelota, barrido, ninguna \\
 \key{T} & Marcar el tempo \\
 \key{Ctrl+Q} & Salir \\
 \bottomrule
@@ -244,30 +244,51 @@ Tecla & Qué hace\\
 (sección~\ref{sec:settings}); \menu{Ayuda\then Acerca de py-metronome} da
 la versión.
 
-\section{El péndulo}
+\section{Las animaciones}
 \label{sec:pendulum}
 
-\index{péndulo}%
-Encima de los pulsos, la ventana dibuja el péndulo de un metrónomo
-mecánico: una varilla sobre un eje abajo, con una pesa. Mientras suena, la
-varilla llega a un lado justo cuando se oye un pulso y pasa al otro a lo
-largo del pulso, frenando en los extremos como un péndulo; el primer pulso
-cae a la izquierda. El ojo puede seguirlo de lejos y ver venir el pulso
-siguiente, cosa que los círculos no muestran. Parado, queda de pie.
-
-\index{péndulo!pesa}%
-Como en un metrónomo mecánico, la pesa está arriba en la varilla para un
-tempo lento y abajo para uno rápido. Se enciende con cada pulso, naranja
-en el acento y azul en los demás, y se va apagando a lo largo del pulso,
-como los círculos. Las subdivisiones no lo mueven: marca solo los pulsos.
-
 \index{animación}%
-El péndulo es la animación que el programa muestra si no se cambia.
-\menu{Metrónomo\then Animación} elige otra, o ninguna, y la tecla \key{P}
-pasa a la siguiente; la elección se guarda (y \texttt{-{}-animation none}
-la da desde la línea de órdenes). La terminal dibuja el péndulo al lado de
-las cifras grandes del tempo (sección~\ref{sec:tui}), con puntos braille,
-y allí la tecla \key{p} hace lo mismo.
+Los círculos muestran qué pulso suena, pero no cuándo llegará el
+siguiente. Eso lo muestra una animación: se mueve a lo largo de cada pulso
+y llega justo cuando se oye el siguiente. Hay tres, y ninguna; la ventana
+y la terminal guardan cada una la suya, porque lo que mejor se ve no es lo
+mismo en las dos.
+
+\index{péndulo}%
+\begin{description}
+\item[El péndulo] (el de la ventana, si no se cambia) el péndulo de un
+  metrónomo mecánico, encima de los pulsos: una varilla sobre un eje abajo,
+  que llega a un lado justo cuando se oye un pulso y pasa al otro a lo
+  largo del pulso, frenando en los extremos como un péndulo; el primer
+  pulso cae a la izquierda. \index{péndulo!pesa}Como en un metrónomo
+  mecánico, la pesa está arriba en la varilla para un tempo lento y abajo
+  para uno rápido.
+\index{pelota}%
+\item[La pelota que rebota] una pelota que salta de pulso en pulso, sobre
+  los círculos: sale del círculo del pulso que suena, llega a lo más alto a
+  mitad de camino y cae en el círculo siguiente cuando suena su pulso. Tras
+  el último pulso del compás vuelve de un salto al primero, de modo que el
+  comienzo de cada compás se ve enseguida. Con un solo pulso por compás,
+  rebota en su sitio.
+\index{barrido}%
+\item[El barrido] (el de la terminal, si no se cambia) un marcador que se
+  desliza por una pista y llega a un extremo en cada pulso, frenando en los
+  extremos: el péndulo visto desde arriba. El extremo al que llegó se
+  enciende.
+\end{description}
+
+\noindent Cada una se enciende con el color del pulso (naranja en el
+acento, azul en los demás), y las subdivisiones no las mueven: marcan solo
+los pulsos. Parado, el péndulo queda de pie, la pelota descansa sobre el
+primer círculo y el marcador espera en el centro.
+
+\shot{sweep_es}{0.6}{El barrido, entre el segundo pulso y el tercero}
+
+\menu{Metrónomo\then Animación} elige la animación de la ventana, o
+ninguna, y la tecla \key{P} pasa a la siguiente; en la terminal, la tecla
+\key{p} hace lo mismo con la suya (sección~\ref{sec:tui}). Las elecciones
+se guardan, y \texttt{-{}-animation} da una desde la línea de órdenes, para
+la interfaz que se abre.
 
 \section{El tempo}
 \label{sec:tempo}
@@ -317,7 +338,7 @@ El acento hace más agudo y más fuerte el primer pulso de cada compás. Sin
 él, todos los pulsos suenan igual, lo que ayuda a estudiar música cuyos
 compases no se cuentan desde el tiempo fuerte, o a oír el pulso solo.
 
-\shot{waltz_es}{0.6}{Un vals lento: tres pulsos con tresillos, sin acento, con el sonido de caja china; con refuerzo, el volumen en rojo}
+\shot{waltz_es}{0.6}{Un vals lento: tres pulsos con tresillos, sin acento, con el sonido de caja china; con refuerzo, el volumen en rojo; la pelota que rebota}
 
 \noindent Un compás que se acorta mientras suena termina en el acto: el
 golpe siguiente es el primero de un compás nuevo.
@@ -406,13 +427,19 @@ configuración.
 
 \index{terminal}\index{tui@TUI}%
 \texttt{py-metronome tui} muestra, en toda la terminal, lo mismo que la
-ventana: el tempo en cifras grandes con su nombre y, a su lado, el
-péndulo (dibujado con puntos braille, si la terminal es bastante ancha),
-una casilla por pulso (el acento en amarillo, llena la que suena), los golpes de la subdivisión,
-el número del compás y una línea con el compás y el sonido. Empieza a
+ventana: el tempo en cifras grandes con su nombre, una animación
+(sección~\ref{sec:pendulum}: el barrido, si no se cambia, sobre las
+casillas), una casilla por pulso (el acento en amarillo, llena la que
+suena), los golpes de la subdivisión, el número del compás y una línea con el compás y el sonido. Empieza a
 sonar en el acto; con \texttt{-{}-paused} espera la barra espaciadora.
 
-\shot{tui_es}{0.9}{La interfaz de terminal, a 96 BPM en 4/4 con corcheas}
+\shot{tui_es}{0.9}{La interfaz de terminal, a 96 BPM en 4/4 con corcheas, con el barrido}
+
+\noindent La pelota salta sobre las casillas, de media fila en media fila;
+el péndulo se pone al lado de las cifras grandes, dibujado con puntos
+braille, cuando la terminal es bastante ancha.
+
+\shot{tui_ball_es}{0.9}{La terminal con la pelota, a medio camino del segundo pulso al tercero}
 
 \index{teclas!terminal}%
 \noindent Se maneja con estas teclas, y cada cambio se guarda en la
@@ -434,7 +461,7 @@ Tecla & Qué hace\\
 \key{k} & El siguiente sonido: madera, caja china, pitido, clic \\
 \key{+ / -} & Más fuerte / más suave, como \key{↑ / ↓} \\
 \key{v} & El refuerzo del volumen, encendido o apagado \\
-\key{p} & La siguiente animación: péndulo, ninguna \\
+\key{p} & La siguiente animación: péndulo, pelota, barrido, ninguna \\
 \key{l} & El siguiente idioma de la interfaz \\
 \key{q} & Salir \\
 \bottomrule
@@ -509,7 +536,7 @@ Opción & Qué hace\\
 \texttt{-{}-keep-awake}, \texttt{-{}-no-keep-awake} & el ruido débil para los auriculares Bluetooth, o silencio de verdad\\
 \texttt{-{}-bars N} & \texttt{cli}: parar tras N compases\\
 \texttt{-{}-wav ARCHIVO} & \texttt{cli}: escribir los golpes en un archivo WAV en vez de tocarlos\\
-\texttt{-{}-animation} & \texttt{gui}, \texttt{tui}: \texttt{pendulum} (péndulo) o \texttt{none} (ninguna)\\
+\texttt{-{}-animation} & \texttt{gui}, \texttt{tui}: \texttt{pendulum} (péndulo), \texttt{ball} (pelota), \texttt{sweep} (barrido) o \texttt{none} (ninguna), para la interfaz que se abre\\
 \texttt{-{}-paused} & \texttt{tui}: empezar parado, esperando la barra espaciadora\\
 \texttt{-{}-language} & \texttt{es} o \texttt{en}\\
 \texttt{-{}-save} & guardar las opciones dadas como la configuración nueva\\

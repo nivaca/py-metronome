@@ -488,11 +488,19 @@
     <tr>La siguiente</tr>
   </text>
   <text>
-    <en>The next animation: pendulum, none</en>
-    <tr>La siguiente animación: péndulo, ninguna</tr>
+    <en>The next animation: pendulum, ball, sweep, none</en>
+    <tr>La siguiente animación: péndulo, pelota, barrido, ninguna</tr>
   </text>
   <text>
-    <en>gui, tui: the animation beside the beats: pendulum (the default) or none</en>
-    <tr>gui, tui: la animación junto a los pulsos: pendulum (péndulo, por omisión) o none (ninguna)</tr>
+    <en>gui, tui: the animation with the beats: pendulum (the window's default), ball, sweep (the terminal's default) or none</en>
+    <tr>gui, tui: la animación con los pulsos: pendulum (péndulo, la de la ventana por omisión), ball (pelota), sweep (barrido, la de la terminal por omisión) o none (ninguna)</tr>
+  </text>
+  <text>
+    <en>Bouncing ball</en>
+    <tr>Pelota que rebota</tr>
+  </text>
+  <text>
+    <en>Sweep</en>
+    <tr>Barrido</tr>
   </text>
 </interface>

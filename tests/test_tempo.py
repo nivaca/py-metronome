@@ -77,3 +77,14 @@ def test_weight_high_when_slow():
     assert display.weight_height(tempo.MIN_BPM) == pytest.approx(1.0)
     assert display.weight_height(tempo.MAX_BPM) == pytest.approx(0.0)
     assert display.weight_height(60) > display.weight_height(120)
+
+
+def test_ball_hops_from_beat_to_beat():
+    """La pelota sale del pulso oído y cae en el siguiente al sonar; tras el último, vuelve al primero."""
+    assert display.hop(None, 4, 0.3) == (0.0, 0.0)
+    assert display.hop(Tick(0, 0, 1, 0), 4, 0.0) == (1.0, 0.0)
+    where, height = display.hop(Tick(0, 0, 1, 0), 4, 0.5)
+    assert where == 1.5 and height == 1.0
+    assert display.hop(Tick(0, 0, 3, 0), 4, 1.0) == (0.0, 0.0)  # de vuelta en el primero
+    assert display.hop(Tick(0, 0, 0, 0), 1, 0.5)[0] == 0.0  # un solo pulso: salta en su sitio
+    assert display.bounce(0.25) == 0.75

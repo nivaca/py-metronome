@@ -214,8 +214,12 @@ def test_pendulum(win):
     central = win.centralWidget()
     central.setFocus()
     QTest.keyClick(central, Qt.Key.Key_P)
-    assert win.settings.animation == "none" and not win.pendulum.isVisible()
-    assert win.animation_actions["none"].isChecked() and not win.animation_actions["pendulum"].isChecked()
+    assert win.settings.animation == "ball" and not win.pendulum.isVisible() and win.beat_view.ball
+    assert win.animation_actions["ball"].isChecked() and not win.animation_actions["pendulum"].isChecked()
+    QTest.keyClick(central, Qt.Key.Key_P)
+    assert win.settings.animation == "sweep" and win.sweep.isVisible() and not win.beat_view.ball
+    QTest.keyClick(central, Qt.Key.Key_P)
+    assert win.settings.animation == "none" and not win.sweep.isVisible() and not win.pendulum.isVisible()
     win.animation_actions["pendulum"].trigger()
     assert win.settings.animation == "pendulum" and win.pendulum.isVisible()
     assert settings.load().animation == "pendulum"

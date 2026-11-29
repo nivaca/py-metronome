@@ -33,9 +33,10 @@ Qué hace
   cuenta desde el último golpe.
 - El pulso se muestra cuando se oye: se tiene en cuenta el retardo de la
   tarjeta de sonido.
-- Un péndulo, en la ventana y en la terminal, que llega a un lado en cada
-  pulso, con la pesa arriba en la varilla para un tempo lento y abajo para
-  uno rápido (la animación se elige, o ninguna).
+- Una animación que llega con cada pulso, en la ventana y en la terminal:
+  un péndulo (con la pesa arriba para un tempo lento y abajo para uno
+  rápido), una pelota que salta de pulso en pulso o un marcador que barre;
+  o ninguna. La ventana y la terminal guardan una cada una.
 - Un ruido muy débil entre los golpes mantiene despiertos los auriculares
   Bluetooth, que si no se apagan y se tragan los primeros golpes (se puede
   quitar).
@@ -76,7 +77,8 @@ con las teclas cuando ninguna casilla tiene el foco: ← y → de uno en uno,
 Av Pág y Re Pág de diez en diez. ↓ y ↑ cambian el volumen en una décima,
 y *Refuerzo* (o la V) hace más fuertes los golpes. La barra espaciadora
 empieza y para, la T marca el tempo y la P elige la siguiente animación
-(*Metrónomo → Animación*: el péndulo, o ninguna). El dispositivo de salida, el ruido
+(*Metrónomo → Animación*: el péndulo, la pelota que rebota, el barrido, o
+ninguna). El dispositivo de salida, el ruido
 para los auriculares, cuánto multiplica los golpes el *Refuerzo* y el
 idioma están en *Metrónomo → Ajustes*.
 
@@ -102,7 +104,7 @@ teclas:
 | k | El siguiente sonido: madera, caja china, pitido, clic |
 | + / - | Más fuerte / más suave, como ↑ / ↓ |
 | v | El refuerzo del volumen, encendido o apagado |
-| p | La siguiente animación: péndulo, ninguna |
+| p | La siguiente animación: péndulo, pelota, barrido, ninguna |
 | l | El siguiente idioma de la interfaz |
 | q | Salir |
 

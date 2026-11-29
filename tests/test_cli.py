@@ -171,7 +171,11 @@ def test_boost_options(capsys):
 
 
 def test_animation_option():
-    assert app.apply(app.parser().parse_args(["tui", "--animation", "none"]), Settings()).animation == "none"
+    """--animation is that of the interface opened: the terminal has its own."""
+    s = app.apply(app.parser().parse_args(["tui", "--animation", "ball"]), Settings())
+    assert (s.animation, s.terminal_animation) == ("pendulum", "ball")
+    s = app.apply(app.parser().parse_args(["--animation", "sweep"]), Settings())
+    assert (s.animation, s.terminal_animation) == ("sweep", "sweep")
 
 
 def test_v_toggles_boost():

@@ -134,6 +134,44 @@ def test_pendulum_cells():
     # (cada celda de la varilla, contigua a otra: una línea sin huecos)
     cells = {(r, c) for r, c, _, _ in tui.pendulum_cells(0.6, 0.5)}
     assert all(any(abs(r - r2) <= 1 and abs(c - c2) <= 1 for r2, c2 in cells if (r2, c2) != (r, c)) for r, c in cells)
-    assert tui.KEYMAP[ord("p")] == "animation"
-    assert tui.step(Settings(), "animation").animation == "none"
-    assert tui.step(Settings(animation="none"), "animation").animation == "pendulum"
+    assert tui.KEYMAP[ord("p")] == "terminal_animation"
+    # (la de la terminal pasa a la siguiente; la de la ventana no cambia)
+    s = tui.step(Settings(), "terminal_animation")
+    assert (s.terminal_animation, s.animation) == ("none", "pendulum")
+    assert tui.step(s, "terminal_animation").terminal_animation == "pendulum"
+
+
+def test_sweep_cells():
+    """The marker moves by half cells, from one end of the track to the other."""
+    assert tui.sweep_cells(10, -1.0) == [(0, "█")]
+    assert tui.sweep_cells(10, 1.0) == [(9, "█")]
+    # (en medio de diez celdas: media en la quinta y media en la sexta)
+    assert tui.sweep_cells(10, 0.0) == [(4, "▐"), (5, "▌")]
+    positions = [tui.sweep_cells(10, a / 50 - 1) for a in range(101)]
+    assert len({tuple(p) for p in positions}) == 19  # todas las medias celdas
+
+
+def test_ball_cells():
+    """Two columns wide, by half rows: on the boxes at height 0, at the top at height 1."""
+    assert tui.ball_cells(5.0, 0.0) == [(tui.FLIGHT - 1, 5, "▄"), (tui.FLIGHT - 1, 6, "▄")]
+    assert tui.ball_cells(5.0, 1.0)[0] == (0, 5, "▀")
+    assert len({tuple(tui.ball_cells(0.0, k / 20)) for k in range(21)}) == 2 * tui.FLIGHT
+
+
+@pytest.mark.parametrize("animation", ["ball", "sweep", "pendulum", "none"])
+def test_each_animation_draws(config_home, animation):
+    """py-metronome tui with each animation, in a pseudo-terminal: it draws and quits. (Stopped: no sound card.)"""
+    main, child = pty.openpty()
+    env = {**os.environ, "TERM": "xterm", "LINES": "24", "COLUMNS": "80", "XDG_CONFIG_HOME": str(config_home)}
+    proc = subprocess.Popen([sys.executable, "-m", "py_metronome", "tui", "--paused", "--animation", animation],
+                            stdin=child, stdout=child, stderr=child, env=env, close_fds=True)
+    os.close(child)
+    try:
+        assert b"Allegro" in read_until(main, b"Allegro")
+        os.write(main, b"q")
+        proc.wait(timeout=10)
+        assert proc.returncode == 0
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+        os.close(main)

@@ -3,7 +3,7 @@
 
     uv run python tools/terminal_images.py
 
-(tools/manual_images.py la llama también.) Escribe docs/img/tui_IDIOMA.png y docs/img/cli_IDIOMA.png, que usan los
+(tools/manual_images.py la llama también.) Escribe docs/img/tui_IDIOMA.png, docs/img/tui_ball_IDIOMA.png y docs/img/cli_IDIOMA.png, que usan los
 manuales. La interfaz de terminal corre de verdad, en una pseudoterminal de 80 × 24 cuya pantalla lee pyte (un
 emulador de terminal, de las dependencias de desarrollo), con un metrónomo que no suena y se queda en un pulso fijo.
 De la línea de órdenes, la línea de la terminal y la de la tubería salen de las funciones del programa mismo, y el
@@ -44,8 +44,9 @@ PICTURE = {"bpm": 96, "beats": 4, "subdivision": 2}
 TICK = (0, 11, 1, 1)
 
 
-def child(lang: str) -> int:
-    """In the pseudo-terminal: py-metronome tui, with a metronome that stays on TICK and makes no sound."""
+def child(lang: str, animation: str) -> int:
+    """In the pseudo-terminal: py-metronome tui with ANIMATION, with a metronome that stays on TICK (at the middle
+    of its beat for the ball, high in its hop) and makes no sound."""
     sys.path.insert(0, str(ROOT / "src"))
     from py_metronome import interface, tui
     from py_metronome.engine import Metronome, Tick
@@ -63,19 +64,19 @@ def child(lang: str) -> int:
 
         def position(self, now: float | None = None) -> tuple[Tick, float]:
             # la segunda corchea del pulso: tres cuartos del camino del péndulo
-            return Tick(*TICK), 0.75
+            return Tick(*TICK), 0.45 if animation == "ball" else 0.75
 
     interface.use(lang)
-    return tui.run(Settings(**PICTURE, language=lang), factory=Frozen)
+    return tui.run(Settings(**PICTURE, terminal_animation=animation, language=lang), factory=Frozen)
 
 
-def tui_screen(lang: str, env: dict, seconds: float = 1.5):
+def tui_screen(lang: str, env: dict, animation: str, seconds: float = 1.5):
     """The screen of the terminal interface after SECONDS: a pyte.Screen."""
     import pyte
 
     master, slave = pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", ROWS, COLS, 0, 0))
-    proc = subprocess.Popen([sys.executable, __file__, "--child", lang], stdin=slave, stdout=slave, stderr=slave,
+    proc = subprocess.Popen([sys.executable, __file__, "--child", lang, animation], stdin=slave, stdout=slave, stderr=slave,
                             env={**env, "TERM": "xterm"})
     os.close(slave)
     screen = pyte.Screen(COLS, ROWS)
@@ -232,9 +233,11 @@ def main() -> int:
         env = {k: v for k, v in os.environ.items() if not k.startswith(("LANG", "LC_"))}
         env.update(XDG_CONFIG_HOME=str(Path(tmp) / "config"), PYTHONPATH=str(ROOT / "src"))
         for lang in ("en", "es"):
-            screen = tui_screen(lang, {**env, "LANGUAGE": lang})
-            # (la ayuda de las teclas son las últimas filas: tantas como líneas le dé la interfaz misma)
-            paint(cells_of_screen(screen, help_rows(lang)), OUT / f"tui_{lang}.png", COLS)
+            # La terminal con su animación de siempre, el barrido, y con la pelota
+            for animation, name in (("sweep", f"tui_{lang}.png"), ("ball", f"tui_ball_{lang}.png")):
+                screen = tui_screen(lang, {**env, "LANGUAGE": lang}, animation)
+                # (la ayuda de las teclas son las últimas filas: tantas como líneas le dé la interfaz misma)
+                paint(cells_of_screen(screen, help_rows(lang)), OUT / name, COLS)
             lines = cli_lines(lang, {**env, "LANGUAGE": lang}, Path(tmp))
             paint(cells_of_text(lines), OUT / f"cli_{lang}.png", max(len(t) for t, _ in lines) + 1)
     return 0
@@ -242,5 +245,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--child"]:
-        sys.exit(child(sys.argv[2]))
+        sys.exit(child(sys.argv[2], sys.argv[3]))
     sys.exit(main())

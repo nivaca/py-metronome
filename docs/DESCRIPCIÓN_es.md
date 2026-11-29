@@ -16,7 +16,7 @@ La decisión principal fue no tocar los golpes uno por uno, con esperas entre el
 
 ## Implementación
 
-Está escrito en Python 3.14, con NumPy para los sonidos y la pista, sounddevice (y PortAudio) para la tarjeta de sonido, PySide6 para la ventana y curses, de la biblioteca estándar, para la terminal. Tiene 26 archivos de Python, unas 3750 líneas, de las cuales unas 1200 son pruebas, y dos manuales de usuario en LaTeX.
+Está escrito en Python 3.14, con NumPy para los sonidos y la pista, sounddevice (y PortAudio) para la tarjeta de sonido, PySide6 para la ventana y curses, de la biblioteca estándar, para la terminal. Tiene 26 archivos de Python, unas 4050 líneas, de las cuales unas 1280 son pruebas, y dos manuales de usuario en LaTeX.
 
 ### Los golpes, sin deriva
 

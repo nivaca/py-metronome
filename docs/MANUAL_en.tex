@@ -191,8 +191,8 @@ session only, unless \texttt{-{}-save} is added (section~\ref{sec:files}).
   (section~\ref{sec:tempo}).
 \item[The tempo controls] the slider, the buttons $-$ and $+$ (one beat per
   minute slower or faster) and the box, where a tempo can be typed.
-\item[The pendulum] a rod that reaches a side on each beat heard
-  (section~\ref{sec:pendulum}).
+\item[The animation] the pendulum (here), the sweep or none; the bouncing
+  ball hops over the circles (section~\ref{sec:pendulum}).
 \item[The beats] a circle for each beat of the bar, the accented one in
   orange and the others in blue. The beat heard lights up and fades through
   the beat, so that the eye can follow the pulse. Under them, a dot for each
@@ -224,7 +224,7 @@ Key & What it does\\
 \key{Page Down / Page Up} & Slower / faster by 10 BPM \\
 \key{↓ / ↑} & Softer / louder, by a tenth of the volume \\
 \key{V} & The volume boost, on or off \\
-\key{P} & The next animation: the pendulum, or none \\
+\key{P} & The next animation: pendulum, ball, sweep, none \\
 \key{T} & Tap the tempo \\
 \key{Ctrl+Q} & Quit \\
 \bottomrule
@@ -234,31 +234,48 @@ Key & What it does\\
 (section~\ref{sec:settings}); \menu{Help\then About py-metronome} gives the
 version.
 
-\section{The pendulum}
+\section{The animations}
 \label{sec:pendulum}
 
-\index{pendulum}%
-Above the beats, the window draws the pendulum of a mechanical metronome:
-a rod on a pivot at the bottom, with a weight on it. While it plays, the
-rod reaches one side exactly when a beat is heard, and swings to the other
-side through the beat, slowing down at the ends as a pendulum does; the
-first beat falls on the left. The eye can follow it from afar, and see the
-next beat coming, which the circles do not show. Stopped, it stands
-upright.
-
-\index{pendulum!weight}%
-As on a mechanical metronome, the weight sits high on the rod for a slow
-tempo and low for a fast one. It lights up with each beat, in orange on
-the accent and in blue on the others, and fades through the beat, as the
-circles do. The subdivisions do not move it: it marks the beats only.
-
 \index{animation}%
-The pendulum is the animation that the program shows unless changed.
-\menu{Metronome\then Animation} chooses another, or none, and the key
-\key{P} goes to the next one; the choice is kept (and \texttt{-{}-animation
-none} gives it from the command line). The terminal draws the pendulum
-beside the large figures of the tempo (section~\ref{sec:tui}), with
-Braille dots, where the key \key{p} does the same.
+The circles show which beat is sounding, but not when the next one will
+come. An animation shows that: it moves through each beat and arrives
+exactly when the next one is heard. There are three, and none; the window
+and the terminal each keep their own, since what looks best differs.
+
+\index{pendulum}%
+\begin{description}
+\item[The pendulum] (the window's, unless changed) the pendulum of a
+  mechanical metronome, above the beats: a rod on a pivot at the bottom,
+  which reaches one side exactly when a beat is heard and swings to the
+  other through the beat, slowing down at the ends as a pendulum does; the
+  first beat falls on the left. \index{pendulum!weight}As on a mechanical
+  metronome, its weight sits high on the rod for a slow tempo and low for
+  a fast one.
+\index{bouncing ball}%
+\item[The bouncing ball] a ball that hops from beat to beat, over the
+  circles: it leaves the circle of the beat heard, is highest half way,
+  and lands on the next circle as that beat sounds. After the last beat of
+  the bar it jumps back to the first, so the start of each bar is easy to
+  see. With one beat in a bar, it bounces in its place.
+\index{sweep}%
+\item[The sweep] (the terminal's, unless changed) a marker that slides
+  along a track and reaches an end on each beat, slowing down at the ends:
+  the pendulum seen from above. The end it has reached lights up.
+\end{description}
+
+\noindent Each one lights up in the colour of the beat (orange on the
+accent, blue on the others), and the subdivisions do not move them: they
+mark the beats only. Stopped, the pendulum stands upright, the ball rests
+on the first circle and the marker waits in the middle.
+
+\shot{sweep_en}{0.6}{The sweep, between the second beat and the third}
+
+\menu{Metronome\then Animation} chooses the animation of the window, or
+none, and the key \key{P} goes to the next one; in the terminal, the key
+\key{p} does the same for its own (section~\ref{sec:tui}). The choices
+are kept, and \texttt{-{}-animation} gives one from the command line, for
+the interface opened.
 
 \section{The tempo}
 \label{sec:tempo}
@@ -306,7 +323,7 @@ The accent makes the first beat of each bar higher and louder. Without it,
 every beat sounds the same, which helps to practise music whose bars are
 not counted from the strong beat, or to hear the beat alone.
 
-\shot{waltz_en}{0.6}{A slow waltz: three beats with triplets, without accent, in the woodblock sound; boosted, the volume in red}
+\shot{waltz_en}{0.6}{A slow waltz: three beats with triplets, without accent, in the woodblock sound; boosted, the volume in red; the bouncing ball}
 
 \noindent A bar that is shortened while it plays ends at once: the next
 click is the first of a new bar.
@@ -390,14 +407,20 @@ settings.
 
 \index{terminal}\index{tui@TUI}%
 \texttt{py-metronome tui} shows, in the whole terminal, the same as the
-window: the tempo in large figures with its marking and the pendulum
-beside them (drawn with Braille dots, if the terminal is wide enough), a
-box for each beat (the accent in yellow, the one heard filled), the clicks of the
-subdivision, the number of the bar, and a line with the bar and the sound.
+window: the tempo in large figures with its marking, an animation
+(section~\ref{sec:pendulum}: the sweep, unless changed, over the boxes), a
+box for each beat (the accent in yellow, the one heard filled), the clicks
+of the subdivision, the number of the bar, and a line with the bar and the sound.
 It starts playing at once; with \texttt{-{}-paused} it waits for the space
 bar.
 
-\shot{tui_en}{0.9}{The terminal interface, at 96 BPM in 4/4 with eighths}
+\shot{tui_en}{0.9}{The terminal interface, at 96 BPM in 4/4 with eighths, with the sweep}
+
+\noindent The bouncing ball hops over the boxes, a half row at a time;
+the pendulum stands beside the large figures, drawn with Braille dots,
+when the terminal is wide enough.
+
+\shot{tui_ball_en}{0.9}{The terminal with the bouncing ball, half way from the second beat to the third}
 
 \index{keys!terminal}%
 \noindent It is driven with these keys, and each change is saved in the
@@ -419,7 +442,7 @@ Key & What it does\\
 \key{k} & The next sound: wood, woodblock, beep, click \\
 \key{+ / -} & Louder / softer, as \key{↑ / ↓} \\
 \key{v} & The volume boost, on or off \\
-\key{p} & The next animation: pendulum, none \\
+\key{p} & The next animation: pendulum, ball, sweep, none \\
 \key{l} & The next language of the interface \\
 \key{q} & Quit \\
 \bottomrule
@@ -492,7 +515,7 @@ Option & What it does\\
 \texttt{-{}-keep-awake}, \texttt{-{}-no-keep-awake} & the faint noise for Bluetooth headphones, or true silence\\
 \texttt{-{}-bars N} & \texttt{cli}: stop after N bars\\
 \texttt{-{}-wav FILE} & \texttt{cli}: write the clicks to a WAV file instead of playing them\\
-\texttt{-{}-animation} & \texttt{gui}, \texttt{tui}: \texttt{pendulum} or \texttt{none}\\
+\texttt{-{}-animation} & \texttt{gui}, \texttt{tui}: \texttt{pendulum}, \texttt{ball}, \texttt{sweep} or \texttt{none}, for the interface opened\\
 \texttt{-{}-paused} & \texttt{tui}: start stopped, waiting for the space bar\\
 \texttt{-{}-language} & \texttt{en} or \texttt{es}\\
 \texttt{-{}-save} & keep the options given as the new settings\\

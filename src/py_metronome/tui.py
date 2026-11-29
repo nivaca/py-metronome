@@ -39,7 +39,7 @@ KEY_ROWS = (
     ("k", "The next sound: wood, woodblock, beep, click"),
     ("+ / -", "Louder / softer, as ↑ / ↓"),
     ("v", "The volume boost, on or off"),
-    ("p", "The next animation: pendulum, none"),
+    ("p", "The next animation: pendulum, ball, sweep, none"),
     ("l", "The next language of the interface"),
     ("q", "Quit"),
 )
@@ -135,6 +135,32 @@ def pendulum_cells(arm: float, weight: float, rows: int = ROD) -> list[tuple[int
     return cells
 
 
+def sweep_cells(width: int, arm: float) -> list[tuple[int, str]]:
+    """The marker of the sweep in a track WIDTH cells wide, for ARM (-1 left to 1 right): [(column, character)].
+    It moves by half cells: a full block on a cell, or the right half of one and the left half of the next."""
+    halves = 2 * (max(1, width) - 1)
+    q = round((min(1.0, max(-1.0, arm)) + 1) / 2 * halves)
+    if q % 2 == 0:
+        return [(q // 2, "█")]
+    return [((q - 1) // 2, "▐"), ((q + 1) // 2, "▌")]
+
+
+# The bouncing ball: rows of its flight above the boxes, each one two heights (the lower and the upper half)
+FLIGHT = 3
+
+
+def ball_cells(column: float, height: float, rows: int = FLIGHT) -> list[tuple[int, int, str]]:
+    """The ball, two columns wide (about round in a terminal), its left edge at COLUMN and HEIGHT from 0 (just
+    above the boxes) to 1 (the top): [(row from the top of its flight, column, character)]. It moves by half
+    rows."""
+    level = round(min(1.0, max(0.0, height)) * (2 * rows - 1))
+    row = rows - 1 - level // 2
+    # (la mitad de abajo de su fila, o la de arriba)
+    ch = "▄" if level % 2 == 0 else "▀"
+    x = round(column)
+    return [(row, x, ch), (row, x + 1, ch)]
+
+
 def sub_row(subdivision: int, current: int | None) -> str:
     """The clicks of one beat, the one heard filled ("● ○ ○" for triplets); empty without subdivision."""
     if subdivision <= 1:
@@ -149,7 +175,7 @@ KEYMAP = {
     curses.KEY_NPAGE: "slower10", curses.KEY_PPAGE: "faster10",
     ord("b"): "beats+", ord("B"): "beats-", ord("s"): "subdivision", ord("a"): "accent", ord("k"): "sound",
     ord("+"): "louder", ord("="): "louder", ord("-"): "softer", ord("v"): "boost",
-    ord("p"): "animation",
+    ord("p"): "terminal_animation",
 }
 
 
@@ -264,18 +290,42 @@ class App:
         arm = self.swing.at(tick, phase)
         # (a cada lado llega a media fila por fila de alto: ROD / 2 columnas)
         pivot_x = x + width + 6 + ROD // 2
-        if s.animation == "pendulum" and pivot_x + ROD // 2 + 1 < w - 1 and y + 1 - ROD >= 1:
+        anim = s.terminal_animation
+        if anim == "pendulum" and pivot_x + ROD // 2 + 1 < w - 1 and y + 1 - ROD >= 1:
             lit = tick is not None
             colour = self.pair(1) if lit and tick.beat == 0 and s.accent else self.pair(3)
             for dy, dx, ch, part in pendulum_cells(arm, display.weight_height(s.bpm)):
                 attr = colour | (curses.A_BOLD if lit else 0) if part == "weight" else 0
                 self.put(y + 1 - dy, pivot_x + dx, ch, attr)
-        self.centre(y + 1, f"BPM  ·  {tempo.marking(s.bpm)}")
-        y += 3
+        # Con la pelota, el nombre del tempo sube una fila y las casillas bajan dos: arriba de ellas va su vuelo
+        if anim == "ball":
+            self.centre(y, f"BPM  ·  {tempo.marking(s.bpm)}")
+            y += 1 + FLIGHT
+        else:
+            self.centre(y + 1, f"BPM  ·  {tempo.marking(s.bpm)}")
+            y += 3
         # Una casilla por pulso: la que suena, llena; el acento, en otro color
         box, cell = box_layout(s.beats, w - 2)
         x0 = max(1, (w - (s.beats * cell - (cell - box))) // 2)
         current = tick.beat if tick is not None else None
+        lit = tick is not None
+        colour = self.pair(1) if lit and tick.beat == 0 and s.accent else self.pair(3)
+        if anim == "ball":
+            # de la casilla del pulso oído a la siguiente, centrada sobre cada una
+            where, height = display.hop(tick, s.beats, phase)
+            for row, col, ch in ball_cells(x0 + where * cell + box / 2 - 1, height):
+                self.put(y - FLIGHT + row, col, ch, colour | curses.A_BOLD)
+        elif anim == "sweep":
+            # La pista, en la fila de encima de las casillas y tan ancha como ellas; sus extremos se encienden
+            span = s.beats * cell - (cell - box)
+            self.put(y - 1, x0, "─" * span, curses.A_DIM)
+            side = self.swing.side
+            for end, x_end in ((-1, x0), (1, x0 + span - 1)):
+                on = lit and end == side
+                self.put(y - 1, x_end, "┃", colour | curses.A_BOLD if on else curses.A_DIM)
+            # (el marcador, por dentro de los extremos)
+            for col, ch in sweep_cells(span - 2, arm):
+                self.put(y - 1, x0 + 1 + col, ch, colour | (curses.A_BOLD if lit else 0))
         for i in range(s.beats):
             lit = i == current
             accent = i == 0 and s.accent

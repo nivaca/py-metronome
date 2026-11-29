@@ -13,7 +13,7 @@ from .settings import Settings
 # Los textos de las listas, en inglés (las claves de su traducción)
 SUBDIVISION_LABELS = {1: "No subdivision", 2: "Eighths", 3: "Triplets", 4: "Sixteenths"}
 SOUND_LABELS = {"wood": "Wood", "woodblock": "Woodblock", "beep": "Beep", "click": "Click"}
-ANIMATION_LABELS = {"pendulum": "Pendulum", "none": "No animation"}
+ANIMATION_LABELS = {"pendulum": "Pendulum", "ball": "Bouncing ball", "sweep": "Sweep", "none": "No animation"}
 
 # Beat marks: the one heard, and the others
 ON, OFF = "●", "○"
@@ -85,9 +85,11 @@ def step(s: Settings, key: str) -> Settings | None:
         return replace(s, sound=sounds.SOUNDS[(sounds.SOUNDS.index(s.sound) + 1) % len(sounds.SOUNDS)])
     if key == "boost":
         return replace(s, boost=not s.boost)
-    if key == "animation":
+    if key in ("animation", "terminal_animation"):
+        # (la de la ventana o la de la terminal: la siguiente de la lista)
         kinds = settings_mod.ANIMATIONS
-        return replace(s, animation=kinds[(kinds.index(s.animation) + 1) % len(kinds)])
+        now = getattr(s, key)
+        return replace(s, **{key: kinds[(kinds.index(now) + 1) % len(kinds)]})
     if key in ("louder", "softer"):
         # in steps of a tenth, kept within 0..1
         volume = round(s.volume + (0.1 if key == "louder" else -0.1), 2)
@@ -126,3 +128,22 @@ def weight_height(bpm: int) -> float:
     """Where the weight sits on the rod, from 0 (by the pivot) to 1 (the top): high for a slow tempo, low for a
     fast one, as on a mechanical metronome (on a scale of ratios, as its marks are)."""
     return 1.0 - math.log(bpm / tempo.MIN_BPM) / math.log(tempo.MAX_BPM / tempo.MIN_BPM)
+
+
+def bounce(phase: float) -> float:
+    """The height of the bouncing ball through a beat, from 0 (on the beat, PHASE 0 or 1) to 1 (half way): a
+    parabola, as a thrown ball goes."""
+    p = min(1.0, max(0.0, phase))
+    return 4.0 * p * (1.0 - p)
+
+
+def hop(tick, beats: int, phase: float) -> tuple[float, float]:
+    """Where the bouncing ball is: (beat it is over, counted with decimals from 0, and its height from 0 to 1). It
+    leaves the beat heard and lands on the next one as it sounds; after the last beat of the bar it goes back to
+    the first. Stopped (TICK None), it rests on the first."""
+    if tick is None:
+        return 0.0, 0.0
+    here = tick.beat % max(1, beats)
+    there = (here + 1) % max(1, beats)
+    p = min(1.0, max(0.0, phase))
+    return here + (there - here) * p, bounce(p)

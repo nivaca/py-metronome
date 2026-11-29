@@ -51,6 +51,8 @@ from ..interface import tr
 from ..settings import Settings
 
 ICON = Path(__file__).resolve().parent.parent / "icons" / "py-metronome.svg"
+# La altura con que se abre la ventana, según la animación (sin ninguna, 560)
+WINDOW_HEIGHTS = {"pendulum": 720, "ball": 650, "sweep": 610}
 
 # Los colores de los pulsos: el acento, los demás, y uno apagado
 ACCENT = QColor("#e8912d")
@@ -63,7 +65,8 @@ STEPS = {Qt.Key.Key_Right: "faster", Qt.Key.Key_Left: "slower", Qt.Key.Key_Up: "
 
 class BeatView(QWidget):
     """The beats of the bar as circles; the one heard lights up and fades through the beat. Under it, the
-    subdivisions of the beat, as small dots."""
+    subdivisions of the beat, as small dots. With the bouncing ball, the circles sit lower, and a ball hops from
+    each one to the next, landing as its beat sounds."""
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -72,11 +75,18 @@ class BeatView(QWidget):
         self.accent = True
         self.tick: Tick | None = None
         self.glow = 0.0  # 1 al sonar el golpe, 0 al llegar el siguiente
+        self.ball = False
         self.setMinimumHeight(110)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
 
     def set_bar(self, beats: int, subdivision: int, accent: bool) -> None:
         self.beats, self.subdivision, self.accent = beats, subdivision, accent
+        self.update()
+
+    def set_ball(self, on: bool) -> None:
+        """The bouncing ball on or off; it needs room above the circles."""
+        self.ball = on
+        self.setMinimumHeight(200 if on else 110)
         self.update()
 
     def show_tick(self, tick: Tick | None, glow: float) -> None:
@@ -91,8 +101,9 @@ class BeatView(QWidget):
         n = self.beats
         # el diámetro: que quepan todos, sin pasar de 56 píxeles
         cell = w / max(1, n)
-        size = max(8.0, min(56.0, cell * 0.7, h * 0.55))
-        y = h * 0.4
+        # (con la pelota, los círculos más abajo y algo menores: arriba va su vuelo)
+        size = max(8.0, min(56.0, cell * 0.7, h * (0.3 if self.ball else 0.55)))
+        y = h * (0.68 if self.ball else 0.4)
         muted = self.palette().color(self.foregroundRole())
         current = self.tick.beat if self.tick is not None else None
         for i in range(n):
@@ -116,7 +127,73 @@ class BeatView(QWidget):
                 lit = current is not None and self.tick.sub == k
                 p.setPen(QPen(muted, 1))
                 p.setBrush(muted if lit else Qt.BrushStyle.NoBrush)
-                p.drawEllipse(QPointF(x0 + k * dot * 3, h * 0.85), dot / 2, dot / 2)
+                p.drawEllipse(QPointF(x0 + k * dot * 3, h * (0.93 if self.ball else 0.85)), dot / 2, dot / 2)
+        if self.ball:
+            # La pelota: de un círculo al siguiente, a lo alto en medio del pulso y sobre el círculo al sonar
+            where, height = display.hop(self.tick, n, 1.0 - self.glow)
+            radius = max(5.0, size * 0.2)
+            floor = y - size / 2 - radius - 2
+            # (tan alto como lejos salta, hasta donde quepa: un salto corto es bajo)
+            peak = max(radius, floor - min(cell * 0.55, (y - size / 2) * 0.85))
+            centre = QPointF(cell * (where + 0.5), floor - (floor - peak) * height)
+            heard = self.tick.beat if self.tick is not None else 0
+            color = ACCENT if heard == 0 and self.accent and self.tick is not None else BEAT
+            p.setPen(QPen(color.darker(130), 1.5))
+            p.setBrush(color)
+            p.drawEllipse(centre, radius, radius)
+        p.end()
+
+
+class SweepView(QWidget):
+    """A marker that slides along a track and reaches an end on each beat heard, slowing at the ends as the
+    pendulum does (it is the pendulum seen from above). The end it reaches lights up in the colour of the beat."""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.swing = display.Swing()
+        self.arm = 0.0
+        self.accent = True
+        self.tick: Tick | None = None
+        self.glow = 0.0
+        self.setMinimumHeight(44)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+    def set_accent(self, accent: bool) -> None:
+        self.accent = accent
+        self.update()
+
+    def show_position(self, tick: Tick | None, phase: float) -> None:
+        arm = self.swing.at(tick, phase)
+        if abs(arm - self.arm) > 0.002 or tick != self.tick:
+            self.arm, self.tick, self.glow = arm, tick, 1.0 - phase if tick is not None else 0.0
+            self.update()
+
+    def paintEvent(self, event) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, h = self.width(), self.height()
+        ink = self.palette().color(self.foregroundRole())
+        left, right, y = 24.0, w - 24.0, h / 2
+        tick = self.tick
+        color = ACCENT if tick is not None and tick.beat == 0 and self.accent else BEAT
+        # la pista, tenue
+        faint = QColor(ink)
+        faint.setAlphaF(0.25)
+        p.setPen(QPen(faint, 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        p.drawLine(QPointF(left, y), QPointF(right, y))
+        # Los extremos: el que alcanzó el pulso que suena se enciende, y se apaga con el pulso
+        for side, x in ((-1, left), (1, right)):
+            lit = tick is not None and side == self.swing.side
+            mark = QColor(color if lit else faint)
+            if lit:
+                mark.setAlphaF(0.3 + 0.7 * self.glow)
+            p.setPen(QPen(mark, 4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            p.drawLine(QPointF(x, y - 12), QPointF(x, y + 12))
+        # the marker, where the swing puts it
+        x = (left + right) / 2 + self.arm * (right - left) / 2
+        p.setPen(QPen(color.darker(130), 1.5))
+        p.setBrush(color if tick is not None else Qt.BrushStyle.NoBrush)
+        p.drawRoundedRect(QRectF(x - 7, y - 10, 14, 20), 4, 4)
         p.end()
 
 
@@ -303,6 +380,8 @@ class Window(QMainWindow):
         # el péndulo (se oculta en el menú, o con la P) y los pulsos
         self.pendulum = PendulumView()
         layout.addWidget(self.pendulum, 2)
+        self.sweep = SweepView()
+        layout.addWidget(self.sweep)
         self.beat_view = BeatView()
         layout.addWidget(self.beat_view, 1)
         self.bar_label = QLabel()
@@ -436,7 +515,11 @@ class Window(QMainWindow):
             self.show_boost(s)
             self.beat_view.set_bar(s.beats, s.subdivision, s.accent)
             self.pendulum.set_tempo(s.bpm, s.accent)
+            # solo la animación elegida (la pelota va en los pulsos mismos)
             self.pendulum.setVisible(s.animation == "pendulum")
+            self.sweep.setVisible(s.animation == "sweep")
+            self.sweep.set_accent(s.accent)
+            self.beat_view.set_ball(s.animation == "ball")
             self.animation_actions[s.animation].setChecked(True)
         finally:
             self._loading = False
@@ -534,6 +617,7 @@ class Window(QMainWindow):
         self.play_button.setText(tr("Start"))
         self.beat_view.show_tick(None, 0.0)
         self.pendulum.show_position(None, 0.0)
+        self.sweep.show_position(None, 0.0)
         self.bar_label.setText("")
 
     def closeEvent(self, event) -> None:
@@ -553,6 +637,7 @@ class Window(QMainWindow):
         # the glow goes from 1 down to 0 between one beat and the next; the pendulum crosses over in that time
         self.beat_view.show_tick(t, 1.0 - phase)
         self.pendulum.show_position(t, phase)
+        self.sweep.show_position(t, phase)
         self.bar_label.setText(tr("bar {number}", number=t.bar + 1))
 
 
@@ -579,7 +664,7 @@ def run(s: Settings, factory=Metronome) -> int:
         app.setWindowIcon(QIcon(str(ICON)))
     win = Window(s, factory)
     # (más alta con el péndulo)
-    win.resize(460, 720 if s.animation == "pendulum" else 560)
+    win.resize(460, WINDOW_HEIGHTS.get(s.animation, 560))
     win.show()
     # (el foco, en la ventana y no en una casilla: así las flechas y el espacio llegan a ella)
     win.centralWidget().setFocus()
