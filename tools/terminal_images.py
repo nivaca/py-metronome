@@ -61,6 +61,10 @@ def child(lang: str) -> int:
         def current(self, now: float | None = None) -> Tick:
             return Tick(*TICK)
 
+        def position(self, now: float | None = None) -> tuple[Tick, float]:
+            # la segunda corchea del pulso: tres cuartos del camino del péndulo
+            return Tick(*TICK), 0.75
+
     interface.use(lang)
     return tui.run(Settings(**PICTURE, language=lang), factory=Frozen)
 
@@ -101,6 +105,18 @@ def cells_of_screen(screen, dim_rows: int) -> list[list[tuple[str, str, bool]]]:
         rows.append([(line[x].data, DIM if dim else COLOURS.get(line[x].fg, FOREGROUND), line[x].bold)
                      for x in range(screen.columns)])
     return rows
+
+
+def help_rows(lang: str) -> int:
+    """How many rows the help of the keys takes at the bottom of the terminal interface, in LANG."""
+    sys.path.insert(0, str(ROOT / "src"))
+    from py_metronome import interface, tui
+
+    interface.use(lang)
+    try:
+        return len(tui.wrap_keys(tuple(interface.tr(k) for k in tui.KEYS), COLS - 2))
+    finally:
+        interface.use("en")
 
 
 def cells_of_text(lines: list[tuple[str, str]]) -> list[list[tuple[str, str, bool]]]:
@@ -217,8 +233,8 @@ def main() -> int:
         env.update(XDG_CONFIG_HOME=str(Path(tmp) / "config"), PYTHONPATH=str(ROOT / "src"))
         for lang in ("en", "es"):
             screen = tui_screen(lang, {**env, "LANGUAGE": lang})
-            # (la ayuda de las teclas son las dos últimas filas, en una terminal de 80 columnas)
-            paint(cells_of_screen(screen, 2), OUT / f"tui_{lang}.png", COLS)
+            # (la ayuda de las teclas son las últimas filas: tantas como líneas le dé la interfaz misma)
+            paint(cells_of_screen(screen, help_rows(lang)), OUT / f"tui_{lang}.png", COLS)
             lines = cli_lines(lang, {**env, "LANGUAGE": lang}, Path(tmp))
             paint(cells_of_text(lines), OUT / f"cli_{lang}.png", max(len(t) for t, _ in lines) + 1)
     return 0

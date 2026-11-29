@@ -277,6 +277,20 @@ class Metronome:
                 return tick
         return None
 
+    def position(self, now: float | None = None) -> tuple[Tick | None, float]:
+        """The last click heard by NOW and how far the beat has gone since its beat sounded, from 0 (just heard)
+        to 1 (the next beat is due); (None, 0.0) before the first click. The pendulum and the glow of the beats
+        follow it."""
+        now = time.monotonic() if now is None else now
+        tick = self.current(now)
+        heard = self.heard_frame(now)
+        if tick is None or heard is None:
+            return None, 0.0
+        # (el pulso de una subdivisión empezó unas subdivisiones antes)
+        beat = self.rate * 60.0 / self.settings.bpm
+        start = tick.frame - tick.sub * beat / max(1, self.settings.subdivision)
+        return tick, min(1.0, max(0.0, (heard - start) / beat))
+
     def finished(self, now: float | None = None) -> bool:
         """Whether the bars asked for have been played and heard to the end."""
         clicker = self.clicker

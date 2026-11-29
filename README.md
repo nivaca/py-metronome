@@ -31,6 +31,9 @@ What it does
   counts from the last click.
 - The beat heard is shown when it is heard: the delay of the sound card is
   taken into account.
+- A pendulum, in the window and the terminal, which reaches a side on each
+  beat, its weight high on the rod for a slow tempo and low for a fast one
+  (the animation can be chosen, or none).
 - A very faint noise between the clicks keeps Bluetooth headphones awake,
   which otherwise fall silent and swallow the first clicks (it can be
   turned off).
@@ -56,7 +59,7 @@ source, with [uv](https://docs.astral.sh/uv/):
 The options are the same for the three modes: `--bpm` (or the number after
 the mode), `--beats`, `--subdivision` (1 to 4), `--accent` and
 `--no-accent`, `--sound`, `--volume` (0 to 100), `--boost` and
-`--boost-factor`, `--device`,
+`--boost-factor`, `--animation`, `--device`,
 `--no-keep-awake` and `--language`. They change the settings for this time
 only, unless `--save` is given.
 
@@ -69,7 +72,9 @@ The window
 The tempo is changed with the slider, the − and + buttons or the box, and
 with the keys when no box has the focus: ← and → by one, Page Down and
 Page Up by ten. ↓ and ↑ change the volume by a tenth, and *Boost* (or V)
-makes the clicks louder. Space starts and stops, and T taps the tempo. The
+makes the clicks louder. Space starts and stops, T taps the tempo, and P
+chooses the next animation (*Metronome → Animation*: the pendulum, or
+none). The
 output device, the keep-awake noise, how much *Boost* multiplies the clicks
 and the language are in *Metronome → Settings*.
 
@@ -94,6 +99,7 @@ It starts playing at once (`--paused` waits for the space bar). The keys:
 | k | The next sound: wood, woodblock, beep, click |
 | + / - | Louder / softer, as ↑ / ↓ |
 | v | The volume boost, on or off |
+| p | The next animation: pendulum, none |
 | l | The next language of the interface |
 | q | Quit |
 

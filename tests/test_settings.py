@@ -57,3 +57,9 @@ def test_boost():
     assert Settings(boost_factor=1.7).validated().boost_factor == settings.BOOST
     assert Settings(boost_factor=2).validated().boost_factor == 2.0
     assert Settings(boost="yes").validated().boost is False
+
+
+def test_animation():
+    assert Settings().animation == "pendulum"
+    assert Settings(animation="fireworks").validated().animation == "pendulum"
+    assert Settings(animation="none").validated().animation == "none"

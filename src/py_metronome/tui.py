@@ -11,19 +11,20 @@ grandes son las de py-tuner.
 from __future__ import annotations
 
 import curses
+import math
 import time
 from dataclasses import replace
 
 from . import display, interface, tempo
 from . import settings as settings_mod
 from .display import step
-from .engine import Metronome, Tick
+from .engine import Metronome
 from .interface import tr
 from .settings import Settings
 
 # La ayuda de las teclas (en inglés: las claves de su traducción)
 KEYS = ("space start/stop   ←→ tempo ±1   PgDn/PgUp tempo ±10   ↓↑ volume   t tap",
-        "b beats   s subdivision   a accent   k sound   v boost   l language   q quit")
+        "b beats   s subdivision   a accent   k sound   v boost   p animation   l language   q quit")
 
 # The keys, one per row, for the README and the manual page (in English: the keys of their translation)
 KEY_ROWS = (
@@ -38,6 +39,7 @@ KEY_ROWS = (
     ("k", "The next sound: wood, woodblock, beep, click"),
     ("+ / -", "Louder / softer, as ↑ / ↓"),
     ("v", "The volume boost, on or off"),
+    ("p", "The next animation: pendulum, none"),
     ("l", "The next language of the interface"),
     ("q", "Quit"),
 )
@@ -96,6 +98,43 @@ def box_layout(beats: int, width: int) -> tuple[int, int]:
     return box, box + gap
 
 
+# El péndulo: filas de la varilla sobre la de su eje
+ROD = 6
+# Braille dots: each cell has two columns and four rows of them, square on most fonts; the bit of each dot
+# (column, row from the top), from U+2800
+DOT_BITS = {(0, 0): 0x01, (0, 1): 0x02, (0, 2): 0x04, (1, 0): 0x08, (1, 1): 0x10, (1, 2): 0x20,
+            (0, 3): 0x40, (1, 3): 0x80}
+
+
+def pendulum_cells(arm: float, weight: float, rows: int = ROD) -> list[tuple[int, int, str, str]]:
+    """The pendulum in the cells of a terminal, for ARM (-1 left to 1 right) and WEIGHT (0 by the pivot to 1 at
+    the top): [(row up from the pivot, column from it, character, part)], part being "pivot", "rod" or "weight".
+    The rod is a line of Braille dots (four to a row, two to a column), two dots wide, smooth at any slant."""
+    angle = math.radians(arm * display.SWING)
+    length = rows * 4  # en puntos, que son cuadrados
+    masks: dict[tuple[int, int], int] = {}
+    steps = length * 2
+    for i in range(1, steps + 1):
+        d = length * i / steps
+        # (el eje está en el punto izquierdo de su celda; y, en puntos hacia arriba desde el borde de su fila)
+        # (nunca en la fila del eje, que tiene su propio signo)
+        gx, gy = round(d * math.sin(angle)), max(0, round(d * math.cos(angle)) - 1)
+        # (dos puntos de ancho: con uno solo, la varilla se veía punteada y delgada)
+        for x in (gx, gx + 1):
+            cell = (1 + gy // 4, x // 2)
+            masks[cell] = masks.get(cell, 0) | DOT_BITS[(x % 2, 3 - gy % 4)]
+    # The weight: a solid block on the rod, where the tempo puts it
+    y = max(0, round(length * (0.25 + 0.7 * weight) * math.cos(angle)) - 1)
+    x = round(length * (0.25 + 0.7 * weight) * math.sin(angle))
+    weight_cell = (1 + y // 4, x // 2)
+    cells = [(0, 0, "┴", "pivot")]
+    for (up, col), mask in sorted(masks.items()):
+        if (up, col) != weight_cell:
+            cells.append((up, col, chr(0x2800 + mask), "rod"))
+    cells.append((*weight_cell, "█", "weight"))
+    return cells
+
+
 def sub_row(subdivision: int, current: int | None) -> str:
     """The clicks of one beat, the one heard filled ("● ○ ○" for triplets); empty without subdivision."""
     if subdivision <= 1:
@@ -110,6 +149,7 @@ KEYMAP = {
     curses.KEY_NPAGE: "slower10", curses.KEY_PPAGE: "faster10",
     ord("b"): "beats+", ord("B"): "beats-", ord("s"): "subdivision", ord("a"): "accent", ord("k"): "sound",
     ord("+"): "louder", ord("="): "louder", ord("-"): "softer", ord("v"): "boost",
+    ord("p"): "animation",
 }
 
 
@@ -120,6 +160,7 @@ class App:
         self.factory = factory
         self.metronome: Metronome | None = None
         self.tapper = tempo.TapTempo()
+        self.swing = display.Swing()
         self.message = ""
         curses.curs_set(0)
         screen.nodelay(True)
@@ -203,7 +244,7 @@ class App:
 
     def draw(self) -> None:
         s = self.s
-        tick: Tick | None = self.metronome.current() if self.metronome is not None else None
+        tick, phase = self.metronome.position() if self.metronome is not None else (None, 0.0)
         scr = self.screen
         scr.erase()
         h, w = scr.getmaxyx()
@@ -214,10 +255,21 @@ class App:
         # el tempo, en grande, y su nombre
         rows = big(str(s.bpm))
         # (el bloque entero centrado, no cada fila por su cuenta)
-        x = (w - max(len(r) for r in rows)) // 2
+        width = max(len(r) for r in rows)
+        x = (w - width) // 2
         for row in rows:
             self.put(y, x, row, curses.A_BOLD)
             y += 1
+        # El péndulo, a la derecha de las cifras, con su eje en la fila del nombre del tempo, si cabe entero
+        arm = self.swing.at(tick, phase)
+        # (a cada lado llega a media fila por fila de alto: ROD / 2 columnas)
+        pivot_x = x + width + 6 + ROD // 2
+        if s.animation == "pendulum" and pivot_x + ROD // 2 + 1 < w - 1 and y + 1 - ROD >= 1:
+            lit = tick is not None
+            colour = self.pair(1) if lit and tick.beat == 0 and s.accent else self.pair(3)
+            for dy, dx, ch, part in pendulum_cells(arm, display.weight_height(s.bpm)):
+                attr = colour | (curses.A_BOLD if lit else 0) if part == "weight" else 0
+                self.put(y + 1 - dy, pivot_x + dx, ch, attr)
         self.centre(y + 1, f"BPM  ·  {tempo.marking(s.bpm)}")
         y += 3
         # Una casilla por pulso: la que suena, llena; el acento, en otro color

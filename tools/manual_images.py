@@ -21,8 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 OUT = ROOT / "docs" / "img" / "manual"
-# el tamaño con que se abre la ventana (window.run)
-SIZE = (460, 560)
+# el tamaño con que se abre la ventana con el péndulo (window.run)
+SIZE = (460, 720)
 
 
 def main() -> int:
@@ -63,6 +63,10 @@ def main() -> int:
         win.timer.stop()
         win.show()
         win.beat_view.show_tick(tick, glow)
+        # (el péndulo: un pulso antes, para que el brazo vaya hacia el lado del pulso que suena)
+        if tick.beat:
+            win.pendulum.show_position(Tick(0, tick.bar, tick.beat - 1, 0), 0.0)
+        win.pendulum.show_position(tick, 1.0 - glow)
         win.bar_label.setText(tr("bar {number}", number=tick.bar + 1))
         win.play_button.setText(tr("Stop"))
         win.status.setText("pipewire · 48000 Hz")

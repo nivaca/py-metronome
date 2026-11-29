@@ -14,8 +14,17 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import QPointF, Qt, QTimer
-from PySide6.QtGui import QAction, QColor, QFont, QIcon, QKeySequence, QPainter, QPen
+from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
+from PySide6.QtGui import (
+    QAction,
+    QActionGroup,
+    QColor,
+    QFont,
+    QIcon,
+    QKeySequence,
+    QPainter,
+    QPen,
+)
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -108,6 +117,79 @@ class BeatView(QWidget):
                 p.setPen(QPen(muted, 1))
                 p.setBrush(muted if lit else Qt.BrushStyle.NoBrush)
                 p.drawEllipse(QPointF(x0 + k * dot * 3, h * 0.85), dot / 2, dot / 2)
+        p.end()
+
+
+class PendulumView(QWidget):
+    """The pendulum of a mechanical metronome: a rod on a pivot at the bottom, which reaches a side on each beat
+    heard. Its weight sits high on the rod for a slow tempo and low for a fast one, and lights up in the colour of
+    the beat (the accent's, or the others') and fades through it."""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.swing = display.Swing()
+        self.arm = 0.0  # de -1 (izquierda) a 1 (derecha)
+        self.bpm = tempo.DEFAULT_BPM
+        self.accent = True
+        self.tick: Tick | None = None
+        self.glow = 0.0
+        self.setMinimumHeight(140)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+
+    def set_tempo(self, bpm: int, accent: bool) -> None:
+        self.bpm, self.accent = bpm, accent
+        self.update()
+
+    def show_position(self, tick: Tick | None, phase: float) -> None:
+        arm = self.swing.at(tick, phase)
+        # (solo se vuelve a pintar si algo se movió de verdad)
+        if abs(arm - self.arm) > 0.002 or tick != self.tick:
+            self.arm, self.tick, self.glow = arm, tick, 1.0 - phase if tick is not None else 0.0
+            self.update()
+
+    def paintEvent(self, event) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, h = self.width(), self.height()
+        pivot = QPointF(w / 2, h - 10)
+        length = max(20.0, h - 26)
+        ink = self.palette().color(self.foregroundRole())
+        # La escala: un arco tenue por donde pasa la punta, con una marca en el centro y en cada lado
+        faint = QColor(ink)
+        faint.setAlphaF(0.25)
+        p.setPen(QPen(faint, 1.5))
+        radius = length + 6
+        span = display.SWING
+        p.drawArc(QRectF(pivot.x() - radius, pivot.y() - radius, 2 * radius, 2 * radius),
+                  int((90 - span) * 16), int(2 * span * 16))
+        p.save()
+        p.translate(pivot)
+        for angle in (-span, 0.0, span):
+            p.save()
+            p.rotate(angle)
+            p.drawLine(QPointF(0, -radius + 4), QPointF(0, -radius - 4))
+            p.restore()
+        # la varilla, inclinada según el brazo
+        p.rotate(self.arm * span)
+        p.setPen(QPen(ink, 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        p.drawLine(QPointF(0, 0), QPointF(0, -length))
+        # The weight: where the tempo puts it, lit in the colour of the beat heard
+        y = -length * (0.25 + 0.7 * display.weight_height(self.bpm))
+        tick = self.tick
+        color = ACCENT if tick is not None and tick.beat == 0 and self.accent else BEAT
+        p.setPen(QPen(color, 2))
+        if tick is not None:
+            fill = QColor(color)
+            fill.setAlphaF(0.25 + 0.75 * self.glow)
+            p.setBrush(fill)
+        else:
+            p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawRoundedRect(QRectF(-15, y - 9, 30, 18), 4, 4)
+        p.restore()
+        # el eje, encima de todo
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(ink)
+        p.drawEllipse(pivot, 5, 5)
         p.end()
 
 
@@ -218,6 +300,9 @@ class Window(QMainWindow):
         row.addWidget(self.bpm_box)
         layout.addLayout(row)
 
+        # el péndulo (se oculta en el menú, o con la P) y los pulsos
+        self.pendulum = PendulumView()
+        layout.addWidget(self.pendulum, 2)
         self.beat_view = BeatView()
         layout.addWidget(self.beat_view, 1)
         self.bar_label = QLabel()
@@ -289,6 +374,19 @@ class Window(QMainWindow):
         tap = QAction(tr("Tap the tempo") + "\tT", self)
         tap.triggered.connect(self.tap)
         menu.addAction(tap)
+        # La animación, una de varias (la P pasa a la siguiente; como la T, en keyPressEvent)
+        animations = menu.addMenu(tr("&Animation"))
+        group = QActionGroup(self)
+        self.animation_actions: dict[str, QAction] = {}
+        for kind in settings_mod.ANIMATIONS:
+            action = animations.addAction(tr(display.ANIMATION_LABELS[kind]))
+            action.setCheckable(True)
+            group.addAction(action)
+            action.triggered.connect(lambda _=False, k=kind: self.change(animation=k))
+            self.animation_actions[kind] = action
+        animations.addSeparator()
+        hint = animations.addAction(tr("The next one") + "\tP")
+        hint.triggered.connect(lambda: self.apply(display.step(self._s, "animation").validated()))
         menu.addSeparator()
         prefs = QAction(tr("Settings…"), self)
         prefs.setShortcut(QKeySequence.StandardKey.Preferences)
@@ -305,12 +403,14 @@ class Window(QMainWindow):
         help_menu.addAction(about)
 
     def keyPressEvent(self, event) -> None:
-        """The keys that no control took: Space, T, V, the arrows and Page Up / Page Down."""
+        """The keys that no control took: Space, T, V, P, the arrows and Page Up / Page Down."""
         key = event.key()
         if key == Qt.Key.Key_Space and not event.isAutoRepeat():
             self.toggle()
         elif key == Qt.Key.Key_V and not event.isAutoRepeat():
             self.change(boost=not self._s.boost)
+        elif key == Qt.Key.Key_P and not event.isAutoRepeat():
+            self.apply(display.step(self._s, "animation").validated())
         elif key == Qt.Key.Key_T and not event.isAutoRepeat():
             self.tap()
         elif key in STEPS:
@@ -335,6 +435,9 @@ class Window(QMainWindow):
             self.boost.setChecked(s.boost)
             self.show_boost(s)
             self.beat_view.set_bar(s.beats, s.subdivision, s.accent)
+            self.pendulum.set_tempo(s.bpm, s.accent)
+            self.pendulum.setVisible(s.animation == "pendulum")
+            self.animation_actions[s.animation].setChecked(True)
         finally:
             self._loading = False
         self.play_button.setText(tr("Stop") if self.playing else tr("Start"))
@@ -430,6 +533,7 @@ class Window(QMainWindow):
             self.metronome = None
         self.play_button.setText(tr("Start"))
         self.beat_view.show_tick(None, 0.0)
+        self.pendulum.show_position(None, 0.0)
         self.bar_label.setText("")
 
     def closeEvent(self, event) -> None:
@@ -443,16 +547,12 @@ class Window(QMainWindow):
         m = self.metronome
         if m is None:
             return
-        now = time.monotonic()
-        t = m.current(now)
+        t, phase = m.position(time.monotonic())
         if t is None:
             return
-        # the glow goes from 1 down to 0 between one beat and the next
-        heard = m.heard_frame(now) or t.frame
-        beat = m.rate * 60.0 / self._s.bpm
-        start = t.frame - t.sub * beat / max(1, self._s.subdivision)
-        glow = max(0.0, 1.0 - (heard - start) / beat)
-        self.beat_view.show_tick(t, glow)
+        # the glow goes from 1 down to 0 between one beat and the next; the pendulum crosses over in that time
+        self.beat_view.show_tick(t, 1.0 - phase)
+        self.pendulum.show_position(t, phase)
         self.bar_label.setText(tr("bar {number}", number=t.bar + 1))
 
 
@@ -478,7 +578,8 @@ def run(s: Settings, factory=Metronome) -> int:
     if ICON.is_file():
         app.setWindowIcon(QIcon(str(ICON)))
     win = Window(s, factory)
-    win.resize(460, 560)
+    # (más alta con el péndulo)
+    win.resize(460, 720 if s.animation == "pendulum" else 560)
     win.show()
     # (el foco, en la ventana y no en una casilla: así las flechas y el espacio llegan a ella)
     win.centralWidget().setFocus()

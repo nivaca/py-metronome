@@ -11,6 +11,8 @@ La primera versión.
   semicorcheas).
 - Cuatro sonidos (madera, caja china, pitido, clic), un volumen con
   refuerzo (de ×1,2 a ×3), y el tempo marcado a golpes con el pulso.
+- Un péndulo en la ventana y en la terminal, que llega a un lado en cada
+  pulso que se oye.
 - Cada golpe en su muestra exacta, sin deriva; cada cambio se oye desde el
   golpe siguiente.
 - Una ventana (PySide6), la terminal a pantalla completa (curses) y la

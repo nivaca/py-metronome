@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from py_metronome import tempo
+import pytest
+
+from py_metronome import display, tempo
+from py_metronome.engine import Tick
 
 
 def test_clamp():
@@ -54,3 +57,23 @@ def test_tap_limits():
     t = tempo.TapTempo()
     t.tap(0.0)
     assert t.tap(1.9) == 32
+
+
+def test_swing_reaches_a_side_on_each_beat():
+    """El brazo llega a un lado en cada pulso y cruza al otro durante el pulso; parado, de pie."""
+    swing = display.Swing()
+    assert swing.at(None, 0.0) == 0.0
+    assert swing.at(Tick(0, 0, 0, 0), 0.0) == pytest.approx(-1.0)  # el primero, a la izquierda
+    assert swing.at(Tick(0, 0, 0, 0), 0.5) == pytest.approx(0.0, abs=1e-9)
+    # (una subdivisión no lo cambia de lado)
+    assert swing.at(Tick(0, 0, 0, 1), 0.99) == pytest.approx(1.0, abs=1e-3)
+    assert swing.at(Tick(0, 0, 1, 0), 0.0) == pytest.approx(1.0)
+    assert swing.at(Tick(0, 0, 2, 0), 0.0) == pytest.approx(-1.0)
+    assert swing.at(Tick(0, 0, 2, 0), 1.7) == pytest.approx(1.0)  # (la fase se queda en 0..1)
+    assert swing.at(None, 0.0) == 0.0 and swing.side == -1
+
+
+def test_weight_high_when_slow():
+    assert display.weight_height(tempo.MIN_BPM) == pytest.approx(1.0)
+    assert display.weight_height(tempo.MAX_BPM) == pytest.approx(0.0)
+    assert display.weight_height(60) > display.weight_height(120)

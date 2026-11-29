@@ -11,6 +11,8 @@ The first version.
   sixteenths).
 - Four sounds (wood, woodblock, beep, click), a volume with a boost
   (×1.2 to ×3), and the tempo tapped with the beat.
+- A pendulum in the window and the terminal, which reaches a side on each
+  beat heard.
 - Each click on its exact sample, without drift; every change heard from
   the next click.
 - A window (PySide6), a full-screen terminal (curses) and a command line,

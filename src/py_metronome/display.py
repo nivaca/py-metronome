@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 
 from . import settings as settings_mod
@@ -12,6 +13,7 @@ from .settings import Settings
 # Los textos de las listas, en inglés (las claves de su traducción)
 SUBDIVISION_LABELS = {1: "No subdivision", 2: "Eighths", 3: "Triplets", 4: "Sixteenths"}
 SOUND_LABELS = {"wood": "Wood", "woodblock": "Woodblock", "beep": "Beep", "click": "Click"}
+ANIMATION_LABELS = {"pendulum": "Pendulum", "none": "No animation"}
 
 # Beat marks: the one heard, and the others
 ON, OFF = "●", "○"
@@ -83,8 +85,44 @@ def step(s: Settings, key: str) -> Settings | None:
         return replace(s, sound=sounds.SOUNDS[(sounds.SOUNDS.index(s.sound) + 1) % len(sounds.SOUNDS)])
     if key == "boost":
         return replace(s, boost=not s.boost)
+    if key == "animation":
+        kinds = settings_mod.ANIMATIONS
+        return replace(s, animation=kinds[(kinds.index(s.animation) + 1) % len(kinds)])
     if key in ("louder", "softer"):
         # in steps of a tenth, kept within 0..1
         volume = round(s.volume + (0.1 if key == "louder" else -0.1), 2)
         return replace(s, volume=min(1.0, max(0.0, volume)))
     return None
+
+
+# El péndulo: el ángulo mayor de la varilla, a cada lado (grados)
+SWING = 30.0
+
+
+class Swing:
+    """Where the arm of the pendulum is, from -1 (left) to 1 (right). It reaches a side on each beat heard, and
+    swings to the other one through the beat, slowing at the ends as a pendulum does; stopped, it stands up."""
+
+    def __init__(self) -> None:
+        self.side = -1
+        self.beat: tuple[int, int] | None = None  # (compás, pulso) del último pulso oído
+
+    def at(self, tick, phase: float) -> float:
+        """The arm for TICK (the last click heard, or None if stopped) and PHASE (0 to 1 through its beat)."""
+        if tick is None:
+            # parado: de pie, y el primer pulso caerá a la izquierda
+            self.side, self.beat = -1, None
+            return 0.0
+        beat = (tick.bar, tick.beat)
+        if beat != self.beat:
+            # Each new beat sends it from the side it reached to the other one
+            if self.beat is not None:
+                self.side = -self.side
+            self.beat = beat
+        return self.side * math.cos(math.pi * min(1.0, max(0.0, phase)))
+
+
+def weight_height(bpm: int) -> float:
+    """Where the weight sits on the rod, from 0 (by the pivot) to 1 (the top): high for a slow tempo, low for a
+    fast one, as on a mechanical metronome (on a scale of ratios, as its marks are)."""
+    return 1.0 - math.log(bpm / tempo.MIN_BPM) / math.log(tempo.MAX_BPM / tempo.MIN_BPM)

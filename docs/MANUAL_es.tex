@@ -199,6 +199,8 @@ por esa sesión, salvo que se añada \texttt{-{}-save}
 \item[Los mandos del tempo] la barra, los botones $-$ y $+$ (un pulso por
   minuto más lento o más rápido) y la casilla, donde puede escribirse un
   tempo.
+\item[El péndulo] una varilla que llega a un lado en cada pulso que se
+  oye (sección~\ref{sec:pendulum}).
 \item[Los pulsos] un círculo por cada pulso del compás, el acentuado en
   naranja y los demás en azul. El pulso que suena se enciende y se va
   apagando a lo largo del pulso, para que el ojo pueda seguirlo. Debajo, un
@@ -232,6 +234,7 @@ Tecla & Qué hace\\
 \key{Av Pág / Re Pág} & 10 BPM más lento / más rápido \\
 \key{↓ / ↑} & Más suave / más fuerte, en una décima del volumen \\
 \key{V} & El refuerzo del volumen, encendido o apagado \\
+\key{P} & La siguiente animación: el péndulo, o ninguna \\
 \key{T} & Marcar el tempo \\
 \key{Ctrl+Q} & Salir \\
 \bottomrule
@@ -240,6 +243,31 @@ Tecla & Qué hace\\
 \noindent El menú \menu{Metrónomo} tiene lo mismo, y los ajustes
 (sección~\ref{sec:settings}); \menu{Ayuda\then Acerca de py-metronome} da
 la versión.
+
+\section{El péndulo}
+\label{sec:pendulum}
+
+\index{péndulo}%
+Encima de los pulsos, la ventana dibuja el péndulo de un metrónomo
+mecánico: una varilla sobre un eje abajo, con una pesa. Mientras suena, la
+varilla llega a un lado justo cuando se oye un pulso y pasa al otro a lo
+largo del pulso, frenando en los extremos como un péndulo; el primer pulso
+cae a la izquierda. El ojo puede seguirlo de lejos y ver venir el pulso
+siguiente, cosa que los círculos no muestran. Parado, queda de pie.
+
+\index{péndulo!pesa}%
+Como en un metrónomo mecánico, la pesa está arriba en la varilla para un
+tempo lento y abajo para uno rápido. Se enciende con cada pulso, naranja
+en el acento y azul en los demás, y se va apagando a lo largo del pulso,
+como los círculos. Las subdivisiones no lo mueven: marca solo los pulsos.
+
+\index{animación}%
+El péndulo es la animación que el programa muestra si no se cambia.
+\menu{Metrónomo\then Animación} elige otra, o ninguna, y la tecla \key{P}
+pasa a la siguiente; la elección se guarda (y \texttt{-{}-animation none}
+la da desde la línea de órdenes). La terminal dibuja el péndulo al lado de
+las cifras grandes del tempo (sección~\ref{sec:tui}), con puntos braille,
+y allí la tecla \key{p} hace lo mismo.
 
 \section{El tempo}
 \label{sec:tempo}
@@ -378,8 +406,9 @@ configuración.
 
 \index{terminal}\index{tui@TUI}%
 \texttt{py-metronome tui} muestra, en toda la terminal, lo mismo que la
-ventana: el tempo en cifras grandes con su nombre, una casilla por pulso
-(el acento en amarillo, llena la que suena), los golpes de la subdivisión,
+ventana: el tempo en cifras grandes con su nombre y, a su lado, el
+péndulo (dibujado con puntos braille, si la terminal es bastante ancha),
+una casilla por pulso (el acento en amarillo, llena la que suena), los golpes de la subdivisión,
 el número del compás y una línea con el compás y el sonido. Empieza a
 sonar en el acto; con \texttt{-{}-paused} espera la barra espaciadora.
 
@@ -405,6 +434,7 @@ Tecla & Qué hace\\
 \key{k} & El siguiente sonido: madera, caja china, pitido, clic \\
 \key{+ / -} & Más fuerte / más suave, como \key{↑ / ↓} \\
 \key{v} & El refuerzo del volumen, encendido o apagado \\
+\key{p} & La siguiente animación: péndulo, ninguna \\
 \key{l} & El siguiente idioma de la interfaz \\
 \key{q} & Salir \\
 \bottomrule
@@ -479,6 +509,7 @@ Opción & Qué hace\\
 \texttt{-{}-keep-awake}, \texttt{-{}-no-keep-awake} & el ruido débil para los auriculares Bluetooth, o silencio de verdad\\
 \texttt{-{}-bars N} & \texttt{cli}: parar tras N compases\\
 \texttt{-{}-wav ARCHIVO} & \texttt{cli}: escribir los golpes en un archivo WAV en vez de tocarlos\\
+\texttt{-{}-animation} & \texttt{gui}, \texttt{tui}: \texttt{pendulum} (péndulo) o \texttt{none} (ninguna)\\
 \texttt{-{}-paused} & \texttt{tui}: empezar parado, esperando la barra espaciadora\\
 \texttt{-{}-language} & \texttt{es} o \texttt{en}\\
 \texttt{-{}-save} & guardar las opciones dadas como la configuración nueva\\

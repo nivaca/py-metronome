@@ -81,6 +81,8 @@ def parser() -> argparse.ArgumentParser:
     g.add_argument("--wav", metavar=tr("FILE"),
                    help=tr("cli: write the clicks to a WAV file instead of playing them ({bars} bars unless "
                            "--bars is given)", bars=8))
+    g.add_argument("--animation", choices=settings_mod.ANIMATIONS,
+                   help=tr("gui, tui: the animation beside the beats: pendulum (the default) or none"))
     g.add_argument("--paused", action="store_true", help=tr("tui: start stopped, waiting for the space bar"))
     g.add_argument("--language", choices=list(interface.names()),
                    help=tr("the language of the interface (default: the system's)"))
@@ -110,7 +112,8 @@ def apply(args: argparse.Namespace, base: Settings) -> Settings:
     if args.bars is not None and args.bars < 1:
         raise ValueError(tr("--bars must be 1 or more"))
     # las demás, tal como vienen (argparse ya las revisó)
-    for name in ("subdivision", "accent", "sound", "boost", "boost_factor", "device", "keep_awake", "language"):
+    for name in ("subdivision", "accent", "sound", "boost", "boost_factor", "device", "keep_awake", "animation",
+                 "language"):
         value = getattr(args, name)
         if value is not None:
             setattr(s, name, value)

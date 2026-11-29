@@ -21,6 +21,8 @@ SUBDIVISIONS = (1, 2, 3, 4)
 # Por cuánto puede multiplicar el sonido el refuerzo del volumen, y el de siempre (como en py-slowdown)
 BOOSTS = (1.2, 1.5, 1.8, 2.0, 2.5, 3.0)
 BOOST = 1.8
+# Las animaciones que pueden acompañar a los pulsos en la ventana y en la terminal ("none": ninguna)
+ANIMATIONS = ("pendulum", "none")
 
 
 @dataclass
@@ -34,7 +36,8 @@ class Settings:
     boost: the volume boost on; boost_factor: how much it multiplies the
     sound (one of BOOSTS), the volume keeping its number.
     keep_awake: a very faint noise between the clicks, so that Bluetooth
-    headphones do not fall asleep and swallow them. language: of the
+    headphones do not fall asleep and swallow them. animation: the one shown
+    in the window and the terminal (one of ANIMATIONS). language: of the
     interface ("en", "es"; "" follows the system's).
     """
 
@@ -48,6 +51,7 @@ class Settings:
     boost_factor: float = BOOST
     device: str | None = None
     keep_awake: bool = True
+    animation: str = "pendulum"
     language: str = ""
 
     def validated(self) -> Settings:
@@ -70,6 +74,7 @@ class Settings:
             "boost_factor": lambda v: not isinstance(v, bool) and float(v) in BOOSTS,
             "device": lambda v: v is None or isinstance(v, str),
             "keep_awake": lambda v: isinstance(v, bool),
+            "animation": lambda v: v in ANIMATIONS,
             "language": lambda v: v == "" or v in interface.names(),
         }
         for f in fields(Settings):

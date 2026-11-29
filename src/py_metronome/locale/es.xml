@@ -72,8 +72,8 @@
     <tr>Acentuar el primer pulso, o no</tr>
   </text>
   <text>
-    <en>b beats   s subdivision   a accent   k sound   v boost   l language   q quit</en>
-    <tr>b pulsos   s subdivisión   a acento   k sonido   v refuerzo   l idioma   q salir</tr>
+    <en>b beats   s subdivision   a accent   k sound   v boost   p animation   l language   q quit</en>
+    <tr>b pulsos   s subdivisión   a acento   k sonido   v refuerzo   p animación   l idioma   q salir</tr>
   </text>
   <text>
     <en>bar</en>
@@ -470,5 +470,29 @@
   <text>
     <en>(the loudest clicks are cut off: they may distort)</en>
     <tr>(los golpes más fuertes se recortan: pueden distorsionar)</tr>
+  </text>
+  <text>
+    <en>&amp;Animation</en>
+    <tr>&amp;Animación</tr>
+  </text>
+  <text>
+    <en>Pendulum</en>
+    <tr>Péndulo</tr>
+  </text>
+  <text>
+    <en>No animation</en>
+    <tr>Sin animación</tr>
+  </text>
+  <text>
+    <en>The next one</en>
+    <tr>La siguiente</tr>
+  </text>
+  <text>
+    <en>The next animation: pendulum, none</en>
+    <tr>La siguiente animación: péndulo, ninguna</tr>
+  </text>
+  <text>
+    <en>gui, tui: the animation beside the beats: pendulum (the default) or none</en>
+    <tr>gui, tui: la animación junto a los pulsos: pendulum (péndulo, por omisión) o none (ninguna)</tr>
   </text>
 </interface>

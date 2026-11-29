@@ -200,3 +200,24 @@ def test_boost(win):
     dlg.boost_factor.setCurrentIndex(dlg.boost_factor.findData(2.5))
     win.apply(dlg.apply_to(win.settings))
     assert win.settings.boost_factor == 2.5 and "times 2.5" in win.boost.toolTip()
+
+
+def test_pendulum(win):
+    """The pendulum swings while it plays and stands up when stopped; P or the menu Animation choose another
+    animation, or none (saved)."""
+    assert win.pendulum.isVisible() and win.animation_actions["pendulum"].isChecked()
+    win.start()
+    wait(0.6)
+    assert win.pendulum.tick is not None and abs(win.pendulum.arm) > 0
+    win.stop()
+    assert win.pendulum.arm == 0.0 and win.pendulum.tick is None
+    central = win.centralWidget()
+    central.setFocus()
+    QTest.keyClick(central, Qt.Key.Key_P)
+    assert win.settings.animation == "none" and not win.pendulum.isVisible()
+    assert win.animation_actions["none"].isChecked() and not win.animation_actions["pendulum"].isChecked()
+    win.animation_actions["pendulum"].trigger()
+    assert win.settings.animation == "pendulum" and win.pendulum.isVisible()
+    assert settings.load().animation == "pendulum"
+    # (pinta sin errores, también parado)
+    win.pendulum.grab()

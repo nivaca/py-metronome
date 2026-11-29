@@ -114,3 +114,26 @@ def test_whole_program_in_a_terminal(config_home):
 def test_v_is_boost():
     assert tui.KEYMAP[ord("v")] == "boost"
     assert tui.step(Settings(), "boost").boost is True
+
+
+def test_pendulum_cells():
+    """Upright, a column of Braille dots over the pivot; to a side, leaning that way; the weight where its height
+    says, never off the rod."""
+    up = tui.pendulum_cells(0.0, 1.0)
+    assert up[0] == (0, 0, "┴", "pivot")
+    # (el eje no lo tapa nada)
+    assert all(r > 0 for r, _, _, part in tui.pendulum_cells(1.0, 0.0) if part != "pivot")
+    rod = [c for c in up if c[3] == "rod"]
+    assert all(dx == 0 and "\u2800" < ch <= "\u28ff" for _, dx, ch, _ in rod)
+    assert max(r for r, _, _, _ in up) == tui.ROD
+    assert up[-1][3] == "weight" and up[-1][0] >= tui.ROD - 1
+    right, left = tui.pendulum_cells(1.0, 0.0), tui.pendulum_cells(-1.0, 0.0)
+    assert max(dx for _, dx, _, _ in right) > 0 and max(dx for _, dx, _, _ in left) == 0
+    assert min(dx for _, dx, _, _ in left) < 0
+    assert right[-1][3] == "weight" and right[-1][0] <= 2
+    # (cada celda de la varilla, contigua a otra: una línea sin huecos)
+    cells = {(r, c) for r, c, _, _ in tui.pendulum_cells(0.6, 0.5)}
+    assert all(any(abs(r - r2) <= 1 and abs(c - c2) <= 1 for r2, c2 in cells if (r2, c2) != (r, c)) for r, c in cells)
+    assert tui.KEYMAP[ord("p")] == "animation"
+    assert tui.step(Settings(), "animation").animation == "none"
+    assert tui.step(Settings(animation="none"), "animation").animation == "pendulum"

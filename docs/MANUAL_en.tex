@@ -191,6 +191,8 @@ session only, unless \texttt{-{}-save} is added (section~\ref{sec:files}).
   (section~\ref{sec:tempo}).
 \item[The tempo controls] the slider, the buttons $-$ and $+$ (one beat per
   minute slower or faster) and the box, where a tempo can be typed.
+\item[The pendulum] a rod that reaches a side on each beat heard
+  (section~\ref{sec:pendulum}).
 \item[The beats] a circle for each beat of the bar, the accented one in
   orange and the others in blue. The beat heard lights up and fades through
   the beat, so that the eye can follow the pulse. Under them, a dot for each
@@ -222,6 +224,7 @@ Key & What it does\\
 \key{Page Down / Page Up} & Slower / faster by 10 BPM \\
 \key{↓ / ↑} & Softer / louder, by a tenth of the volume \\
 \key{V} & The volume boost, on or off \\
+\key{P} & The next animation: the pendulum, or none \\
 \key{T} & Tap the tempo \\
 \key{Ctrl+Q} & Quit \\
 \bottomrule
@@ -230,6 +233,32 @@ Key & What it does\\
 \noindent The menu \menu{Metronome} has the same, and the settings
 (section~\ref{sec:settings}); \menu{Help\then About py-metronome} gives the
 version.
+
+\section{The pendulum}
+\label{sec:pendulum}
+
+\index{pendulum}%
+Above the beats, the window draws the pendulum of a mechanical metronome:
+a rod on a pivot at the bottom, with a weight on it. While it plays, the
+rod reaches one side exactly when a beat is heard, and swings to the other
+side through the beat, slowing down at the ends as a pendulum does; the
+first beat falls on the left. The eye can follow it from afar, and see the
+next beat coming, which the circles do not show. Stopped, it stands
+upright.
+
+\index{pendulum!weight}%
+As on a mechanical metronome, the weight sits high on the rod for a slow
+tempo and low for a fast one. It lights up with each beat, in orange on
+the accent and in blue on the others, and fades through the beat, as the
+circles do. The subdivisions do not move it: it marks the beats only.
+
+\index{animation}%
+The pendulum is the animation that the program shows unless changed.
+\menu{Metronome\then Animation} chooses another, or none, and the key
+\key{P} goes to the next one; the choice is kept (and \texttt{-{}-animation
+none} gives it from the command line). The terminal draws the pendulum
+beside the large figures of the tempo (section~\ref{sec:tui}), with
+Braille dots, where the key \key{p} does the same.
 
 \section{The tempo}
 \label{sec:tempo}
@@ -361,8 +390,9 @@ settings.
 
 \index{terminal}\index{tui@TUI}%
 \texttt{py-metronome tui} shows, in the whole terminal, the same as the
-window: the tempo in large figures with its marking, a box for each beat
-(the accent in yellow, the one heard filled), the clicks of the
+window: the tempo in large figures with its marking and the pendulum
+beside them (drawn with Braille dots, if the terminal is wide enough), a
+box for each beat (the accent in yellow, the one heard filled), the clicks of the
 subdivision, the number of the bar, and a line with the bar and the sound.
 It starts playing at once; with \texttt{-{}-paused} it waits for the space
 bar.
@@ -389,6 +419,7 @@ Key & What it does\\
 \key{k} & The next sound: wood, woodblock, beep, click \\
 \key{+ / -} & Louder / softer, as \key{↑ / ↓} \\
 \key{v} & The volume boost, on or off \\
+\key{p} & The next animation: pendulum, none \\
 \key{l} & The next language of the interface \\
 \key{q} & Quit \\
 \bottomrule
@@ -461,6 +492,7 @@ Option & What it does\\
 \texttt{-{}-keep-awake}, \texttt{-{}-no-keep-awake} & the faint noise for Bluetooth headphones, or true silence\\
 \texttt{-{}-bars N} & \texttt{cli}: stop after N bars\\
 \texttt{-{}-wav FILE} & \texttt{cli}: write the clicks to a WAV file instead of playing them\\
+\texttt{-{}-animation} & \texttt{gui}, \texttt{tui}: \texttt{pendulum} or \texttt{none}\\
 \texttt{-{}-paused} & \texttt{tui}: start stopped, waiting for the space bar\\
 \texttt{-{}-language} & \texttt{en} or \texttt{es}\\
 \texttt{-{}-save} & keep the options given as the new settings\\

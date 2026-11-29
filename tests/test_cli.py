@@ -170,6 +170,10 @@ def test_boost_options(capsys):
         app.parser().parse_args(["cli", "--boost-factor", "1.7"])
 
 
+def test_animation_option():
+    assert app.apply(app.parser().parse_args(["tui", "--animation", "none"]), Settings()).animation == "none"
+
+
 def test_v_toggles_boost():
     assert cli.parse_keys(b"v") == ["boost"]
     out = Tty()

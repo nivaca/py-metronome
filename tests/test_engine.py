@@ -226,3 +226,18 @@ def test_boost_louder_and_cut_off():
     assert np.max(np.abs(boosted)) == pytest.approx(1.5 * np.max(np.abs(quiet)), rel=1e-4)
     loud = Clicker(Settings(volume=1.0, boost=True, boost_factor=3.0, keep_awake=False), RATE, lead=0.0).bars(1)
     assert np.max(np.abs(loud)) == pytest.approx(1.0)
+
+
+def test_position_through_the_beat():
+    """position(): the click heard and how far its beat has gone, also from a subdivision."""
+    m = Metronome(Settings(bpm=60, subdivision=2), rate=RATE)
+    m.clicker = Clicker(m.settings, RATE, lead=0.0)
+    m.clicker.render(RATE * 2)
+    m._sync = (100.0, 0, 0.0)  # el cuadro 0 suena en el instante 100
+    tick, phase = m.position(100.25)
+    assert (tick.beat, tick.sub) == (0, 0) and phase == pytest.approx(0.25)
+    tick, phase = m.position(100.75)
+    assert (tick.beat, tick.sub) == (0, 1) and phase == pytest.approx(0.75)
+    tick, phase = m.position(101.1)
+    assert tick.beat == 1 and phase == pytest.approx(0.1)
+    assert Metronome(Settings()).position() == (None, 0.0)

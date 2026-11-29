@@ -23,7 +23,8 @@ def program_texts() -> set[str]:
 
     texts.update(interface.key_of(t) for t in (app.DESCRIPTION, app.EPILOG, *tui.KEYS,
                                                 *display.SUBDIVISION_LABELS.values(),
-                                                *display.SOUND_LABELS.values()))
+                                                *display.SOUND_LABELS.values(),
+                                                *display.ANIMATION_LABELS.values()))
     texts.update(what for _, what in tui.KEY_ROWS)
     texts.update(interface.key_of(t) for t in interface.ARGPARSE_TEXTS)
     return texts

@@ -33,6 +33,9 @@ Qué hace
   cuenta desde el último golpe.
 - El pulso se muestra cuando se oye: se tiene en cuenta el retardo de la
   tarjeta de sonido.
+- Un péndulo, en la ventana y en la terminal, que llega a un lado en cada
+  pulso, con la pesa arriba en la varilla para un tempo lento y abajo para
+  uno rápido (la animación se elige, o ninguna).
 - Un ruido muy débil entre los golpes mantiene despiertos los auriculares
   Bluetooth, que si no se apagan y se tragan los primeros golpes (se puede
   quitar).
@@ -58,7 +61,7 @@ código fuente, con [uv](https://docs.astral.sh/uv/):
 Las opciones son las mismas en los tres modos: `--bpm` (o el número tras
 el modo), `--beats`, `--subdivision` (de 1 a 4), `--accent` y
 `--no-accent`, `--sound`, `--volume` (de 0 a 100), `--boost` y
-`--boost-factor`, `--device`,
+`--boost-factor`, `--animation`, `--device`,
 `--no-keep-awake` y `--language`. Cambian la configuración solo por esta
 vez, salvo que se dé `--save`.
 
@@ -72,7 +75,8 @@ El tempo se cambia con la barra, con los botones − y + o con la casilla, y
 con las teclas cuando ninguna casilla tiene el foco: ← y → de uno en uno,
 Av Pág y Re Pág de diez en diez. ↓ y ↑ cambian el volumen en una décima,
 y *Refuerzo* (o la V) hace más fuertes los golpes. La barra espaciadora
-empieza y para, y la T marca el tempo. El dispositivo de salida, el ruido
+empieza y para, la T marca el tempo y la P elige la siguiente animación
+(*Metrónomo → Animación*: el péndulo, o ninguna). El dispositivo de salida, el ruido
 para los auriculares, cuánto multiplica los golpes el *Refuerzo* y el
 idioma están en *Metrónomo → Ajustes*.
 
@@ -98,6 +102,7 @@ teclas:
 | k | El siguiente sonido: madera, caja china, pitido, clic |
 | + / - | Más fuerte / más suave, como ↑ / ↓ |
 | v | El refuerzo del volumen, encendido o apagado |
+| p | La siguiente animación: péndulo, ninguna |
 | l | El siguiente idioma de la interfaz |
 | q | Salir |
 
