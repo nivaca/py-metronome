@@ -80,6 +80,21 @@ for Windows and macOS, which GitHub makes, in `SHA256SUMS-installers`):
 `gpg --import RPM-GPG-KEY-py-metronome`, then `gpg --verify FILE.asc FILE`.
 
 
+On Android
+----------
+
+[py-metronome for Android](https://github.com/nivaca/py-metronome-android)
+(also on [Codeberg](https://codeberg.org/nivaca/py-metronome-android)) is
+this metronome for the phone: the same clicks, sounds, tap tempo and
+animations, written again in Kotlin, with the same settings, which can be
+copied between the two (on the phone, Settings > Copy the settings and
+Import settings). It needs Android 10 or later and no permission at all. Its
+signed APK is in its releases, and it is also in my F-Droid repository,
+`https://nivaca.codeberg.page/fdroid/repo`, and can be followed with
+Obtainium. The terminal, the command line and the choice of a sound card
+are only here.
+
+
 Running it from the source
 --------------------------
 
