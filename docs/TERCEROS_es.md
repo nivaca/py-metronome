@@ -5,7 +5,7 @@ Software libre que usa py-metronome
 
 py-metronome es software libre, bajo la Licencia Pública General de GNU,
 versión 3 o posterior (GPL-3.0-or-later). Está construido sobre el software
-libre de esta lista. Las versiones son las de py-metronome 0.1.0 (tal como
+libre de esta lista. Las versiones son las de py-metronome 0.1.1 (tal como
 las resuelve `uv.lock`); `uv tree` muestra las de cualquier versión
 posterior. Las licencias van como identificadores SPDX, tal como cada
 proyecto las declara.

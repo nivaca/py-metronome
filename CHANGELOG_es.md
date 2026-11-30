@@ -2,6 +2,13 @@
 
 Los cambios de cada versión de py-metronome.
 
+## 0.1.1 — 2026-11-29
+
+- Un ícono nuevo: un péndulo detenido en un extremo de su vaivén, con un
+  fantasma tenue en el otro, y debajo cuatro pulsos, el primero acentuado.
+  Se lee mejor que la pirámide en los tamaños pequeños de una barra de
+  tareas o de un menú.
+
 ## 0.1.0 — 2026-11-29
 
 La primera versión.

@@ -337,7 +337,11 @@ does not have, so even `cli --wav` would have failed there; they are now
 imported where they are used, and Windows reads the keys with `msvcrt`.
 The terminal interface needs curses, which Windows' Python lacks:
 the `windows-curses` package gives it, only on Windows.  The icons of
-every size are drawn from the SVG by Inkscape; the manual pages are made
+every size are drawn from the SVG by Inkscape.  The first icon was a
+pyramid metronome, which at 16 or 24 pixels became a thin orange
+triangle like many others; it was replaced by what a metronome does
+rather than what it looks like: a pendulum at one end of its swing, a
+faint ghost at the other, and four beats under it, the first accented; the manual pages are made
 from the program's own help, so that they cannot say anything it does not.
 
 Testing

@@ -2,6 +2,13 @@
 
 All notable changes to py-metronome.
 
+## 0.1.1 — 2026-11-29
+
+- A new icon: a pendulum caught at one end of its swing, with a faint
+  ghost at the other end, and under it four beats, the first one accented.
+  It reads better at the small sizes of a taskbar or a menu than the
+  pyramid did.
+
 ## 0.1.0 — 2026-11-29
 
 The first version.

@@ -1,4 +1,4 @@
-# py-metronome 0.1.0: descripción
+# py-metronome 0.1.1: descripción
 
 ## Análisis
 

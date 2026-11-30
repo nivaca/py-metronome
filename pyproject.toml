@@ -1,6 +1,6 @@
 [project]
 name = "py-metronome"
-version = "0.1.0"
+version = "0.1.1"
 description = "A metronome with accents, subdivisions and tap tempo, in a window, a terminal or a command line"
 readme = "README.md"
 license = "GPL-3.0-or-later"
