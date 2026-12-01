@@ -5,12 +5,10 @@
 #   Windows   py-metronome-VERSION-windows-x64-setup.exe   (Inno Setup)
 #   macOS     py-metronome-VERSION-macos-arm64.dmg, -macos-x86_64.dmg
 #
-# They are not published any more (since December 2026): whoever needs one
-# makes it with tools/bundle-installer.py on that system. Run by hand on a
-# branch ("Run workflow"), this checks that they still build, and keeps them
-# only as artifacts of the run. (Run on a tag, the job "release" would still
-# add them to the release: don't.) The installer for Linux is made and signed
-# by tools/release.py.
+# They are not published (since December 2026): whoever needs one makes it
+# with tools/bundle-installer.py on that system. Run by hand ("Run workflow"),
+# this checks that they still build, and keeps them only as artifacts of the
+# run. The installer for Linux is made and signed by tools/release.py.
 #
 # Trying them needs no sound card: packaging/installer/check.py and
 # "py-metronome cli --wav" write the clicks to a file.
@@ -18,11 +16,11 @@
 name: installers
 
 on:
-  # (solo a mano, en una rama: los instaladores ya no se publican)
+  # (solo a mano: los instaladores ya no se publican)
   workflow_dispatch:
 
 permissions:
-  contents: write             # (to add them to the release)
+  contents: read              # (solo lee el código; nada se sube a una versión)
 
 jobs:
   windows:
@@ -126,33 +124,3 @@ jobs:
         with:
           name: installer-macos-${{ matrix.arch }}
           path: build/installers/*.dmg
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/')
-    needs: [windows, macos]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: installer-*
-          path: installers
-          merge-multiple: true
-      - name: Add them to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          # tools/release.py hace la versión (con los archivos firmados) después de subir la etiqueta:
-          # aquí se la espera, publicada, y nunca se hace, o las dos se harían a la vez
-          draft=""
-          for i in $(seq 1 120); do
-            draft="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || true)"
-            [ "$draft" = false ] && break
-            sleep 30
-          done
-          if [ "$draft" != false ]; then
-            echo "There is no release of $TAG after an hour: make it with tools/release.py, then run this again."
-            exit 1
-          fi
-          gh release upload "$TAG" installers/* --clobber

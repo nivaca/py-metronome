@@ -38,11 +38,10 @@
 3. The installers for Windows and macOS are not published (since
    December 2026): whoever needs one makes it with
    `tools/bundle-installer.py` on that system (below). To see that they
-   still build, run `.github/workflows/installers.yml` by hand on a
-   branch ("Run workflow" on GitHub): it makes them, installs each one,
-   tries it and removes it, and keeps them only as artifacts of the run.
-   Don't run it on a tag, and don't use `tools/release.py --installers`,
-   which would add them to the release.
+   still build, run `.github/workflows/installers.yml` by hand ("Run
+   workflow" on GitHub): it makes them, installs each one, tries it and
+   removes it, and keeps them only as artifacts of the run. Nothing of it
+   goes to a release.
 
 ## What the RPM build needs
 
