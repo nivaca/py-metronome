@@ -321,8 +321,8 @@ the installed package, in parallel, and which Copr builds again for each
 Fedora; an AppImage, with its own Python and a PortAudio compiled with zig
 for old systems, and from it a Debian package, for the APT repository of
 my programs, and an installer for any Linux (`.run`); installers for
-Windows and macOS, which GitHub Actions makes on those systems when a tag
-is pushed, installs, tries and removes; and the wheel and the source.
+Windows and macOS, which GitHub Actions makes on those systems, installs,
+tries and removes; and the wheel and the source.
 Every file is signed with my key, and each signature is checked with only
 the published public key before anything is published; the tag is signed
 too.  `tools/release.py` does all of it, and sends the release to Zenodo.
@@ -343,6 +343,14 @@ triangle like many others; it was replaced by what a metronome does
 rather than what it looks like: a pendulum at one end of its swing, a
 faint ghost at the other, and four beats under it, the first accented; the manual pages are made
 from the program's own help, so that they cannot say anything it does not.
+
+At first the installers for Windows and macOS were made with every tag.
+From December 2026 I make them only for some versions, when I want them:
+`tools/release.py --installers` starts the workflow on the tag by hand,
+waits for it, and signs what it makes.  Each run of those builds is slow,
+half an hour or so, GitHub often has no Mac free for it, and most
+releases change little for those systems.  A release without them points
+to an earlier one that has them, or to the source.
 
 Testing
 -------
@@ -377,6 +385,6 @@ and in Spanish.  The keys of the command line were also tried in a
 pseudo-terminal with the real sound card.  The RPM, the AppImage, the
 Debian package and the installer for Linux were built here, and the
 AppImage and the installer were run; the installers for Windows and macOS
-were laid out here, and are built and tried on GitHub.  py-metronome has
+were laid out here, and are built and tried on GitHub, when they are made.  py-metronome has
 40 files of Python, with about 8450 lines, of which about 2200 are tests
 (the tools of the release are about 3400), and two user manuals in LaTeX.

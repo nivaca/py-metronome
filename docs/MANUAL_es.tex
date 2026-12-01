@@ -164,7 +164,9 @@ Las versiones están en GitHub y en Codeberg (las direcciones están en la
 primera página). Cada una trae los archivos que siguen, todos firmados:
 véase la sección~\ref{sec:signatures}. Los instaladores llevan todo lo que
 el programa necesita (su propio Python, Qt y PortAudio), así que no hay que
-instalar nada más.
+instalar nada más. Los de Windows y macOS solo vienen con algunas
+versiones: si una no los trae, tómelos de una anterior que los tenga, o
+instale el programa desde el código fuente (sección~\ref{sec:source}).
 
 \subsection{Windows}
 
@@ -236,6 +238,7 @@ terminal; cualquier otra orden u opción de la sección~\ref{sec:options}
 se da del mismo modo.
 
 \subsection{Desde el código fuente}
+\label{sec:source}
 
 \index{código fuente}\index{python@Python}\index{portaudio@PortAudio}%
 Con Python 3.14 o posterior y PortAudio del sistema (\texttt{sudo dnf
@@ -251,7 +254,8 @@ py-metronome} lo arranca en el acto.
 \index{firmas}%
 Cada archivo de una versión tiene su firma (\texttt{ARCHIVO.asc}), y
 \texttt{SHA256SUMS} da las sumas de todos, con su propia firma (las de los
-instaladores para Windows y macOS están en \texttt{SHA256SUMS-installers}).
+instaladores para Windows y macOS, cuando los hay, están en
+\texttt{SHA256SUMS-installers}).
 Se comprueban con la clave pública que se publica con la versión:
 
 \begin{quote}

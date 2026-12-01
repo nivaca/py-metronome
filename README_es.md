@@ -49,10 +49,13 @@ Qué hace
 Instalación
 -----------
 
-Cada versión, en [GitHub](https://github.com/nivaca/py-metronome/releases)
-y en [Codeberg](https://codeberg.org/nivaca/py-metronome/releases), trae
-instaladores con todo lo que el programa necesita (su propio Python, Qt y
-PortAudio), así que no hay que instalar nada más:
+Las versiones están en [GitHub](https://github.com/nivaca/py-metronome/releases)
+y en [Codeberg](https://codeberg.org/nivaca/py-metronome/releases). Sus
+instaladores traen todo lo que el programa necesita (su propio Python, Qt y
+PortAudio), así que no hay que instalar nada más. Los de Windows y macOS
+solo vienen con algunas versiones: si una no los trae, tómelos de una
+anterior que los tenga, o corra el programa [desde el código
+fuente](#cómo-correrlo-desde-el-código-fuente).
 
 - **Windows** 10 o posterior: `py-metronome-VERSIÓN-windows-x64-setup.exe`.
   Instala para usted solo, sin permisos de administrador (o para todos, si
@@ -81,7 +84,7 @@ PortAudio), así que no hay que instalar nada más:
 
 Cada archivo va firmado con la clave de `packaging/RPM-GPG-KEY-py-metronome`
 (`ARCHIVO.asc`, y `SHA256SUMS` con su firma; los de los instaladores para
-Windows y macOS, que hace GitHub, en `SHA256SUMS-installers`): `gpg
+Windows y macOS, cuando los hay, en `SHA256SUMS-installers`): `gpg
 --import RPM-GPG-KEY-py-metronome` y luego `gpg --verify ARCHIVO.asc
 ARCHIVO`.
 
