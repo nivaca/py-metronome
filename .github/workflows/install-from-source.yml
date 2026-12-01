@@ -3,8 +3,8 @@
 # makes (the version, and a bar of clicks written to a WAV file, which needs no
 # sound card); on Linux and macOS, runs the tests of the program (not those of
 # the packaging, which are Fedora's) against the program installed, in
-# parallel with tools/test.py. macOS and Windows (whose minutes count more)
-# only for tags, on Mondays and when started by hand.
+# parallel with tools/test.py. macOS and Windows only when started by hand: a
+# push and the Monday run test on Linux only.
 
 name: install from source
 
@@ -25,7 +25,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         others:
-          - ${{ github.event_name != 'push' || startsWith(github.ref, 'refs/tags/') }}
+          - ${{ github.event_name == 'workflow_dispatch' }}
         exclude:
           - os: macos-latest
             others: false
