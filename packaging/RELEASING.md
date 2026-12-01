@@ -35,23 +35,14 @@
    deleted at the end, once published: only the RPM is kept here, in
    `build/rpm/` and its copy in `dist/`.
 
-3. The installers for Windows and macOS are no longer made for each
-   release, only when wanted. Then:
-
-   ```bash
-   uv run python tools/release.py --installers
-   ```
-
-   This starts `.github/workflows/installers.yml` on GitHub on the tag
-   (the tag no longer starts it), which makes the installers for Windows
-   (Inno Setup) and macOS (a `.dmg` for Apple Silicon and one for Intel),
-   each on its own system, installs each one, tries it, removes it, and
-   adds them to the release. It waits for that (half an hour or so), then
-   downloads them, signs them here (`FILE.asc`, and
-   `SHA256SUMS-installers` with its signature), checks each signature with
-   the published key, and attaches the signatures to GitHub's release and
-   the installers with their signatures to Codeberg's. Then it deletes
-   `build/installers/`: the forges have them.
+3. The installers for Windows and macOS are not published (since
+   December 2026): whoever needs one makes it with
+   `tools/bundle-installer.py` on that system (below). To see that they
+   still build, run `.github/workflows/installers.yml` by hand on a
+   branch ("Run workflow" on GitHub): it makes them, installs each one,
+   tries it and removes it, and keeps them only as artifacts of the run.
+   Don't run it on a tag, and don't use `tools/release.py --installers`,
+   which would add them to the release.
 
 ## What the RPM build needs
 
@@ -69,8 +60,9 @@ whole RPM is built in under a minute.
 
 ## The installers for Windows and macOS
 
-`tools/bundle-installer.py` makes them, on their own systems (that is,
-on GitHub):
+`tools/bundle-installer.py` makes them, each on its own system (a Windows
+or a Mac of whoever wants one, or GitHub's machines in installers.yml); it
+needs uv, and on Windows Inno Setup (`ISCC.exe`; `--iscc` gives its path):
 
     uv run python tools/bundle-installer.py --system windows|macos [--arch arm64|x86_64] [--stage-only] [-o DIR]
 
@@ -89,7 +81,7 @@ installer, on unless unticked); on macOS the terminal interface and the
 command line are run as `py-metronome.app/Contents/MacOS/py-metronome tui`.
 They are not signed by Microsoft or Apple (that needs paid certificates),
 so SmartScreen and Gatekeeper warn the first time; the manuals say what to
-do. The only signatures are the GPG ones of `tools/release.py --installers`.
+do. Since they are not published, they carry no GPG signature either.
 
 ## The library in the AppImage and the Debian package
 

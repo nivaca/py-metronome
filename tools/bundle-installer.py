@@ -17,8 +17,8 @@ nada que compilar: las ruedas de sounddevice para Windows y macOS traen su propi
 * macOS: build/installers/py-metronome-VERSIÓN-macos-ARQ.dmg (arm64 o x86_64), una imagen de disco con py-metronome.app,
   que se arrastra a Aplicaciones. Necesita macOS (hdiutil y codesign).
 
-Van a build/installers, no a dist/ (que guarda solo el RPM, el ZIP y el tar.gz): se publican desde GitHub,
-y no hace falta guardarlos. El metrónomo no abre archivos, así que ninguno de los dos se asocia con tipos de archivo.
+Van a build/installers, no a dist/ (que guarda solo el RPM, el ZIP y el tar.gz). No se publican con las
+versiones: quien necesite uno lo hace con este script, en ese sistema (con uv; en Windows, también Inno Setup). El metrónomo no abre archivos, así que ninguno de los dos se asocia con tipos de archivo.
 
 Los paquetes de Python se instalan con el Python del instalador cuando este corre en el sistema para el que
 es (así se hace en GitHub, en .github/workflows/installers.yml); en otro sistema, con --stage-only, uv los

@@ -164,9 +164,24 @@ Las versiones están en GitHub y en Codeberg (las direcciones están en la
 primera página). Cada una trae los archivos que siguen, todos firmados:
 véase la sección~\ref{sec:signatures}. Los instaladores llevan todo lo que
 el programa necesita (su propio Python, Qt y PortAudio), así que no hay que
-instalar nada más. Los de Windows y macOS solo vienen con algunas
-versiones: si una no los trae, tómelos de una anterior que los tenga, o
-instale el programa desde el código fuente (sección~\ref{sec:source}).
+instalar nada más.
+
+\index{bundle-installer@\texttt{bundle-installer.py}}%
+Los instaladores para Windows y macOS que se describen abajo no se
+publican con las versiones: se hacen desde el código fuente, en ese
+sistema, con el script del proyecto (necesita uv,
+\url{https://docs.astral.sh/uv/}; en Windows, además, Inno Setup,
+\url{https://jrsoftware.org/isinfo.php}):
+
+\begin{quote}
+\texttt{uv run python tools/bundle-installer.py -{}-system windows}\\
+\texttt{uv run python tools/bundle-installer.py -{}-system macos}
+\end{quote}
+
+\noindent En macOS, \texttt{-{}-arch arm64} o \texttt{-{}-arch x86\_64}
+elige el procesador (por omisión, el de ese Mac). El instalador queda en
+\texttt{build/installers/}, sin firma del autor. El programa también se
+puede instalar desde el código fuente (sección~\ref{sec:source}).
 
 \subsection{Windows}
 
@@ -253,9 +268,7 @@ py-metronome} lo arranca en el acto.
 
 \index{firmas}%
 Cada archivo de una versión tiene su firma (\texttt{ARCHIVO.asc}), y
-\texttt{SHA256SUMS} da las sumas de todos, con su propia firma (las de los
-instaladores para Windows y macOS, cuando los hay, están en
-\texttt{SHA256SUMS-installers}).
+\texttt{SHA256SUMS} da las sumas de todos, con su propia firma.
 Se comprueban con la clave pública que se publica con la versión:
 
 \begin{quote}

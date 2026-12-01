@@ -47,12 +47,22 @@ Installing
 ----------
 
 The releases are on [GitHub](https://github.com/nivaca/py-metronome/releases)
-and [Codeberg](https://codeberg.org/nivaca/py-metronome/releases). Their
-installers carry all the program needs (their own Python, Qt and
-PortAudio), so nothing else has to be installed. Those for Windows and
-macOS come only with some versions: when a release lacks them, take them
-from an earlier release that has them, or run the program [from the
-source](#running-it-from-the-source).
+and [Codeberg](https://codeberg.org/nivaca/py-metronome/releases), with
+packages for Linux, the wheel and the source. Their installers carry all
+the program needs (their own Python, Qt and PortAudio), so nothing else
+has to be installed.
+
+The installers for Windows and macOS are not published: whoever wants one
+makes it from the source, on that system, with the script that I use
+(it needs [uv](https://docs.astral.sh/uv/); on Windows also
+[Inno Setup](https://jrsoftware.org/isinfo.php), on macOS nothing more):
+
+    uv run python tools/bundle-installer.py --system windows
+    uv run python tools/bundle-installer.py --system macos   # (--arch arm64 or x86_64; this Mac's by default)
+
+The installer is left in `build/installers/`. It carries no signature of
+mine. Otherwise, the program runs [from the
+source](#running-it-from-the-source) on both systems.
 
 - **Windows** 10 or later: `py-metronome-VERSION-windows-x64-setup.exe`. It
   installs for you alone, without administrator's rights (or for everyone,
@@ -78,8 +88,7 @@ source](#running-it-from-the-source).
 - The wheel and the source, for installing with pip.
 
 Every file is signed with the key in `packaging/RPM-GPG-KEY-py-metronome`
-(`FILE.asc`, and `SHA256SUMS` with its signature; those of the installers
-for Windows and macOS, when there are, in `SHA256SUMS-installers`):
+(`FILE.asc`, and `SHA256SUMS` with its signature):
 `gpg --import RPM-GPG-KEY-py-metronome`, then `gpg --verify FILE.asc FILE`.
 
 

@@ -5,11 +5,12 @@
 #   Windows   py-metronome-VERSION-windows-x64-setup.exe   (Inno Setup)
 #   macOS     py-metronome-VERSION-macos-arm64.dmg, -macos-x86_64.dmg
 #
-# With each tag that is pushed, they are added to the release of the tag once
-# tools/release.py has published it (it is waited for, never made here); then
-# tools/release.py --installers signs them and copies them to the other
-# forges. Run by hand ("Run workflow"), they are only kept as artifacts of the
-# run. (The installer for Linux is made and signed by tools/release.py.)
+# They are not published any more (since December 2026): whoever needs one
+# makes it with tools/bundle-installer.py on that system. Run by hand on a
+# branch ("Run workflow"), this checks that they still build, and keeps them
+# only as artifacts of the run. (Run on a tag, the job "release" would still
+# add them to the release: don't.) The installer for Linux is made and signed
+# by tools/release.py.
 #
 # Trying them needs no sound card: packaging/installer/check.py and
 # "py-metronome cli --wav" write the clicks to a file.
@@ -17,7 +18,7 @@
 name: installers
 
 on:
-  # (only by hand, no longer with each tag: tools/release.py --installers starts it on the tag)
+  # (solo a mano, en una rama: los instaladores ya no se publican)
   workflow_dispatch:
 
 permissions:

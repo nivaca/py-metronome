@@ -158,9 +158,23 @@ The releases are on GitHub and Codeberg (the addresses are on the first
 page). Each one has the files below, and every file is signed: see
 section~\ref{sec:signatures}. The installers carry all the program needs
 (their own Python, Qt and PortAudio), so nothing else has to be installed.
-Those for Windows and macOS come only with some versions: when a release
-lacks them, take them from an earlier release that has them, or install
-the program from the source (section~\ref{sec:source}).
+
+\index{bundle-installer@\texttt{bundle-installer.py}}%
+The installers for Windows and macOS described below are not published
+with the releases: they are made from the source, on that system, with
+the script of the project (it needs uv, \url{https://docs.astral.sh/uv/};
+on Windows also Inno Setup, \url{https://jrsoftware.org/isinfo.php}):
+
+\begin{quote}
+\texttt{uv run python tools/bundle-installer.py -{}-system windows}\\
+\texttt{uv run python tools/bundle-installer.py -{}-system macos}
+\end{quote}
+
+\noindent On macOS, \texttt{-{}-arch arm64} or \texttt{-{}-arch x86\_64}
+chooses the processor (by default, that of the Mac). The installer is left
+in \texttt{build/installers/}, and carries no signature of the author.
+The program can also be installed from the source
+(section~\ref{sec:source}).
 
 \subsection{Windows}
 
@@ -245,9 +259,8 @@ runs it at once.
 
 \index{signatures}%
 Each file of a release has a signature (\texttt{FILE.asc}), and
-\texttt{SHA256SUMS} lists the sums of all of them, with its own signature
-(those of the installers for Windows and macOS, when there are, are in
-\texttt{SHA256SUMS-installers}). They are checked with the public key
+\texttt{SHA256SUMS} lists the sums of all of them, with its own signature.
+They are checked with the public key
 published with the release:
 
 \begin{quote}

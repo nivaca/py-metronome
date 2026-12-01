@@ -50,12 +50,22 @@ Instalación
 -----------
 
 Las versiones están en [GitHub](https://github.com/nivaca/py-metronome/releases)
-y en [Codeberg](https://codeberg.org/nivaca/py-metronome/releases). Sus
-instaladores traen todo lo que el programa necesita (su propio Python, Qt y
-PortAudio), así que no hay que instalar nada más. Los de Windows y macOS
-solo vienen con algunas versiones: si una no los trae, tómelos de una
-anterior que los tenga, o corra el programa [desde el código
-fuente](#cómo-correrlo-desde-el-código-fuente).
+y en [Codeberg](https://codeberg.org/nivaca/py-metronome/releases), con
+paquetes para Linux, el wheel y el código fuente. Sus instaladores traen
+todo lo que el programa necesita (su propio Python, Qt y PortAudio), así
+que no hay que instalar nada más.
+
+Los instaladores para Windows y macOS no se publican: quien quiera uno lo
+hace desde el código fuente, en ese sistema, con el mismo script que uso
+yo (necesita [uv](https://docs.astral.sh/uv/); en Windows, además, [Inno
+Setup](https://jrsoftware.org/isinfo.php); en macOS, nada más):
+
+    uv run python tools/bundle-installer.py --system windows
+    uv run python tools/bundle-installer.py --system macos   # (--arch arm64 o x86_64; por omisión, el de ese Mac)
+
+El instalador queda en `build/installers/`, sin firma mía. Si no, el
+programa corre [desde el código
+fuente](#cómo-correrlo-desde-el-código-fuente) en los dos sistemas.
 
 - **Windows** 10 o posterior: `py-metronome-VERSIÓN-windows-x64-setup.exe`.
   Instala para usted solo, sin permisos de administrador (o para todos, si
@@ -83,8 +93,7 @@ fuente](#cómo-correrlo-desde-el-código-fuente).
 - El wheel y el código fuente, para instalarlo con pip.
 
 Cada archivo va firmado con la clave de `packaging/RPM-GPG-KEY-py-metronome`
-(`ARCHIVO.asc`, y `SHA256SUMS` con su firma; los de los instaladores para
-Windows y macOS, cuando los hay, en `SHA256SUMS-installers`): `gpg
+(`ARCHIVO.asc`, y `SHA256SUMS` con su firma): `gpg
 --import RPM-GPG-KEY-py-metronome` y luego `gpg --verify ARCHIVO.asc
 ARCHIVO`.
 
