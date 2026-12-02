@@ -86,7 +86,7 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 english.Comment=A metronome with accents, subdivisions and tap tempo
 spanish.Comment=Un metrónomo con acentos, subdivisiones y tempo marcado a golpes
 english.TaskPath=Add the py-metronome command to the PATH (for the terminal and the command line)
-spanish.TaskPath=Añadir la orden py-metronome al PATH (para la terminal y la línea de órdenes)
+spanish.TaskPath=Añadir la orden py-metronome al PATH (para la terminal y la línea de comandos)
 english.GroupOther=Other tasks:
 spanish.GroupOther=Otras tareas:
 

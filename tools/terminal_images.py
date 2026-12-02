@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hace las imágenes de la interfaz de terminal y de la línea de órdenes, en inglés y en español:
+"""Hace las imágenes de la interfaz de terminal y de la línea de comandos, en inglés y en español:
 
     uv run python tools/terminal_images.py
 
@@ -7,7 +7,7 @@
 docs/img/cli_IDIOMA.png, que usan los
 manuales. La interfaz de terminal corre de verdad, en una pseudoterminal de 80 × 24 cuya pantalla lee pyte (un
 emulador de terminal, de las dependencias de desarrollo), con un metrónomo que no suena y se queda en un pulso fijo.
-De la línea de órdenes, la línea de la terminal y la de la tubería salen de las funciones del programa mismo, y el
+De la línea de comandos, la línea de la terminal y la de la tubería salen de las funciones del programa mismo, y el
 archivo WAV se escribe de verdad, en otro proceso. Luego Qt pinta cada celda con su color, como lo haría una terminal
 oscura. La configuración del usuario no se lee ni se escribe (XDG_CONFIG_HOME apunta a una carpeta temporal). El
 dibujo de la terminal es el de py-tuner.

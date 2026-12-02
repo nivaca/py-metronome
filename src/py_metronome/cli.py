@@ -1,4 +1,4 @@
-"""La línea de órdenes: los pulsos en una línea que se reescribe, o la pista de golpes en un archivo WAV.
+"""La línea de comandos: los pulsos en una línea que se reescribe, o la pista de golpes en un archivo WAV.
 
 En una terminal, el compás y el pulso que suena se reescriben en su propia
 línea, con el tempo y el volumen, y las flechas los cambian mientras suena
@@ -24,7 +24,7 @@ from .settings import Settings
 
 # Bars written to a WAV file when --bars is not given
 WAV_BARS = 8
-# Cada cuánto mira la línea de órdenes qué golpe suena (segundos)
+# Cada cuánto mira la línea de comandos qué golpe suena (segundos)
 POLL = 0.005
 
 
@@ -183,7 +183,7 @@ def run(s: Settings, bars: int | None = None, out=None, factory=Metronome, keys=
                 for name in keys.read() if keys is not None else ():
                     if name == "quit":
                         return 0
-                    # un cambio solo por esta vez: la línea de órdenes no guarda la configuración
+                    # un cambio solo por esta vez: la línea de comandos no guarda la configuración
                     s = display.step(s, name).validated()
                     metronome.configure(s)
                     changed = True

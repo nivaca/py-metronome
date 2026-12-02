@@ -12,7 +12,7 @@ nada que compilar: las ruedas de sounddevice para Windows y macOS traen su propi
 * Windows: build/installers/py-metronome-VERSIÓN-windows-x64-setup.exe, hecho con Inno Setup
   (packaging/installer/py-metronome.iss): para el usuario (sin permisos de administrador) o para todos, con
   la entrada del menú Inicio, un ícono en el escritorio si se pide, la orden py-metronome en el PATH (para la
-  terminal y la línea de órdenes) y el desinstalador en Configuración > Aplicaciones. Necesita ISCC, es decir,
+  terminal y la línea de comandos) y el desinstalador en Configuración > Aplicaciones. Necesita ISCC, es decir,
   Windows.
 * macOS: build/installers/py-metronome-VERSIÓN-macos-ARQ.dmg (arm64 o x86_64), una imagen de disco con py-metronome.app,
   que se arrastra a Aplicaciones. Necesita macOS (hdiutil y codesign).

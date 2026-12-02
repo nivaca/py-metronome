@@ -98,7 +98,7 @@ def main() -> int:
         dlg.show()
         save(dlg, OUT / f"settings_{lang}.png")
     interface.use("en")
-    # la terminal y la línea de órdenes (tools/terminal_images.py, que necesita pyte, de las dependencias de desarrollo)
+    # la terminal y la línea de comandos (tools/terminal_images.py, que necesita pyte, de las dependencias de desarrollo)
     import terminal_images
 
     terminal_images.main()

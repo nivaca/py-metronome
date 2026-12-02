@@ -26,7 +26,7 @@ La primera versión.
 - Cada golpe en su muestra exacta, sin deriva; cada cambio se oye desde el
   golpe siguiente.
 - Una ventana (PySide6), la terminal a pantalla completa (curses) y la
-  línea de órdenes, que puede además escribir los golpes en un archivo WAV.
+  línea de comandos, que puede además escribir los golpes en un archivo WAV.
 - Un ruido muy débil entre los golpes, para que los auriculares Bluetooth
   no se los traguen.
 - En español y en inglés, con un manual de usuario en cada idioma (PDF) y

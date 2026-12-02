@@ -1,4 +1,4 @@
-"""La línea de órdenes: las opciones, el archivo WAV y los pulsos que salen, línea a línea o en una sola."""
+"""La línea de comandos: las opciones, el archivo WAV y los pulsos que salen, línea a línea o en una sola."""
 
 from __future__ import annotations
 

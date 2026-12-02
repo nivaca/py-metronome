@@ -5,7 +5,7 @@ py-metronome
 
 Un metrónomo con acentos, subdivisiones y tempo marcado a golpes. Funciona
 en una ventana, en la terminal a pantalla completa o como una sola línea en
-la línea de órdenes, en español o en inglés, y puede también escribir sus
+la línea de comandos, en español o en inglés, y puede también escribir sus
 golpes en un archivo WAV.
 
 Cada golpe cae en su muestra exacta: la posición del siguiente se lleva en
@@ -70,14 +70,14 @@ fuente](#cómo-correrlo-desde-el-código-fuente) en los dos sistemas.
 - **Windows** 10 o posterior: `py-metronome-VERSIÓN-windows-x64-setup.exe`.
   Instala para usted solo, sin permisos de administrador (o para todos, si
   así lo elige), con una entrada en el menú Inicio, y pone `py-metronome`
-  en el PATH, para la terminal y la línea de órdenes. Microsoft no firma el
+  en el PATH, para la terminal y la línea de comandos. Microsoft no firma el
   instalador: si SmartScreen lo detiene, elija *Más información > Ejecutar
   de todas formas*.
 - **macOS** 14 o posterior: `py-metronome-VERSIÓN-macos-arm64.dmg` (Apple
   Silicon) o `-macos-x86_64.dmg` (Intel). Arrastre py-metronome a
   Aplicaciones. Apple no lo ha notarizado: la primera vez, elija *Abrir de
   todos modos* en Ajustes del Sistema > Privacidad y seguridad. La terminal
-  y la línea de órdenes son
+  y la línea de comandos son
   `/Applications/py-metronome.app/Contents/MacOS/py-metronome tui` (o
   `cli`).
 - **Linux**: un RPM para Fedora (también en Copr: `sudo dnf copr enable
@@ -110,7 +110,7 @@ configuración e Importar la configuración); sigue sonando con la pantalla
 apagada, con una notificación para pararlo. Pide Android 10 o posterior, y
 solo el permiso de mostrar esa notificación. Su APK firmado está en sus publicaciones, y también en mi
 repositorio de F-Droid, `https://nivaca.codeberg.page/fdroid/repo`, y se
-puede seguir con Obtainium. La terminal, la línea de órdenes y la elección
+puede seguir con Obtainium. La terminal, la línea de comandos y la elección
 de la tarjeta de sonido solo están aquí.
 
 
@@ -182,7 +182,7 @@ teclas:
 | q | Salir |
 
 
-La línea de órdenes
+La línea de comandos
 -------------------
 
 En una terminal, el compás y el pulso que suena se reescriben en una línea

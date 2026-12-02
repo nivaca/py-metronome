@@ -151,7 +151,7 @@ siguiente, sin parar.
 
 \index{interfaces}%
 Funciona de tres maneras: en una ventana, en la terminal a pantalla
-completa y en la línea de órdenes, que puede además escribir los golpes en
+completa y en la línea de comandos, que puede además escribir los golpes en
 un archivo WAV. La interfaz está en español o en inglés. Este manual
 describe la versión \version{}; las imágenes son de la interfaz en
 español.
@@ -203,7 +203,7 @@ Para macOS 14 o posterior, \texttt{py-metronome-\version-macos-arm64.dmg}
 arrastre py-metronome a Aplicaciones. Apple no lo ha notarizado: la
 primera vez, elija \menu{Abrir de todos modos} en \menu{Ajustes del
 Sistema\then Privacidad y seguridad}. La interfaz de terminal y la línea
-de órdenes se corren así:
+de comandos se corren así:
 
 \begin{quote}
 \texttt{/Applications/py-metronome.app/Contents/MacOS/py-metronome tui}
@@ -426,15 +426,15 @@ primer círculo y el marcador espera en el centro.
 \index{pulsos, marcas}%
 También las marcas de los pulsos (los círculos y los puntos de las
 subdivisiones en la ventana, las casillas en la terminal, los puntos de la
-línea de órdenes) pueden ocultarse, para una pantalla más tranquila:
+línea de comandos) pueden ocultarse, para una pantalla más tranquila:
 \menu{Metrónomo\then Mostrar los pulsos}, la tecla \key{D} (la \key{d} en
-la terminal y en la línea de órdenes) o \texttt{-{}-no-dots}. La animación
+la terminal y en la línea de comandos) o \texttt{-{}-no-dots}. La animación
 sigue; la pelota cae entonces en un trazo tenue donde estaba cada marca.
 
 \menu{Metrónomo\then Animación} elige la animación de la ventana, o
 ninguna, y la tecla \key{P} pasa a la siguiente; en la terminal, la tecla
 \key{p} hace lo mismo con la suya (sección~\ref{sec:tui}). Las elecciones
-se guardan, y \texttt{-{}-animation} da una desde la línea de órdenes, para
+se guardan, y \texttt{-{}-animation} da una desde la línea de comandos, para
 la interfaz que se abre.
 
 \section{El tempo}
@@ -577,7 +577,7 @@ menos:
   próxima vez que arranque el programa.
 \end{description}
 
-\noindent La ventana, la terminal y la línea de órdenes comparten la misma
+\noindent La ventana, la terminal y la línea de comandos comparten la misma
 configuración.
 
 \section{La terminal}
@@ -633,10 +633,10 @@ el ruido para los auriculares son los de los ajustes
 (sección~\ref{sec:settings}), o los de las opciones \texttt{-d} y
 \texttt{-{}-no-keep-awake}.
 
-\section{La línea de órdenes}
+\section{La línea de comandos}
 \label{sec:cli}
 
-\index{línea de órdenes}\index{cli@CLI}%
+\index{línea de comandos}\index{cli@CLI}%
 \texttt{py-metronome cli} suena hasta Ctrl+C, o durante los compases que
 diga \texttt{-{}-bars}. En una terminal escribe el tempo y el compás en una
 primera línea, y luego reescribe una segunda con el compás, el pulso que
@@ -646,7 +646,7 @@ suena, el tempo y el volumen:
 compás   12   ○ ● ○ ○   96 BPM   80 %
 \end{verbatim}
 
-\index{teclas!línea de órdenes}%
+\index{teclas!línea de comandos}%
 \noindent Las mismas teclas de la ventana lo cambian mientras suena:
 \key{←} y \key{→} el tempo de uno en uno, \key{AvPág} y \key{RePág} de diez
 en diez, \key{↓} y \key{↑} el volumen, \key{v} el refuerzo, \key{d} los puntos de
@@ -659,7 +659,7 @@ sale una línea por pulso, con el compás y el pulso contados desde uno
 (\texttt{12.2} es el segundo pulso del duodécimo compás), para los
 guiones.
 
-\shot{cli_es}{0.95}{La línea de órdenes: en una terminal, en una tubería, y escribiendo un archivo WAV}
+\shot{cli_es}{0.95}{La línea de comandos: en una terminal, en una tubería, y escribiendo un archivo WAV}
 
 \index{wav@WAV}\index{grabaciones}%
 Con \texttt{-{}-wav ARCHIVO} no suena nada: los golpes se escriben en
@@ -736,7 +736,7 @@ El programa guarda un solo archivo:
 \texttt{\textasciitilde/.config/py-metronome/settings.json} (bajo
 \texttt{\$XDG\_CONFIG\_HOME}, si está definida), con toda la configuración,
 en JSON. La ventana y la terminal guardan cada cambio en el acto; la línea
-de órdenes, solo con \texttt{-{}-save}. El archivo puede editarse a mano
+de comandos, solo con \texttt{-{}-save}. El archivo puede editarse a mano
 con el programa cerrado; un valor que no tenga sentido se cambia por el de
 fábrica, de modo que el programa siempre arranca. Si se borra, vuelven
 todos los valores de fábrica.

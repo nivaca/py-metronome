@@ -5,7 +5,7 @@ py\-metronome \- un metrónomo con acentos, subdivisiones, tempo marcado a golpe
 .B py\-metronome
 [gui | tui | cli | devices] [BPM] [\-n\ BEATS] [\-s\ 1..4] [\-\-sound\ SOUND] [\-\-wav\ FILE] [...]
 .SH DESCRIPCIÓN
-Un metrónomo con acentos, subdivisiones y tempo marcado a golpes, en una ventana, en la terminal o en la línea de órdenes.
+Un metrónomo con acentos, subdivisiones y tempo marcado a golpes, en una ventana, en la terminal o en la línea de comandos.
 
 Sin orden, se abre la ventana. Las opciones dadas aquí pisan la configuración guardada solo en esta sesión, salvo que se dé \-\-save. Configuración: ~/.config/py\-metronome/settings.json
 .SH OPCIONES
@@ -68,7 +68,7 @@ cli: parar tras N compases
 cli: escribir los golpes en un archivo WAV en lugar de tocarlos (8 compases, salvo que se dé \-\-bars)
 .TP
 .B \-\-dots
-mostrar las marcas de los pulsos: círculos en la ventana, casillas en la terminal, puntos en la línea de órdenes (por omisión)
+mostrar las marcas de los pulsos: círculos en la ventana, casillas en la terminal, puntos en la línea de comandos (por omisión)
 .TP
 .B \-\-no\-dots
 ocultar las marcas de los pulsos
@@ -133,6 +133,6 @@ Salir
 .SH ARCHIVOS
 .TP
 .I ~/.config/py\-metronome/settings.json
-La configuración, la misma para la ventana, la terminal y la línea de órdenes ($XDG_CONFIG_HOME).
+La configuración, la misma para la ventana, la terminal y la línea de comandos ($XDG_CONFIG_HOME).
 .SH AUTOR
 Nicolas Vaughan <nicolasvaughan@proton.me>

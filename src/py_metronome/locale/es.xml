@@ -41,7 +41,7 @@
   </text>
   <text>
     <en>A metronome with accents, subdivisions and tap tempo, in a window, in the terminal or on the command line.</en>
-    <tr>Un metrónomo con acentos, subdivisiones y tempo marcado a golpes, en una ventana, en la terminal o en la línea de órdenes.</tr>
+    <tr>Un metrónomo con acentos, subdivisiones y tempo marcado a golpes, en una ventana, en la terminal o en la línea de comandos.</tr>
   </text>
   <text>
     <en>A metronome with accents, subdivisions and tap tempo.</en>
@@ -513,7 +513,7 @@
   </text>
   <text>
     <en>show the marks of the beats: circles in the window, boxes in the terminal, dots on the command line (the default)</en>
-    <tr>mostrar las marcas de los pulsos: círculos en la ventana, casillas en la terminal, puntos en la línea de órdenes (por omisión)</tr>
+    <tr>mostrar las marcas de los pulsos: círculos en la ventana, casillas en la terminal, puntos en la línea de comandos (por omisión)</tr>
   </text>
   <text>
     <en>hide the marks of the beats</en>
