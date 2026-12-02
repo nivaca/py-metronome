@@ -2,10 +2,11 @@
 
 All notable changes to py-metronome.
 
-## Unreleased
-
+## 0.1.3 — 2026-12-01
 - Releases are published on GitHub only; the Codeberg repository is no
   longer kept up to date.
+- tools/bundle-appimage.py tries the new AppImage by its full path: the try runs
+  from another folder, where the relative path of `--output` was not found.
 
 ## 0.1.2 — 2026-12-01
 

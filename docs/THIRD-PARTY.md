@@ -5,7 +5,7 @@ Open-source software used by py-metronome
 
 py-metronome is free software, under the GNU General Public License,
 version 3 or later (GPL-3.0-or-later). It is built on the open-source
-software listed here. The versions are those of py-metronome 0.1.2 (as
+software listed here. The versions are those of py-metronome 0.1.3 (as
 `uv.lock` resolves them); `uv tree` shows those of any later version.
 Licences are given as SPDX identifiers, as each project declares them.
 

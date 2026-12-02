@@ -9,7 +9,7 @@ around the clicks themselves.  py-slowdown, a player that slows down
 recordings, has a count-in before the music, with a wood click, a tapped
 tempo and a trick for Bluetooth headphones; py-tuner, a tuner, has the same
 three interfaces that I wanted here, with their options, their settings and
-their translation.  Here I explain how it was made, in fifteen stages.
+their translation.  Here I explain how it was made, in sixteen stages.
 
 py-metronome is free software, under the GNU General Public License,
 version 3 or later.  It uses NumPy (BSD licence) to make the sounds and the
@@ -362,6 +362,18 @@ interface and in the documentation, never «línea de órdenes». The release
 script, at the same time, began sending the source RPM to Copr first, and
 waiting for its builds, which run the tests again on each Fedora: the tag
 and the releases on GitHub and then Codeberg come only once they pass.
+
+16. GitHub only
+---------------
+
+I stopped using Codeberg. The program, its source and its releases are on
+GitHub alone; the copy on Codeberg is private now and no longer kept up
+to date, and the release script lost its Codeberg steps, with the helper
+that spoke to Codeberg's API. Every page that sent people there names
+GitHub instead. The same release found a fault in the script that makes
+the AppImage: it tries the AppImage once made, from another folder, and
+gave it the relative path of `--output`, which wasn't found there; it
+uses the full path now.
 
 Testing
 -------
