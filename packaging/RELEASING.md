@@ -26,7 +26,7 @@
    `SHA256SUMS` and its signature, and checks each signature with only the
    public key that is published (`tools/sign_release.py`); tags `vVERSION`,
    a signed tag, and checks it (`git tag -v`); pushes to GitHub (`origin`)
-   and Codeberg (`codeberg`); and attaches the files to the release on both;
+   and attaches the files to the release there;
    then it sends the signed source RPM to Copr (project nivaca/py-metronome),
    adds the Debian package to the APT repository of these programs
    (github.com/nivaca/apt), and sends the release to Zenodo.
@@ -132,7 +132,7 @@ At the end of each release, `tools/release.py` sends it to Zenodo and
 publishes it (unless `--no-zenodo`; with `--zenodo-draft` it stays a draft;
 `tools/zenodo.py upload [--publish]` does the same on its own),
 with the metadata of `.zenodo.json`, the version, the date of the tag,
-links to the tag on Codeberg and GitHub, and the whole `README.md` of the tag
+the link to the tag on GitHub, and the whole `README.md` of the tag
 as the description, in HTML (headings become bold paragraphs and images are
 left out, since Zenodo doesn't take them). What Zenodo's deposit API doesn't
 take is then set on the draft through its records API: the languages

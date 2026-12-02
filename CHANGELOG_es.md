@@ -2,6 +2,11 @@
 
 Los cambios de cada versión de py-metronome.
 
+## Sin publicar
+
+- Las versiones se publican solo en GitHub; el repositorio de Codeberg ya
+  no se mantiene al día.
+
 ## 0.1.2 — 2026-12-01
 
 - En español, «línea de comandos» en lugar de «línea de órdenes», en la

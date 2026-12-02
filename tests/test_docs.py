@@ -16,7 +16,9 @@ SECTIONS = ["Análisis", "Diseño", "Implementación", "Validación", "Plataform
 def test_version_everywhere():
     assert f'version = "{__version__}"' in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     for name in ("CHANGELOG.md", "CHANGELOG_es.md"):
-        first = re.search(r"^## (\S+)", (ROOT / name).read_text(encoding="utf-8"), re.MULTILINE)
+        # La primera versión, tras la sección de lo aún sin publicar, si la hay
+        first = re.search(r"^## (?!Unreleased$|Sin publicar$)(\S+)", (ROOT / name).read_text(encoding="utf-8"),
+                          re.MULTILINE)
         assert first and first.group(1) == __version__, name
     title = (ROOT / "docs" / "DESCRIPCIÓN_es.md").read_text(encoding="utf-8").splitlines()[0]
     assert title == f"# py-metronome {__version__}: descripción"

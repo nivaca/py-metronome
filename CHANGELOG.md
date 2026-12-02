@@ -2,6 +2,11 @@
 
 All notable changes to py-metronome.
 
+## Unreleased
+
+- Releases are published on GitHub only; the Codeberg repository is no
+  longer kept up to date.
+
 ## 0.1.2 — 2026-12-01
 
 - Spanish: «línea de comandos», not «línea de órdenes», for the command

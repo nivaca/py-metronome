@@ -46,9 +46,8 @@ What it does
 Installing
 ----------
 
-The releases are on [GitHub](https://github.com/nivaca/py-metronome/releases)
-and [Codeberg](https://codeberg.org/nivaca/py-metronome/releases), with
-packages for Linux, the wheel and the source. Their installers carry all
+The releases are on [GitHub](https://github.com/nivaca/py-metronome/releases),
+with packages for Linux, the wheel and the source. Their installers carry all
 the program needs (their own Python, Qt and PortAudio), so nothing else
 has to be installed.
 
@@ -96,8 +95,7 @@ On Android
 ----------
 
 [py-metronome for Android](https://github.com/nivaca/py-metronome-android)
-(also on [Codeberg](https://codeberg.org/nivaca/py-metronome-android)) is
-this metronome for the phone: the same clicks, sounds, tap tempo and
+is this metronome for the phone: the same clicks, sounds, tap tempo and
 animations, written again in Kotlin, with the same settings, which can be
 copied between the two (on the phone, Settings > Copy the settings and
 Import settings); it plays on with the screen off, with a notification to
