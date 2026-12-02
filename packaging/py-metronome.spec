@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-metronome
-Version:        0.1.1
+Version:        0.1.2
 Release:        1%{?dist}
 Summary:        A metronome with accents, subdivisions, tap tempo and animations
 
@@ -90,6 +90,9 @@ export HOME="$PWD/check-home"
 %lang(es) %{_mandir}/es/man1/py-metronome.1*
 
 %changelog
+* Wed Dec 02 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.2-1
+- Spanish: línea de comandos, not línea de órdenes; Copr first in the release
+
 * Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.1-1
 - A new icon: a pendulum at one end of its swing, and four beats
 

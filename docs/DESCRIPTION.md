@@ -9,7 +9,7 @@ around the clicks themselves.  py-slowdown, a player that slows down
 recordings, has a count-in before the music, with a wood click, a tapped
 tempo and a trick for Bluetooth headphones; py-tuner, a tuner, has the same
 three interfaces that I wanted here, with their options, their settings and
-their translation.  Here I explain how it was made, in fourteen stages.
+their translation.  Here I explain how it was made, in fifteen stages.
 
 py-metronome is free software, under the GNU General Public License,
 version 3 or later.  It uses NumPy (BSD licence) to make the sounds and the
@@ -353,6 +353,15 @@ installer for Windows or macOS makes it there, on that system, and the
 READMEs and the manuals say how.  Such an installer carries no signature
 of mine.  The workflow can still be started by hand, to see that they
 build.
+
+15. «Línea de comandos»
+-----------------------
+
+In Spanish, the command line is now «línea de comandos» everywhere, in the
+interface and in the documentation, never «línea de órdenes». The release
+script, at the same time, began sending the source RPM to Copr first, and
+waiting for its builds, which run the tests again on each Fedora: the tag
+and the releases on GitHub and then Codeberg come only once they pass.
 
 Testing
 -------

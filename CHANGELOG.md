@@ -2,6 +2,11 @@
 
 All notable changes to py-metronome.
 
+## 0.1.2 — 2026-12-01
+
+- Spanish: «línea de comandos», not «línea de órdenes», for the command
+  line, in the interface and the documentation.
+
 ## 0.1.1 — 2026-11-29
 
 - A new icon: a pendulum caught at one end of its swing, with a faint

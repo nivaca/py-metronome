@@ -2,6 +2,11 @@
 
 Los cambios de cada versión de py-metronome.
 
+## 0.1.2 — 2026-12-01
+
+- En español, «línea de comandos» en lugar de «línea de órdenes», en la
+  interfaz y en la documentación.
+
 ## 0.1.1 — 2026-11-29
 
 - Un ícono nuevo: un péndulo detenido en un extremo de su vaivén, con un
