@@ -3,6 +3,7 @@
 Los cambios de cada versión de py-metronome.
 
 ## 0.1.3 — 2026-12-01
+
 - Las versiones se publican solo en GitHub; el repositorio de Codeberg ya
   no se mantiene al día.
 - tools/bundle-appimage.py prueba la AppImage nueva por su ruta completa: la
