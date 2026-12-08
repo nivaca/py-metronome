@@ -2,6 +2,13 @@
 
 Los cambios de cada versión de py-metronome.
 
+## Sin publicar
+
+- El guion de publicación (`tools/release.py`) pone la etiqueta con
+  nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
+  quien etiqueta, para que GitHub la muestre como verificada; los commits
+  conservan la suya.
+
 ## 0.1.3 — 2026-12-01
 
 - Las versiones se publican solo en GitHub; el repositorio de Codeberg ya
