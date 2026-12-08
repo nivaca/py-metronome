@@ -107,6 +107,11 @@ COPR_PROJECT = "py-metronome"  # (of the copr-cli user, nivaca)
 REMOTE = "origin"  # (GitHub, the only forge)
 
 
+#  Quien firma la etiqueta lleva el correo de la clave, para que
+#  GitHub la muestre como verificada (no cambia el de los commits)
+TAGGER = ("-c", "user.email=nicolasvaughan@proton.me")
+
+
 def signing_key() -> str:
     """The project's signing key, as packaging/build-rpm.sh pins it."""
     m = re.search(r'SIGNING_KEY="\$\{SIGNING_KEY:-([0-9A-F]{40})\}"', (ROOT / "packaging/build-rpm.sh").read_text())
@@ -268,7 +273,7 @@ class Release:
             sys.exit(f"release.py: {TAG} is already the tag of {tagged[:7]}, not of HEAD ({head[:7]}); --redo "
                      "moves it (and replaces the files of the releases)")
         if tagged != head:
-            self.plan("Move the tag to HEAD, signed" if tagged else "Tag HEAD, signed", "git", "tag", "--force",
+            self.plan("Move the tag to HEAD, signed" if tagged else "Tag HEAD, signed", "git", *TAGGER, "tag", "--force",
                       "--sign", "--local-user", signing_key(), TAG, "--message", TITLE)
             self.plan("Check the signature of the tag", "git", "tag", "--verify", TAG)
         self.plan(f"Push {BRANCH} to {REMOTE}", "git", "push", REMOTE, BRANCH)
