@@ -4,6 +4,11 @@ Los cambios de cada versión de py-metronome.
 
 ## Sin publicar
 
+- El depósito de Zenodo lleva el código de la etiqueta en un `.zip`
+  (`py-metronome-VERSIÓN-source.zip`, hecho con `git archive`, con los
+  manuales), con su firma, un `SHA256SUMS` firmado y la clave pública; antes
+  era un `.tar.gz`. `tools/zenodo.py` sigue aceptando un depósito con
+  `.tar.gz`, como los borradores de antes.
 - El guion de publicación (`tools/release.py`) pone la etiqueta con
   nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
   quien etiqueta, para que GitHub la muestre como verificada; los commits
