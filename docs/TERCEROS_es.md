@@ -24,6 +24,7 @@ Las bibliotecas que py-metronome necesita
 | [PortAudio](https://www.portaudio.com/) | 19.7 | MIT | La tarjeta de sonido, debajo de sounddevice |
 | [PySide6](https://pyside.org) y Shiboken6 (con Qt 6) | 6.12 | LGPL-3.0-only (o GPL-2.0-only o GPL-3.0-only) | La ventana |
 | [NumPy](https://numpy.org) | 2.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | Los sonidos y la pista de golpes |
+| Las bibliotecas de X11 que Qt 6.5 y posteriores necesitan y que muchos sistemas no traen: libxcb-cursor, libxcb-icccm, libxcb-image, libxcb-keysyms, libxcb-render-util y libxcb-util ([xcb-util](https://gitlab.freedesktop.org/xorg/lib), de la X.Org Foundation y otros), libxcb-xkb ([libxcb](https://gitlab.freedesktop.org/xorg/lib/libxcb)), libxkbcommon y libxkbcommon-x11 ([libxkbcommon](https://xkbcommon.org/), de Daniel Stone, Ran Benita y otros) | Debian 10 | MIT y X11 (los archivos de empaquetado de Debian: GPL-2.0-or-later) | Solo en la AppImage y en el instalador para Linux: las bibliotecas compiladas de [Debian 10](https://archive.debian.org/debian/) (libxcb-util.so.1, de Debian 11), copiadas sin cambios en `opt/x11-libs/` con el aviso de copyright de cada paquete, y cargadas solo si el sistema no las tiene (`packaging/appimage/x11_libs.py`), para que la ventana se abra allí |
 | [Python](https://www.python.org), con su módulo `curses` y [ncurses](https://invisible-island.net/ncurses/) | 3.14 | PSF-2.0 (ncurses: X11) | El lenguaje; la interfaz de terminal |
 
 Lo que estas traen consigo:

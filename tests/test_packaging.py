@@ -148,7 +148,7 @@ def test_the_appimage_starts_the_window(tmp_path):
     fake.write_text('#!/bin/bash\necho "$@"\n')  # (says what it was asked to run)
     fake.chmod(0o755)
     apprun = tmp_path / "AppRun"
-    apprun.write_text(bundle.APPRUN % {"python": "python"})
+    apprun.write_text(bundle.APPRUN % {"python": "python", "x11": bundle.X11_FOLDER})
     apprun.chmod(0o755)
     out = subprocess.run([str(apprun), "tui", "90"], capture_output=True, text=True, check=True,
                          env={"PATH": "/usr/bin:/bin", "PYTHONPATH": "/elsewhere"}).stdout.strip()

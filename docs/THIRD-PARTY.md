@@ -23,6 +23,7 @@ The libraries py-metronome needs
 | [PortAudio](https://www.portaudio.com/) | 19.7 | MIT | The sound card, under sounddevice |
 | [PySide6](https://pyside.org) and Shiboken6 (with Qt 6) | 6.12 | LGPL-3.0-only (or GPL-2.0-only or GPL-3.0-only) | The window |
 | [NumPy](https://numpy.org) | 2.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | The sounds and the click track |
+| The X11 libraries that Qt 6.5 and later needs and many systems lack: libxcb-cursor, libxcb-icccm, libxcb-image, libxcb-keysyms, libxcb-render-util and libxcb-util ([xcb-util](https://gitlab.freedesktop.org/xorg/lib), by the X.Org Foundation and others), libxcb-xkb ([libxcb](https://gitlab.freedesktop.org/xorg/lib/libxcb)), libxkbcommon and libxkbcommon-x11 ([libxkbcommon](https://xkbcommon.org/), by Daniel Stone, Ran Benita and others) | Debian 10 | MIT and X11 (Debian's packaging files: GPL-2.0-or-later) | Only in the AppImage and the installer for Linux: the compiled libraries of [Debian 10](https://archive.debian.org/debian/) (libxcb-util.so.1 from Debian 11), copied unchanged into `opt/x11-libs/` with the copyright notice of each package, and loaded only when the system lacks them (`packaging/appimage/x11_libs.py`), so that the window opens there |
 | [Python](https://www.python.org), with its `curses` module and [ncurses](https://invisible-island.net/ncurses/) | 3.14 | PSF-2.0 (ncurses: X11) | The language; the terminal interface |
 
 What these bring with them:
