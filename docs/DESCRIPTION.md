@@ -354,7 +354,7 @@ READMEs and the manuals say how.  Such an installer carries no signature
 of mine.  The workflow can still be started by hand, to see that they
 build.
 
-15. «Línea de comandos»
+15. “Línea de comandos”
 -----------------------
 
 In Spanish, the command line is now «línea de comandos» everywhere, in the
@@ -375,10 +375,29 @@ the AppImage: it tries the AppImage once made, from another folder, and
 gave it the relative path of `--output`, which wasn't found there; it
 uses the full path now.
 
+17. The AppImage on a new Ubuntu
+--------------------------------
+
+A Latin dictionary of mine, py-words, failed the test of the catalog of
+AppImages, which runs each one on a new Ubuntu 22.04 without network: the
+window never opened, and Qt said "no Qt platform plugin could be
+initialized".  py-metronome had the same fault.  Since 6.5, the plugin of
+Qt for X11 needs `libxcb-cursor` and seven other small libraries that
+many systems don't install, and the AppImage counted on the system for
+them; Fedora has them all, so I never saw it.  In 0.1.4 the AppImage
+carries them, from Debian 10 (built for an old glibc, like the rest of
+it), pinned by their SHA-256 sums and with their copyright notices, and
+loads each one only when the system lacks it, from the `sitecustomize.py`
+of its Python, before Qt starts.  `libxkbcommon-x11` works only with the
+`libxkbcommon` of its own version, so the two come together, or both from
+the system.  The installer for Linux, made from the AppImage, has them
+too.  In a container like the catalog's, the old AppImage ended after
+three seconds, and the new one opens its window.
+
 Testing
 -------
 
-There are 200 tests, in twelve files, which `tools/test.py` runs in
+There are 210 tests, in thirteen files, which `tools/test.py` runs in
 parallel, each file in a process of its own, in about three seconds. They
 check the position of every click over two thousand beats at four tempos
 and two sample rates, the same track whatever the size of the blocks, the
@@ -409,5 +428,5 @@ pseudo-terminal with the real sound card.  The RPM, the AppImage, the
 Debian package and the installer for Linux were built here, and the
 AppImage and the installer were run; the installers for Windows and macOS
 were laid out here, and built and tried on GitHub.  py-metronome has
-40 files of Python, with about 8450 lines, of which about 2200 are tests
-(the tools of the release are about 3400), and two user manuals in LaTeX.
+42 files of Python, with about 8800 lines, of which about 2400 are tests
+(the tools of the release are about 3550), and two user manuals in LaTeX.

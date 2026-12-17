@@ -1,4 +1,4 @@
-# py-metronome 0.1.3: descripción
+# py-metronome 0.1.4: descripción
 
 ## Análisis
 
@@ -20,7 +20,7 @@ La decisión principal fue no tocar los golpes uno por uno, con esperas entre el
 
 ## Implementación
 
-Está escrito en Python 3.14, con NumPy para los sonidos y la pista, sounddevice (y PortAudio) para la tarjeta de sonido, PySide6 para la ventana y curses, de la biblioteca estándar, para la terminal. Tiene 40 archivos de Python, unas 8450 líneas, de las cuales unas 2200 son pruebas y unas 3400 son las herramientas de la publicación, y dos manuales de usuario en LaTeX.
+Está escrito en Python 3.14, con NumPy para los sonidos y la pista, sounddevice (y PortAudio) para la tarjeta de sonido, PySide6 para la ventana y curses, de la biblioteca estándar, para la terminal. Tiene 42 archivos de Python, unas 8800 líneas, de las cuales unas 2400 son pruebas y unas 3550 son las herramientas de la publicación, y dos manuales de usuario en LaTeX.
 
 ### Los golpes, sin deriva
 
@@ -52,13 +52,13 @@ Como en py-slowdown, una casilla, Refuerzo, junto al volumen, multiplica los gol
 
 ## Validación
 
-Hay 200 pruebas, en doce archivos, que `tools/test.py` corre en paralelo, cada archivo en un proceso propio, en unos tres segundos. Comprueban la posición de cada golpe durante dos mil pulsos a cuatro tempos y dos frecuencias de muestreo; que la pista sea idéntica, muestra por muestra, con bloques de cualquier tamaño; el contador de compases, pulsos y subdivisiones; los cambios de tempo, compás, sonido y volumen mientras suena; el límite de compases; el refuerzo del volumen y dónde recorta los golpes; el ruido para los auriculares y sus niveles; el archivo WAV, qué golpe se oye en un momento dado y cuánto ha pasado de su pulso, con una tarjeta de sonido falsa. Una prueba abre la tarjeta de verdad, si la hay, y toca un compás a volumen cero.
+Hay 210 pruebas, en trece archivos, que `tools/test.py` corre en paralelo, cada archivo en un proceso propio, en unos tres segundos. Comprueban la posición de cada golpe durante dos mil pulsos a cuatro tempos y dos frecuencias de muestreo; que la pista sea idéntica, muestra por muestra, con bloques de cualquier tamaño; el contador de compases, pulsos y subdivisiones; los cambios de tempo, compás, sonido y volumen mientras suena; el límite de compases; el refuerzo del volumen y dónde recorta los golpes; el ruido para los auriculares y sus niveles; el archivo WAV, qué golpe se oye en un momento dado y cuánto ha pasado de su pulso, con una tarjeta de sonido falsa. Una prueba abre la tarjeta de verdad, si la hay, y toca un compás a volumen cero.
 
 Otras comprueban la forma, el nivel y la altura de los sonidos, el tempo marcado a golpes, la configuración y su archivo, las opciones de la línea de comandos y sus errores, la salida de la línea de comandos en una terminal y en una tubería, el vaivén del péndulo y el salto de la pelota de pulso en pulso, su dibujo y el del barrido en la terminal, cada animación en una pseudoterminal, las letras de la ventana con el foco en cada control, la interfaz de terminal entera en una pseudoterminal, la ventana fuera de la pantalla (sus controles, sus teclas, los pulsos que muestra mientras suena), la traducción al español, la forma de esta documentación y los manuales (su versión, sus imágenes, sus teclas y sus sonidos). Otras comprueban el empaquetado (que las versiones coincidan en todos los archivos, que el spec, la entrada del menú y los metadatos sean válidos, que la clave fijada sea la que se publica, que las páginas de manual estén al día), la firma de una versión con una clave desechable y el depósito para Zenodo. El RPM, la AppImage, el paquete de Debian y el instalador para Linux se hicieron aquí, y la AppImage y el instalador se corrieron. Además, el programa se corrió con la tarjeta de sonido desde la línea de comandos, y la ventana y la terminal se revisaron a ojo, en los dos idiomas; las teclas de la línea de comandos se probaron en una pseudoterminal con la tarjeta de verdad.
 
 ## Plataforma
 
-Fue desarrollado y probado en Fedora Linux 45. Necesita Python 3.14 o posterior, NumPy, sounddevice con la biblioteca PortAudio del sistema y, para la ventana, PySide6; la terminal y la línea de comandos no cargan Qt. Funciona en Linux, Windows 10 o posterior (donde el paquete windows-curses da curses a la terminal) y macOS 14 o posterior; las tres interfaces se probaron en Linux, y los instaladores para Windows y macOS, que no se publican, se prueban en GitHub Actions, que los hace, los instala, los corre y los quita. Los instaladores y la AppImage traen su propio Python, Qt y PortAudio. No necesita internet.
+Fue desarrollado y probado en Fedora Linux 45. Necesita Python 3.14 o posterior, NumPy, sounddevice con la biblioteca PortAudio del sistema y, para la ventana, PySide6; la terminal y la línea de comandos no cargan Qt. Funciona en Linux, Windows 10 o posterior (donde el paquete windows-curses da curses a la terminal) y macOS 14 o posterior; las tres interfaces se probaron en Linux, y los instaladores para Windows y macOS, que no se publican, se prueban en GitHub Actions, que los hace, los instala, los corre y los quita. Los instaladores y la AppImage traen su propio Python, Qt y PortAudio. Desde la 0.1.4 la AppImage (y el instalador para Linux, que sale de ella) trae además las bibliotecas de X11 que Qt pide desde la 6.5 y que un Ubuntu 22.04 recién instalado no tiene, y carga cada una solo si el sistema no la tiene. No necesita internet.
 
 ## Ambiente
 
