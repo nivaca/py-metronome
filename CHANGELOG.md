@@ -2,7 +2,7 @@
 
 All notable changes to py-metronome.
 
-## Unreleased
+## 0.1.4 — 2026-12-17
 
 - The AppImage opens its window on systems without the X11 libraries that
   Qt 6.5 and later needs (a new Ubuntu 22.04 has no `libxcb-cursor`,

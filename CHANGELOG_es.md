@@ -2,7 +2,7 @@
 
 Los cambios de cada versión de py-metronome.
 
-## Sin publicar
+## 0.1.4 — 2026-12-17
 
 - La AppImage abre su ventana en sistemas sin las bibliotecas de X11 que
   Qt 6.5 y posteriores necesitan (un Ubuntu 22.04 recién instalado no
