@@ -18,9 +18,8 @@ All notable changes to py-metronome.
   before, it was a `.tar.gz`. `tools/zenodo.py` still takes a deposit with a
   `.tar.gz`, as older drafts have.
 - The release script (`tools/release.py`) makes the tag with
-  nicolasvaughan@proton.me, the address of the signing key, as the
-  tagger's, so that GitHub shows the tag as verified; the commits keep
-  their own address.
+  the first identity of the signing key as the tagger's address
+  (`git -c user.email=…`), so that GitHub shows the tag as verified.
 
 ## 0.1.3 — 2026-12-01
 

@@ -18,9 +18,9 @@ Los cambios de cada versión de py-metronome.
   era un `.tar.gz`. `tools/zenodo.py` sigue aceptando un depósito con
   `.tar.gz`, como los borradores de antes.
 - El guion de publicación (`tools/release.py`) pone la etiqueta con
-  nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
-  quien etiqueta, para que GitHub la muestre como verificada; los commits
-  conservan la suya.
+  la primera identidad de la clave de firma como dirección de quien
+  etiqueta (`git -c user.email=…`), para que GitHub la muestre como
+  verificada.
 
 ## 0.1.3 — 2026-12-01
 
