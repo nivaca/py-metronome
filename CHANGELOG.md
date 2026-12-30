@@ -2,6 +2,12 @@
 
 All notable changes to py-metronome.
 
+## Unreleased
+
+- `pyproject.toml` takes uv_build 0.14 too (`<0.15`, was `<0.14`): Fedora
+  Rawhide has uv-build 0.14.0, and an RPM build there found nothing to
+  build with; 0.14.0 makes the same wheel and source package as 0.13.
+
 ## 0.1.4 — 2026-12-17
 
 - The AppImage opens its window on systems without the X11 libraries that

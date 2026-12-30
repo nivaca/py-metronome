@@ -32,7 +32,7 @@ dependencies = [
 py-metronome = "py_metronome.app:main"
 
 [build-system]
-requires = ["uv_build>=0.10,<0.14"]
+requires = ["uv_build>=0.10,<0.15"]
 build-backend = "uv_build"
 
 [dependency-groups]
