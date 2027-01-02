@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-metronome
-Version:        0.1.4
+Version:        0.1.5
 Release:        1%{?dist}
 Summary:        A metronome with accents, subdivisions, tap tempo and animations
 
@@ -90,6 +90,9 @@ export HOME="$PWD/check-home"
 %lang(es) %{_mandir}/es/man1/py-metronome.1*
 
 %changelog
+* Fri Jan 01 2027 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.5-1
+- Documentation revised in English and Spanish
+
 * Thu Dec 17 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.1.4-1
 - Version 0.1.4: the AppImage carries the X11 libraries that Qt needs and many
   systems lack
