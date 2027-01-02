@@ -4,7 +4,7 @@ Los cambios de cada versión de py-metronome.
 
 ## 0.1.5 — 2027-01-01
 
-- La documentación, revisada en español y en inglés: redacción más llana, y
+- La documentación, revisada en español y en inglés: redacción más sucinta, y
   comillas “ ” en español.
 - Los README dan la dirección actual del repositorio de F-Droid de
   py-metronome para Android.
