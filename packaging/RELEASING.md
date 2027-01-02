@@ -6,8 +6,7 @@
    pages (`uv run python tools/manpage.py`), then bump the spec, with a
    changelog entry:
 
-   ```bash
-   rpmdev-bumpspec -n 0.2.0 -c "What changed" \
+   ```bash rpmdev-bumpspec -n 0.2.0 -c "What changed" \
        -u "Nicolas Vaughan <nicolasvaughan@proton.me>" packaging/py-metronome.spec
    ```
 
@@ -15,25 +14,21 @@
 
 2. Commit, then publish:
 
-   ```bash
-   uv run python tools/release.py --notes-file NOTES.md
-   ```
+   ```bash uv run python tools/release.py --notes-file NOTES.md ```
 
    This runs the tests; makes the wheel, the source package, the ZIP of the
-   source, the AppImage, the Debian package, the installer for Linux (`.run`)
-   and the signed RPM (always;
-   `--no-rpm` leaves it out); signs every file (`FILE.asc`), with
-   `SHA256SUMS` and its signature, and checks each signature with only the
-   public key that is published (`tools/sign_release.py`); tags `vVERSION`,
-   a signed tag, and checks it (`git tag -v`); pushes to GitHub (`origin`)
-   and attaches the files to the release there;
-   then it sends the signed source RPM to Copr (project nivaca/py-metronome),
-   adds the Debian package to the APT repository of these programs
-   (github.com/nivaca/apt), and sends the release to Zenodo.
-   `--dry-run` only shows the commands.
-   Everything but the RPM is made in `build/release/`, not in `dist/`, and
-   deleted at the end, once published: only the RPM is kept here, in
-   `build/rpm/` and its copy in `dist/`.
+   source, the AppImage, the Debian package, the installer for Linux
+   (`.run`) and the signed RPM (always; `--no-rpm` leaves it out); signs
+   every file (`FILE.asc`), with `SHA256SUMS` and its signature, and checks
+   each signature with only the public key that is published
+   (`tools/sign_release.py`); tags `vVERSION`, a signed tag, and checks it
+   (`git tag -v`); pushes to GitHub (`origin`) and attaches the files to the
+   release there; then it sends the signed source RPM to Copr (project
+   nivaca/py-metronome), adds the Debian package to the APT repository of
+   these programs (github.com/nivaca/apt), and sends the release to Zenodo.
+   `--dry-run` only shows the commands. Everything but the RPM is made in
+   `build/release/`, not in `dist/`, and deleted at the end, once published:
+   only the RPM is kept here, in `build/rpm/` and its copy in `dist/`.
 
 3. The installers for Windows and macOS are not published (since
    December 2026): whoever needs one makes it with
@@ -101,10 +96,11 @@ machine's gpg keyring. A copy of the public key is
 
 The same key signs everything a release publishes: the RPM (inside it), each
 file (a detached signature, `FILE.asc`), `SHA256SUMS`, and the tag. A
-release stops before publishing anything if one signature doesn't verify
+release stops before publishing anything if one signature does not verify
 with the published key. gpg must have the key's passphrase cached when the
-release runs in the background (sign anything once first, e.g. `echo test |
-gpg --clearsign -u 81870643CA221AF90C30554EBE6832CD35994948 > /dev/null`).
+release runs in the background (sign anything once first, e.g.
+`echo test | gpg --clearsign -u 81870643CA221AF90C30554EBE6832CD35994948 >
+/dev/null`).
 
 For GitHub to show the tags as "Verified", the public key must be added to
 the GitHub account (Settings > SSH and GPG keys), and its e-mail address be
@@ -121,28 +117,28 @@ API token in `~/.config/copr` (it expires after 180 days).
 ## Zenodo
 
 Each release makes in `build/zenodo/` what goes to Zenodo: the tree of the
-tag as `py-metronome-VERSION-source.zip`, made with `git archive`, its signature,
-a `SHA256SUMS` of only that file with its signature, and the public key.
-`tools/release.py` makes it after the tag (`tools/zenodo.py collect`),
-and checks every signature there with only the public key.
-The packages of the release (the wheel, the AppImage, the RPM...) stay on
-GitHub only; Zenodo keeps the source, manuals included.
+tag as `py-metronome-VERSION-source.zip`, made with `git archive`, its
+signature, a `SHA256SUMS` of only that file with its signature, and the
+public key. `tools/release.py` makes it after the tag
+(`tools/zenodo.py collect`), and checks every signature there with only the
+public key. The packages of the release (the wheel, the AppImage, the
+RPM...) stay on GitHub only; Zenodo keeps the source, manuals included.
 
 At the end of each release, `tools/release.py` sends it to Zenodo and
 publishes it (unless `--no-zenodo`; with `--zenodo-draft` it stays a draft;
-`tools/zenodo.py upload [--publish]` does the same on its own),
-with the metadata of `.zenodo.json`, the version, the date of the tag,
-the link to the tag on GitHub, and the whole `README.md` of the tag
-as the description, in HTML (headings become bold paragraphs and images are
-left out, since Zenodo doesn't take them). What Zenodo's deposit API doesn't
-take is then set on the draft through its records API: the languages
-(`languages` in `.zenodo.json`), the copyright (the year of the tag and the
-first creator), the repository on GitHub, the programming language and the
-development status (`programming_language`, `development_status`). If Zenodo already has a published
-deposit with the same title, the draft is a new version of it, under the
-same concept DOI. It is published at the end, with a new DOI, once
-all of that is set; a draft left on Zenodo (with `--zenodo-draft`, or
-by a failure) is published with `tools/zenodo.py publish`. The token (made at
+`tools/zenodo.py upload [--publish]` does the same on its own), with the
+metadata of `.zenodo.json`, the version, the date of the tag, the link to
+the tag on GitHub, and the whole `README.md` of the tag as the description,
+in HTML (headings become bold paragraphs and images are left out, since
+Zenodo does not take them). What Zenodo's deposit API does not take is then
+set on the draft through its records API: the languages (`languages` in
+`.zenodo.json`), the copyright (the year of the tag and the first creator),
+the repository on GitHub, the programming language and the development
+status (`programming_language`, `development_status`). If Zenodo already has
+a published deposit with the same title, the draft is a new version of it,
+under the same concept DOI. It is published at the end, with a new DOI, once
+all of that is set; a draft left on Zenodo (with `--zenodo-draft`, or by a
+failure) is published with `tools/zenodo.py publish`. The token (made at
 https://zenodo.org/account/settings/applications/, with deposit:write and
 deposit:actions) is kept once in the desktop keyring:
 

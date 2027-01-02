@@ -327,22 +327,22 @@ Every file is signed with my key, and each signature is checked with only
 the published public key before anything is published; the tag is signed
 too.  `tools/release.py` does all of it, and sends the release to Zenodo.
 
-Taking these tools over showed some things.  The AppImage's check of its
-own Python was still the tuner's, which finds the pitch of a tone; it now
-makes a bar of clicks and checks that sounddevice loads the PortAudio
-inside the package, which py-metronome now does as py-tuner does, pointing
+Taking these tools over showed some things.  The AppImage's check of its own
+Python was still the tuner's, which finds the pitch of a tone; it now makes
+a bar of clicks and checks that sounddevice loads the PortAudio inside the
+package, which py-metronome now does as py-tuner does, pointing
 `ctypes.util.find_library` at it while sounddevice is imported.  And the
 command line imported `termios` and `tty` at its top, modules that Windows
 does not have, so even `cli --wav` would have failed there; they are now
-imported where they are used, and Windows reads the keys with `msvcrt`.
-The terminal interface needs curses, which Windows' Python lacks:
-the `windows-curses` package gives it, only on Windows.  The icons of
-every size are drawn from the SVG by Inkscape.  The first icon was a
-pyramid metronome, which at 16 or 24 pixels became a thin orange
-triangle like many others; it was replaced by what a metronome does
-rather than what it looks like: a pendulum at one end of its swing, a
-faint ghost at the other, and four beats under it, the first accented; the manual pages are made
-from the program's own help, so that they cannot say anything it does not.
+imported where they are used, and Windows reads the keys with `msvcrt`.  The
+terminal interface needs curses, which Windows' Python lacks: the
+`windows-curses` package gives it, only on Windows.  The icons of every size
+are drawn from the SVG by Inkscape.  The first icon was a pyramid metronome,
+which at 16 or 24 pixels became a thin orange triangle like many others; it
+was replaced by what a metronome does rather than what it looks like: a
+pendulum at one end of its swing, a faint ghost at the other, and four beats
+under it, the first accented; the manual pages are made from the program's
+own help, so that they cannot say anything it does not.
 
 At first the installers for Windows and macOS were made with every tag.
 In December 2026 I stopped publishing them at all.  Each run of those
@@ -357,8 +357,8 @@ build.
 15. “Línea de comandos”
 -----------------------
 
-In Spanish, the command line is now «línea de comandos» everywhere, in the
-interface and in the documentation, never «línea de órdenes». The release
+In Spanish, the command line is now “línea de comandos” everywhere, in the
+interface and in the documentation, never “línea de órdenes”. The release
 script, at the same time, began sending the source RPM to Copr first, and
 waiting for its builds, which run the tests again on each Fedora: the tag
 and the releases on GitHub and then Codeberg come only once they pass.
@@ -367,32 +367,32 @@ and the releases on GitHub and then Codeberg come only once they pass.
 ---------------
 
 I stopped using Codeberg. The program, its source and its releases are on
-GitHub alone; the copy on Codeberg is private now and no longer kept up
-to date, and the release script lost its Codeberg steps, with the helper
-that spoke to Codeberg's API. Every page that sent people there names
-GitHub instead. The same release found a fault in the script that makes
-the AppImage: it tries the AppImage once made, from another folder, and
-gave it the relative path of `--output`, which wasn't found there; it
-uses the full path now.
+GitHub alone; the copy on Codeberg is private now and no longer kept up to
+date, and the release script lost its Codeberg steps, with the helper that
+spoke to Codeberg's API. Every page that sent people there names GitHub
+instead. The same release found a fault in the script that makes the
+AppImage: it tries the AppImage once made, from another folder, and gave it
+the relative path of `--output`, which was not found there; it uses the full
+path now.
 
 17. The AppImage on a new Ubuntu
 --------------------------------
 
-A Latin dictionary of mine, py-words, failed the test of the catalog of
+A Latin dictionary of mine, py-words, failed the test of the catalogue of
 AppImages, which runs each one on a new Ubuntu 22.04 without network: the
 window never opened, and Qt said "no Qt platform plugin could be
-initialized".  py-metronome had the same fault.  Since 6.5, the plugin of
-Qt for X11 needs `libxcb-cursor` and seven other small libraries that
-many systems don't install, and the AppImage counted on the system for
-them; Fedora has them all, so I never saw it.  In 0.1.4 the AppImage
-carries them, from Debian 10 (built for an old glibc, like the rest of
-it), pinned by their SHA-256 sums and with their copyright notices, and
-loads each one only when the system lacks it, from the `sitecustomize.py`
-of its Python, before Qt starts.  `libxkbcommon-x11` works only with the
-`libxkbcommon` of its own version, so the two come together, or both from
-the system.  The installer for Linux, made from the AppImage, has them
-too.  In a container like the catalog's, the old AppImage ended after
-three seconds, and the new one opens its window.
+initialized".  py-metronome had the same fault.  Since 6.5, the plugin of Qt
+for X11 needs `libxcb-cursor` and seven other small libraries that many
+systems do not install, and the AppImage counted on the system for them;
+Fedora has them all, so I never saw it.  In 0.1.4 the AppImage carries them,
+from Debian 10 (built for an old glibc, like the rest of it), pinned by
+their SHA-256 sums and with their copyright notices, and loads each one only
+when the system lacks it, from the `sitecustomize.py` of its Python, before
+Qt starts.  `libxkbcommon-x11` works only with the `libxkbcommon` of its own
+version, so the two come together, or both from the system.  The installer
+for Linux, made from the AppImage, has them too.  In a container like the
+catalogue's, the old AppImage ended after three seconds, and the new one
+opens its window.
 
 Testing
 -------

@@ -34,11 +34,11 @@ Qué hace
   cuenta desde el último golpe.
 - El pulso se muestra cuando se oye: se tiene en cuenta el retardo de la
   tarjeta de sonido.
-- Una animación que llega con cada pulso, en la ventana y en la terminal:
-  un péndulo (con la pesa arriba para un tempo lento y abajo para uno
-  rápido), una pelota que salta de pulso en pulso, un marcador que barre,
-  un anillo que se llena a lo largo del compás, un destello en cada pulso o
-  el gesto de un director; o ninguna. La ventana y la terminal guardan una cada una.
+- Una animación que llega con cada pulso, en la ventana y en la terminal: un
+  péndulo (con la pesa arriba para un tempo lento y abajo para uno rápido),
+  una pelota que salta de pulso en pulso, un marcador que barre, un anillo
+  que se llena a lo largo del compás, un destello en cada pulso o el gesto
+  de un director; o ninguna. La ventana y la terminal guardan una cada una.
 - Un ruido muy débil entre los golpes mantiene despiertos los auriculares
   Bluetooth, que si no se apagan y se tragan los primeros golpes (se puede
   quitar).
@@ -49,10 +49,11 @@ Qué hace
 Instalación
 -----------
 
-Las versiones están en [GitHub](https://github.com/nivaca/py-metronome/releases),
-con paquetes para Linux, el wheel y el código fuente. Sus instaladores traen
-todo lo que el programa necesita (su propio Python, Qt y PortAudio), así
-que no hay que instalar nada más.
+Las versiones están en
+[GitHub](https://github.com/nivaca/py-metronome/releases), con paquetes para
+Linux, el wheel y el código fuente. Sus instaladores traen todo lo que el
+programa necesita (su propio Python, Qt y PortAudio), así que no hay que
+instalar nada más.
 
 Los instaladores para Windows y macOS no se publican: quien quiera uno lo
 hace desde el código fuente, en ese sistema, con el mismo script que uso
@@ -101,15 +102,16 @@ En Android
 ----------
 
 [py-metronome para Android](https://github.com/nivaca/py-metronome-android)
-es este metrónomo para el teléfono: los mismos golpes, sonidos, tempo marcado y
-animaciones, escritos de nuevo en Kotlin, con la misma configuración, que
-puede copiarse de uno a otro (en el teléfono, Ajustes > Copiar la
-configuración e Importar la configuración); sigue sonando con la pantalla
-apagada, con una notificación para pararlo. Pide Android 10 o posterior, y
-solo el permiso de mostrar esa notificación. Su APK firmado está en sus publicaciones, y también en mi
-repositorio de F-Droid, `https://nivaca.codeberg.page/fdroid/repo`, y se
-puede seguir con Obtainium. La terminal, la línea de comandos y la elección
-de la tarjeta de sonido solo están aquí.
+es este metrónomo para el teléfono: los mismos golpes, sonidos, tempo
+marcado y animaciones, escritos de nuevo en Kotlin, con la misma
+configuración, que puede copiarse de uno a otro (en el teléfono, Ajustes >
+Copiar la configuración e Importar la configuración); sigue sonando con la
+pantalla apagada, con una notificación para pararlo. Pide Android 10 o
+posterior, y solo el permiso de mostrar esa notificación. Su APK firmado
+está en sus publicaciones, y también en mi repositorio de F-Droid,
+`https://nicolasvaughan.org/fdroid/repo`, y se puede seguir con Obtainium.
+La terminal, la línea de comandos y la elección de la tarjeta de sonido solo
+están aquí.
 
 
 Cómo correrlo desde el código fuente
@@ -141,16 +143,15 @@ La ventana
 ![La ventana](docs/img/gui_es.png)
 
 El tempo se cambia con la barra, con los botones − y + o con la casilla, y
-con las teclas cuando ninguna casilla tiene el foco: ← y → de uno en uno,
-Av Pág y Re Pág de diez en diez. ↓ y ↑ cambian el volumen en una décima,
-y *Refuerzo* (o la V) hace más fuertes los golpes. La barra espaciadora
+con las teclas cuando ninguna casilla tiene el foco: ← y → de uno en uno, Av
+Pág y Re Pág de diez en diez. ↓ y ↑ cambian el volumen en una décima, y
+*Refuerzo* (o la V) hace más fuertes los golpes. La barra espaciadora
 empieza y para. Las letras valen esté donde esté el foco: la T marca el
 tempo, la P elige la siguiente animación (*Metrónomo → Animación*: el
 péndulo, la pelota que rebota, el barrido, o ninguna) y la D muestra u
 oculta los círculos de los pulsos (*Metrónomo → Mostrar los pulsos*). El
-dispositivo de salida, el ruido
-para los auriculares, cuánto multiplica los golpes el *Refuerzo* y el
-idioma están en *Metrónomo → Ajustes*.
+dispositivo de salida, el ruido para los auriculares, cuánto multiplica los
+golpes el *Refuerzo* y el idioma están en *Metrónomo → Ajustes*.
 
 
 La terminal
@@ -186,13 +187,12 @@ La línea de comandos
 En una terminal, el compás y el pulso que suena se reescriben en una línea
 con el tempo y el volumen (`compás   12   ○ ● ○ ○   120 BPM   80 %`), y las
 mismas teclas los cambian mientras suena: ← y → el tempo de uno en uno, Av
-Pág y Re Pág de diez en diez, ↓ y ↑ el volumen, v el refuerzo, d los
-puntos; q termina. Esos cambios
-valen solo por esa vez. En una tubería sale una línea por pulso (`12.2`).
-Suena hasta Ctrl+C, o durante los compases de `--bars`. Con
-`--wav ARCHIVO` no suena nada: los golpes de `--bars` compases (ocho, si no
-se dice) se escriben en ARCHIVO, un WAV monofónico de 16 bits que empieza
-en el primer golpe.
+Pág y Re Pág de diez en diez, ↓ y ↑ el volumen, v el refuerzo, d los puntos;
+q termina. Esos cambios valen solo por esa vez. En una tubería sale una
+línea por pulso (`12.2`). Suena hasta Ctrl+C, o durante los compases de
+`--bars`. Con `--wav ARCHIVO` no suena nada: los golpes de `--bars` compases
+(ocho, si no se dice) se escriben en ARCHIVO, un WAV monofónico de 16 bits
+que empieza en el primer golpe.
 
 
 Configuración

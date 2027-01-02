@@ -100,10 +100,10 @@ animations, written again in Kotlin, with the same settings, which can be
 copied between the two (on the phone, Settings > Copy the settings and
 Import settings); it plays on with the screen off, with a notification to
 stop it. It needs Android 10 or later, and asks only to show that
-notification. Its signed APK is in its releases, and it is also in my F-Droid repository,
-`https://nivaca.codeberg.page/fdroid/repo`, and can be followed with
-Obtainium. The terminal, the command line and the choice of a sound card
-are only here.
+notification. Its signed APK is in its releases, and it is also in my
+F-Droid repository, `https://nicolasvaughan.org/fdroid/repo`, and can be
+followed with Obtainium. The terminal, the command line and the choice of a
+sound card are only here.
 
 
 Running it from the source
@@ -174,15 +174,15 @@ It starts playing at once (`--paused` waits for the space bar). The keys:
 The command line
 ----------------
 
-In a terminal, the bar and the beat heard are rewritten on one line
-with the tempo and the volume (`bar   12   ○ ● ○ ○   120 BPM   80 %`), and
-the same keys change them while it plays: ← and → the tempo by one, Page
-Down and Page Up by ten, ↓ and ↑ the volume, v the boost, d the dots; q
-stops. These changes last
-only for that run. In a pipe, one line comes out for each beat (`12.2`).
-It plays until Ctrl+C, or for the bars of `--bars`. With `--wav
-FILE` nothing sounds: the clicks of `--bars` bars (eight if not given) are
-written to FILE, a 16-bit mono WAV file, which begins on the first click.
+In a terminal, the bar and the beat heard are rewritten on one line with the
+tempo and the volume (`bar   12   ○ ● ○ ○   120 BPM   80 %`), and the same
+keys change them while it plays: ← and → the tempo by one, Page Down and
+Page Up by ten, ↓ and ↑ the volume, v the boost, d the dots; q stops. These
+changes last only for that run. In a pipe, one line comes out for each beat
+(`12.2`). It plays until Ctrl+C, or for the bars of `--bars`. With
+`--wav FILE` nothing sounds: the clicks of `--bars` bars (eight if not
+given) are written to FILE, a 16-bit mono WAV file, which begins on the
+first click.
 
 
 Settings

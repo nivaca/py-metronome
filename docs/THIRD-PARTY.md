@@ -3,11 +3,11 @@ Open-source software used by py-metronome
 
 *(Español: [TERCEROS_es.md](TERCEROS_es.md))*
 
-py-metronome is free software, under the GNU General Public License,
-version 3 or later (GPL-3.0-or-later). It is built on the open-source
-software listed here. The versions are those of py-metronome 0.1.4 (as
-`uv.lock` resolves them); `uv tree` shows those of any later version.
-Licences are given as SPDX identifiers, as each project declares them.
+py-metronome is free software, under the GNU General Public License, version
+3 or later (GPL-3.0-or-later). It is built on the open-source software
+listed here. The versions are those of py-metronome 0.1.5 (as `uv.lock`
+resolves them); `uv tree` shows those of any later version. Licences are
+given as SPDX identifiers, as each project declares them.
 
 All of these licences allow their use in a program under the GPL 3.
 PySide6 and Qt are used under the GNU LGPL 3, as libraries loaded at run

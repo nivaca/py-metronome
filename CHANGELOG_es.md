@@ -2,8 +2,12 @@
 
 Los cambios de cada versión de py-metronome.
 
-## Sin publicar
+## 0.1.5 — 2027-01-01
 
+- La documentación, revisada en español y en inglés: redacción más llana, y
+  comillas “ ” en español.
+- Los README dan la dirección actual del repositorio de F-Droid de
+  py-metronome para Android.
 - `pyproject.toml` acepta también uv_build 0.14 (`<0.15`, antes `<0.14`):
   Fedora Rawhide tiene uv-build 0.14.0, y un RPM construido allí no tenía
   con qué construirse; 0.14.0 hace la misma rueda y el mismo paquete
@@ -34,11 +38,12 @@ Los cambios de cada versión de py-metronome.
 - Las versiones se publican solo en GitHub; el repositorio de Codeberg ya
   no se mantiene al día.
 - tools/bundle-appimage.py prueba la AppImage nueva por su ruta completa: la
-  prueba corre desde otra carpeta, donde la ruta relativa de `--output` no se hallaba.
+  prueba corre desde otra carpeta, donde la ruta relativa de `--output` no
+  se hallaba.
 
 ## 0.1.2 — 2026-12-01
 
-- En español, «línea de comandos» en lugar de «línea de órdenes», en la
+- En español, “línea de comandos” en lugar de “línea de órdenes”, en la
   interfaz y en la documentación.
 
 ## 0.1.1 — 2026-11-29
@@ -56,8 +61,8 @@ La primera versión.
   acentuado o no, y subdivisiones del pulso (corcheas, tresillos,
   semicorcheas).
 - Siete sonidos (madera, caja china, cencerro, claves, hi-hat, pitido,
-  clic), un volumen con
-  refuerzo (de ×1,2 a ×3), y el tempo marcado a golpes con el pulso.
+  clic), un volumen con refuerzo (de ×1,2 a ×3), y el tempo marcado a golpes
+  con el pulso.
 - Una animación que llega con cada pulso que se oye, en la ventana y en la
   terminal (cada una la suya): un péndulo, una pelota que rebota, un
   barrido, el progreso del compás, un destello o el gesto de un director, o
